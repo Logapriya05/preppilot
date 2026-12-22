@@ -11,8 +11,10 @@ import { Register } from './pages/Register';
 import { ResetPassword } from './pages/ResetPassword';
 import { NewPlanPage } from './plan/NewPlanPage';
 import { PlanPage } from './plan/PlanPage';
+import { ProgressPage } from './progress/ProgressPage';
 import { QuestionPage } from './questions/QuestionPage';
 import { QuestionsPage } from './questions/QuestionsPage';
+import { RevisionPage } from './revision/RevisionPage';
 import { GoalPage } from './setup/GoalPage';
 import { HoursPage } from './setup/HoursPage';
 import { PreferencesPage } from './setup/PreferencesPage';
@@ -36,6 +38,8 @@ export function App() {
           <Route path="/plan/new" element={<NewPlanPage />} />
           <Route path="/questions" element={<QuestionsPage />} />
           <Route path="/questions/:id" element={<QuestionPage />} />
+          <Route path="/revision" element={<RevisionPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/setup" element={<SetupLayout />}>
             <Route index element={<Navigate to="goal" replace />} />

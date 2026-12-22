@@ -53,10 +53,23 @@ Started early, because the owner asked for the look first:
 - [x] Mark done, skip, pin, and the reason for each task (7.4)
 - [ ] Diagnostic (4.3): the self-rating of topics stands in for it
 
+## Phase 6: performance
+
+- [x] Attempts with outcome, time, hints, confidence, mistake, note and language, never changed after saving (8.1)
+- [x] Mastery estimate with its parts, sample size and a provisional label, and a saved trend (8.2)
+- [x] Overview, topics and weekly trend (8.3)
+- [ ] Assessment scores (8.3): need assessments
+- [ ] Mastery trend per topic on the page: the API has it, the page shows only the current value
+
+## Phase 7: revision
+
+- [x] Queue with recall ratings, bounded intervals and a policy version (9)
+- [x] One open review per question, enforced by the database, with history kept (9)
+- [x] Moving a review with a recorded reason (9)
+- [ ] Overdue revisions in the plan (9): phase 8 feeds them to the scheduler
+
 ## Later phases
 
-- [ ] 6. Attempts, mastery estimates, analytics (8)
-- [ ] 7. Revision queue (9)
 - [ ] 8. Replan preview, diff, acceptance, concurrency (7)
 - [ ] 9. AI hints and explanations (11)
 - [ ] 10. Hardening: performance measurements, accessibility review, security notes (16, 17)

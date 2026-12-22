@@ -164,13 +164,16 @@ describe('plan', () => {
     routes['GET /api/v1/plans/p1/tasks'] = {
       status: 200, body: [{ ...task, id: 't0', date: '2026-03-03', questionTitle: 'Zero sum' }, task],
     };
-    routes['PATCH /api/v1/tasks/t1/status'] = { status: 200, body: { ...task, status: 'DONE' } };
+    routes['POST /api/v1/attempts'] = { status: 201, body: { id: 'a1' } };
     open('/home');
     expect(await screen.findByRole('heading', { name: 'Missed on earlier days' })).toBeInTheDocument();
     const box = screen.getByRole('checkbox', { name: 'Budget pair, done' });
     await userEvent.click(box);
+    routes['GET /api/v1/plans/p1/tasks'] = { status: 200, body: [{ ...task, status: 'DONE' }] };
+    await userEvent.click(screen.getByRole('button', { name: 'With hints' }));
     expect(await screen.findByRole('checkbox', { name: 'Budget pair, done', checked: true })).toBeInTheDocument();
-    expect(screen.getAllByText('You said this topic is weak.')).toHaveLength(2);
+    const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/attempts'));
+    expect(JSON.parse(call?.[1].body as string)).toMatchObject({ taskId: 't1', outcome: 'HINT_ASSISTED', hintsUsed: 1 });
   });
 
   it('explains an impossible plan and does not offer to start it', async () => {
@@ -186,7 +189,8 @@ describe('plan', () => {
     expect(screen.queryByRole('button', { name: /plan/ })).not.toBeInTheDocument();
   });
 
-  it('shows hints one at a time', async () => {
+  it('shows hints one at a time and then no longer offers an unaided result', async () => {
+    routes['GET /api/v1/questions/q1/attempts'] = { status: 200, body: [] };
     routes['GET /api/v1/questions/q1'] = {
       status: 200,
       body: {
@@ -201,5 +205,49 @@ describe('plan', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Show the first hint' }));
     expect(screen.getByText('First thought')).toBeInTheDocument();
     expect(screen.queryByText('Second thought')).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'With hints' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'On my own' })).not.toBeInTheDocument();
+  });
+
+  it('asks for recall only on revisions that are due', async () => {
+    const review = {
+      id: 'r1', questionId: 'q1', questionTitle: 'Budget pair', difficulty: 'EASY', reviewMinutes: 8, dueOn: '2026-03-03',
+      result: null, closedAt: null,
+    };
+    routes['GET /api/v1/revision/due'] = {
+      status: 200,
+      body: { today: '2026-03-04', items: [review, { ...review, id: 'r2', questionTitle: 'Zero sum', dueOn: '2026-03-09' }] },
+    };
+    routes['GET /api/v1/revision/history'] = { status: 200, body: [] };
+    open('/revision');
+    expect(await screen.findByRole('heading', { name: 'Coming up' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Good' })).toHaveLength(1);
+  });
+
+  it('marks an estimate from little evidence as an early guess', async () => {
+    const counts = { attempts: 1, independent: 1, withHints: 0, withSolution: 0, unsolved: 0 };
+    routes['GET /api/v1/analytics/overview'] = {
+      status: 200,
+      body: {
+        questions: 1, counts, independentRate: 1, hintRate: 0, byDifficulty: [{ difficulty: 'EASY', counts }],
+        medianMinutes: null, timedAttempts: 0, timedMinutes: 0, estimatedMinutes: 0,
+        tasks: { total: 0, done: 0, skipped: 0, missed: 0 }, revision: { dueToday: 0, overdue: 0, done: 0 },
+      },
+    };
+    routes['GET /api/v1/analytics/topics'] = {
+      status: 200,
+      body: {
+        topics: [{
+          topicId: 'hashing', name: 'Hashing', questionsTried: 1, questionsInTopic: 5,
+          mastery: { score: 60, confidence: 'PROVISIONAL', sampleSize: 1 },
+        }],
+      },
+    };
+    routes['GET /api/v1/analytics/trends'] = {
+      status: 200, body: { weeks: [{ from: '2026-03-02', counts, tasksDone: 0, tasksMissed: 0 }] },
+    };
+    open('/progress');
+    expect(await screen.findByText(/early guess, 1 of 5 tried/)).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: /1 on my own, 0 with help, 0 not solved/ })).toBeInTheDocument();
   });
 });

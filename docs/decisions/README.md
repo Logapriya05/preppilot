@@ -67,3 +67,11 @@ The specification describes building a schedule and then repairing it. This engi
 ## 15. A self-rating stands in for the diagnostic
 
 The candidate rates each topic instead of taking a diagnostic test. It is quick but subjective. Phase 6 lets recorded attempts outweigh it.
+
+## 16. Question tasks finish with a result
+
+A practice or revision task cannot simply be ticked. The candidate says how it went, and one transaction saves the attempt or review, finishes the task, plans the next review and updates the estimate. Without this rule the plan and the evidence would drift apart. A wrong entry is corrected by recording the question again, because the newest result is the one that counts.
+
+## 17. The revision queue and the plan use different intervals
+
+A new plan books revisions at fixed gaps, because no recall is known yet. The queue then sets real dates from how well each question was remembered. The two can differ until the plan is updated in phase 8, and the queue is the one to trust.

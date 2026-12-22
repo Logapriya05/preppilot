@@ -1,0 +1,88 @@
+import { type FormEvent, useState } from 'react';
+import { Choice } from '../components/Choice';
+import { type Mistake, MISTAKES, type Outcome, OUTCOMES, useRecordAttempt } from './results';
+import { clock, useTimer } from './timer';
+
+export function ResultForm({ questionId, hintsUsed }: { questionId: string; hintsUsed: number }) {
+  const timer = useTimer(questionId);
+  const record = useRecordAttempt();
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const [chosen, setChosen] = useState<Outcome | ''>('');
+  const options = OUTCOMES.filter((option) => hintsUsed === 0 || option.value !== 'INDEPENDENT');
+  const outcome = options.some((option) => option.value === chosen) ? chosen : '';
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!outcome) return;
+    const form = new FormData(event.currentTarget);
+    const text = (name: string) => (form.get(name) as string | null)?.trim() || undefined;
+    record.mutate(
+      {
+        requestId, questionId, outcome, hintsUsed,
+        elapsedSeconds: timer.seconds || undefined,
+        confidence: Number(text('confidence')) || undefined,
+        mistake: text('mistake') as Mistake | undefined,
+        note: text('note'),
+      },
+      {
+        onSuccess: () => {
+          setRequestId(crypto.randomUUID());
+          setChosen('');
+          timer.reset();
+        },
+      },
+    );
+  }
+
+  return (
+    <section className="result">
+      <div className="timer">
+        <strong role="timer">{clock(timer.seconds)}</strong>
+        <button className="button quiet" onClick={timer.toggle}>
+          {timer.running ? 'Pause' : timer.seconds > 0 ? 'Carry on' : 'Start the timer'}
+        </button>
+        {timer.seconds > 0 && !timer.running && <button className="link" onClick={timer.reset}>Reset</button>}
+      </div>
+      {/* The key clears the uncontrolled fields after a result is saved. */}
+      <form key={requestId} className="setup" onSubmit={submit}>
+        <Choice
+          name="outcome" legend="How did it go?" value="" options={options}
+          onChange={(value) => setChosen(value as Outcome)}
+        />
+        {outcome && (
+          <>
+            <div className="pair">
+              <div className="field">
+                <label htmlFor="confidence">How sure do you feel? (optional)</label>
+                <select id="confidence" name="confidence" defaultValue="">
+                  <option value="">No answer</option>
+                  <option value="1">1, guessing</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5, could teach it</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="mistake">What went wrong? (optional)</label>
+                <select id="mistake" name="mistake" defaultValue="">
+                  <option value="">Nothing</option>
+                  {Object.entries(MISTAKES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="note">Note to yourself (optional)</label>
+              <textarea id="note" name="note" rows={3} maxLength={1000} />
+            </div>
+          </>
+        )}
+        {record.error && <p className="alert" role="alert">{record.error.message}</p>}
+        <button className="button" disabled={!outcome || record.isPending}>
+          {record.isPending ? 'Saving…' : 'Save result'}
+        </button>
+      </form>
+      {record.isSuccess && !outcome && <p className="notice" role="status">Saved. Its next revision is in your queue.</p>}
+    </section>
+  );
+}

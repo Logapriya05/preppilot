@@ -14,8 +14,8 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 | `catalog` | Topics, prerequisites, questions, content management | Built |
 | `scheduler` | Plain Java planning engine, no Spring or database | Built, see [scheduler](scheduler.md) |
 | `planning` | Plans, versions, tasks | Built |
-| `performance` | Attempts and mastery estimates | Phase 6 |
-| `revision` | Revision queue | Phase 7 |
+| `performance` | Attempts, analytics and [mastery estimates](mastery.md) | Built |
+| `revision` | Revision queue | Built |
 | `assessment` | Diagnostic and timed tests | After phase 7 |
 | `adaptation` | Replan preview, diff and acceptance | Phase 8 |
 | `ai` | Hints and explanations behind a provider interface | Phase 9 |

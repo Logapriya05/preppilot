@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
+import { ResultForm } from './ResultForm';
+import { MISTAKES, outcomeLabel, useQuestionAttempts } from './results';
+import { clock } from './timer';
 import { DIFFICULTY, type QuestionDetail, useQuestion } from './catalog';
 
-function Hints({ hints }: { hints: string[] }) {
-  const [shown, setShown] = useState(0);
+function Hints({ hints, shown, onShow }: { hints: string[]; shown: number; onShow: () => void }) {
   if (hints.length === 0) return null;
   return (
     <section className="hints">
       <h2>Hints</h2>
       {shown > 0 && <ol>{hints.slice(0, shown).map((hint) => <li key={hint}>{hint}</li>)}</ol>}
       {shown < hints.length ? (
-        <button className="button quiet" onClick={() => setShown(shown + 1)}>
+        <button className="button quiet" onClick={onShow}>
           {shown === 0 ? 'Show the first hint' : `Show hint ${shown + 1} of ${hints.length}`}
         </button>
       ) : (
@@ -21,8 +23,36 @@ function Hints({ hints }: { hints: string[] }) {
   );
 }
 
+function Attempts({ questionId }: { questionId: string }) {
+  const attempts = useQuestionAttempts(questionId);
+  return (
+    <Loaded query={attempts}>
+      {(list) =>
+        list.length > 0 && (
+          <section className="attempts">
+            <h2>Your attempts</h2>
+            <ul>
+              {list.map((attempt) => (
+                <li key={attempt.id}>
+                  <b>{outcomeLabel(attempt.outcome)}</b>
+                  <span>{new Date(attempt.attemptedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })}</span>
+                  <span>{attempt.elapsedSeconds ? clock(attempt.elapsedSeconds) : 'Not timed'}</span>
+                  {(attempt.mistake || attempt.note) && (
+                    <p>{[attempt.mistake && MISTAKES[attempt.mistake], attempt.note].filter(Boolean).join('. ')}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </Loaded>
+  );
+}
+
 function Question({ question }: { question: QuestionDetail }) {
   const { content } = question;
+  const [hints, setHints] = useState(0);
   return (
     <article className="question">
       <h1>{content.title}</h1>
@@ -35,7 +65,9 @@ function Question({ question }: { question: QuestionDetail }) {
       {content.sourceUrl && (
         <p><a href={content.sourceUrl} target="_blank" rel="noreferrer">Open the original question</a></p>
       )}
-      <Hints hints={content.hints} />
+      <Hints hints={content.hints} shown={hints} onShow={() => setHints(hints + 1)} />
+      <ResultForm questionId={question.id} hintsUsed={hints} />
+      <Attempts questionId={question.id} />
       <small>{content.attribution}</small>
     </article>
   );

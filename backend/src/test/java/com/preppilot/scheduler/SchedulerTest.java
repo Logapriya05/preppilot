@@ -45,6 +45,8 @@ class SchedulerTest {
         assertThat(schedule.feasibility()).isNotEqualTo(Feasibility.INFEASIBLE);
         assertThat(schedule.tasks()).isNotEmpty();
         assertThat(ScheduleValidator.check(input, schedule.tasks())).isEmpty();
+        assertThat(schedule.tasks()).allSatisfy(
+                task -> assertThat(task.score().values()).allMatch(part -> part >= 0 && part <= 1));
     }
 
     @Test

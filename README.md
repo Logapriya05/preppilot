@@ -4,6 +4,14 @@ PrepPilot builds a DSA study plan that fits the time a candidate really has, and
 
 **Current state: phase 11, ready to deploy but not online yet.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, take timed tests, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
 
+![The home page with today's tasks](docs/images/dashboard.png)
+
+| Does the work fit? | What would an update change? |
+| --- | --- |
+| ![Time you have against time you need](docs/images/fit.png) | ![Preview of an updated plan](docs/images/update.png) |
+
+The pictures show the running app with a test account.
+
 ## Run it
 
 You need Docker.
@@ -37,7 +45,7 @@ The page is at http://localhost:5173 and the API browser is at http://localhost:
 ## Test
 
 ```
-cd backend && ./mvnw verify                          # starts its own PostgreSQL in Docker
+cd backend && ./mvnw verify                          # starts its own PostgreSQL in Docker, also checks the code
 cd frontend && npm run lint && npm test && npm run build
 cd e2e && npm ci && npx playwright install chromium && npm test    # needs the running app from "Run it"
 ```
@@ -67,6 +75,10 @@ cd e2e && npm ci && npx playwright install chromium && npm test    # needs the r
 - [Demo script](docs/demo.md)
 - [Security and privacy](docs/security.md)
 - [Performance](docs/performance.md)
+- [How it is tested](docs/testing.md)
+- [API](docs/api/README.md)
+- [Known limits](docs/limitations.md)
 - [Decisions](docs/decisions/README.md)
 - [Requirement checklist](docs/requirements.md)
+- [Every point of the acceptance checklist](docs/traceability.md) and the [completion report](docs/completion-report.md)
 - [Brand colors](docs/brand.md)

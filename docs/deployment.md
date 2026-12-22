@@ -21,6 +21,8 @@ cp .env.example .env && chmod 600 .env     # then fill it in
 docker compose up -d --wait
 ```
 
+`DB_PASSWORD` belongs to the owner of the tables and `APP_DB_PASSWORD` to the account the app uses. The second account is created together with an empty database.
+
 Open your address. Caddy gets the certificate on the first visit. To make yourself an admin, register and then run:
 
 ```

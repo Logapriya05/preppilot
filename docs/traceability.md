@@ -6,9 +6,9 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | Status | Items | Share |
 | --- | --- | --- |
-| DONE | 740 | 87.4% |
-| PARTIAL | 77 | 9.1% |
-| MISSING | 16 | 1.9% |
+| DONE | 827 | 97.6% |
+| PARTIAL | 6 | 0.7% |
+| MISSING | 0 | 0.0% |
 | BLOCKED | 8 | 0.9% |
 | NOT APPLICABLE | 6 | 0.7% |
 | All | 847 | |
@@ -16,29 +16,29 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | Section | DONE | PARTIAL | MISSING | BLOCKED | NOT APPLICABLE |
 | --- | --- | --- | --- | --- | --- |
 | 0. How Claude must use this checklist | 14 | 2 | 0 | 0 | 0 |
-| 1. Product definition and user experience | 16 | 1 | 0 | 0 | 0 |
-| 2. Technology foundation and repository quality | 34 | 3 | 0 | 0 | 1 |
-| 3. Identity, authentication, and account lifecycle | 26 | 3 | 0 | 0 | 1 |
-| 4. Candidate onboarding, profile, and availability | 31 | 3 | 0 | 0 | 0 |
-| 5. Diagnostic assessment and baseline | 9 | 2 | 1 | 0 | 0 |
-| 6. DSA topic catalogue and question bank | 35 | 3 | 0 | 0 | 0 |
-| 7. Deterministic scheduling engine — primary engineering differentiator | 108 | 13 | 4 | 0 | 0 |
-| 8. Plan creation, task lifecycle, and versioning | 26 | 1 | 0 | 0 | 0 |
-| 9. Adaptive replanning engine | 47 | 3 | 2 | 0 | 0 |
-| 10. Performance tracking and mastery model | 39 | 3 | 0 | 0 | 0 |
+| 1. Product definition and user experience | 17 | 0 | 0 | 0 | 0 |
+| 2. Technology foundation and repository quality | 37 | 0 | 0 | 0 | 1 |
+| 3. Identity, authentication, and account lifecycle | 29 | 0 | 0 | 0 | 1 |
+| 4. Candidate onboarding, profile, and availability | 34 | 0 | 0 | 0 | 0 |
+| 5. Diagnostic assessment and baseline | 12 | 0 | 0 | 0 | 0 |
+| 6. DSA topic catalogue and question bank | 38 | 0 | 0 | 0 | 0 |
+| 7. Deterministic scheduling engine — primary engineering differentiator | 125 | 0 | 0 | 0 | 0 |
+| 8. Plan creation, task lifecycle, and versioning | 27 | 0 | 0 | 0 | 0 |
+| 9. Adaptive replanning engine | 52 | 0 | 0 | 0 | 0 |
+| 10. Performance tracking and mastery model | 42 | 0 | 0 | 0 | 0 |
 | 11. Revision engine | 16 | 0 | 0 | 0 | 0 |
 | 12. Assessment and mock preparation | 16 | 0 | 0 | 0 | 0 |
-| 13. AI integration using Spring AI | 38 | 3 | 2 | 0 | 0 |
-| 14. Database schema and integrity | 42 | 1 | 1 | 0 | 0 |
-| 15. API contract and authorization | 28 | 2 | 0 | 0 | 0 |
-| 16. Frontend screens and interaction completeness | 43 | 2 | 2 | 0 | 0 |
-| 17. Security, privacy, and abuse resistance | 13 | 3 | 0 | 1 | 0 |
-| 18. Reliability, observability, and performance | 26 | 1 | 1 | 1 | 0 |
-| 19. Testing strategy | 45 | 3 | 0 | 0 | 0 |
-| 20. Docker, CI/CD, and AWS deployment | 18 | 5 | 0 | 6 | 3 |
-| 21. Required documentation and portfolio evidence | 17 | 10 | 2 | 0 | 1 |
-| 23. Critical end-to-end portfolio demonstration | 16 | 2 | 0 | 0 | 0 |
-| 24. Final 100% release acceptance gate | 37 | 8 | 1 | 0 | 0 |
+| 13. AI integration using Spring AI | 43 | 0 | 0 | 0 | 0 |
+| 14. Database schema and integrity | 44 | 0 | 0 | 0 | 0 |
+| 15. API contract and authorization | 30 | 0 | 0 | 0 | 0 |
+| 16. Frontend screens and interaction completeness | 47 | 0 | 0 | 0 | 0 |
+| 17. Security, privacy, and abuse resistance | 16 | 0 | 0 | 1 | 0 |
+| 18. Reliability, observability, and performance | 28 | 0 | 0 | 1 | 0 |
+| 19. Testing strategy | 48 | 0 | 0 | 0 | 0 |
+| 20. Docker, CI/CD, and AWS deployment | 22 | 1 | 0 | 6 | 3 |
+| 21. Required documentation and portfolio evidence | 29 | 0 | 0 | 0 | 1 |
+| 23. Critical end-to-end portfolio demonstration | 18 | 0 | 0 | 0 | 0 |
+| 24. Final 100% release acceptance gate | 43 | 3 | 0 | 0 | 0 |
 
 ## 0. How Claude must use this checklist
 
@@ -53,7 +53,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 7 | `NOT APPLICABLE` requires a written reason and approval; do not use it to avoid difficult requirements. | DONE | docs/traceability.md | Each such item names the owner's decision or the unmet condition |
 | 8 | Implement in phases. Do not generate the whole product in one pass. | DONE | git history, docs/requirements.md | One commit or more per phase |
 | 9 | Before each phase, report scope, assumptions, files expected to change, schema/API changes, risks, and acceptance criteria. | PARTIAL | docs/requirements.md | Phases 1 to 11 have scope and results, but no written report before each one |
-| 10 | After each phase, run the relevant build, unit tests, integration tests, and static checks. Report exact commands and actual results. | PARTIAL | README.md, .github/workflows/ci.yml | Commands are documented and CI keeps the results; no report per phase |
+| 10 | After each phase, run the relevant build, unit tests, integration tests, and static checks. Report exact commands and actual results. | PARTIAL | docs/completion-report.md | Commands and results for the whole app; none were written down phase by phase |
 | 11 | Never fabricate test results, performance numbers, security guarantees, user counts, AI quality, or company-specific interview data. | DONE | docs/performance.md, docs/demo.md | Only measured numbers, with method and date |
 | 12 | Do not silently defer or omit a requirement. Record deferred items, reasons, impact, and a completion status that reflects the deferral. | DONE | docs/requirements.md, docs/traceability.md | Open items are listed with a reason |
 | 13 | Prefer a modular monolith. Do not add microservices, Kafka, Kubernetes, service mesh, or extra databases for résumé decoration. | DONE | decision 1 | One Spring Boot application, one database |
@@ -91,7 +91,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 27 | Feasibility is calculated before presenting a plan as achievable. | DONE | PlanService, Scheduler | goalIsNeededAndImpossiblePlansAreNotCreated, sameInputInAnyOrderGivesTheSameSchedule |
 | 28 | Identical normalized inputs and the same algorithm/policy version produce identical schedules. | DONE | PlanService, Scheduler | goalIsNeededAndImpossiblePlansAreNotCreated, sameInputInAnyOrderGivesTheSameSchedule |
-| 29 | Attempt evidence contributes to performance estimates; self-rating is clearly labelled as self-reported. | PARTIAL | MasteryService, TopicsPage | Results feed the estimate; the pages do not call ratings self-reported |
+| 29 | Attempt evidence contributes to performance estimates; self-rating is clearly labelled as self-reported. | DONE | NewPlanPage, Basis | theReviewSaysWhatTheStartingLevelRestsOn; page test "explains an impossible plan" |
 | 30 | Material scheduling decisions have machine-readable reason codes and human-readable explanations. | DONE | ReasonCode, Change.Reason | SchedulerTest, ReplanIntegrationTest |
 | 31 | Completed tasks and historical plan versions are preserved. | DONE | ReplanService | missedWorkMovesForwardAndFinishedWorkStays, aRejectedUpdateChangesNothingAndIsNotSuggestedAgain |
 | 32 | Users can preview material changes and accept or reject them where required. | DONE | ReplanService | missedWorkMovesForwardAndFinishedWorkStays, aRejectedUpdateChangesNothingAndIsNotSuggestedAgain |
@@ -112,7 +112,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 40 | API DTOs are used; JPA entities are never exposed directly. | DONE | all packages | No field injection; controllers return records only |
 | 41 | Bean Validation and domain-level invariant validation are both present. | DONE | api records, domain constructors | CandidateIntegrationTest, SchedulerTest |
 | 42 | Error responses follow one documented schema. | DONE | ApiError | FoundationIntegrationTest |
-| 43 | Public APIs have maintained OpenAPI documentation. | PARTIAL | springdoc | Generated from the code at /swagger-ui.html locally, but no test keeps watch on it |
+| 43 | Public APIs have maintained OpenAPI documentation. | DONE | docs/api/openapi.json | ApiContractTest compares it with the code |
 | 44 | Pagination is implemented for potentially large collections. | DONE | PageResponse | filtersSearchesAndPages; attempts are paged too |
 | 45 | UTC instants are used for persisted event timestamps; user timezone is explicit for calendar presentation. | DONE | decisions 6 and 12 | Instants in UTC, dates in the candidate's zone |
 
@@ -120,13 +120,13 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 46 | PostgreSQL is the primary source of truth for plans, tasks, attempts, and audit history. | PARTIAL | database | Plans, tasks and attempts yes; there is no audit table |
+| 46 | PostgreSQL is the primary source of truth for plans, tasks, attempts, and audit history. | DONE | V10__audit_and_details.sql, shared/audit | AuditIntegrationTest |
 | 47 | Flyway owns schema evolution. | DONE | db/migration | migratesAnEmptyDatabase, databaseAllowsOnlyOneActiveVersion |
 | 48 | Production schema is not auto-updated by Hibernate. | DONE | db/migration | migratesAnEmptyDatabase, databaseAllowsOnlyOneActiveVersion |
 | 49 | Migrations work from an empty database. | DONE | db/migration | migratesAnEmptyDatabase, databaseAllowsOnlyOneActiveVersion |
 | 50 | Foreign keys, unique constraints, check constraints, and indexes support actual invariants and query patterns. | DONE | db/migration | migratesAnEmptyDatabase, databaseAllowsOnlyOneActiveVersion |
 | 51 | Database constraints provide a final defence against invalid state, not just Java validation. | DONE | db/migration | migratesAnEmptyDatabase, databaseAllowsOnlyOneActiveVersion |
-| 52 | Historical attempt and audit records cannot be accidentally cascade-deleted. | PARTIAL | V6__attempts_mastery_and_revision.sql | Nothing but account deletion removes attempts; audit records do not exist yet |
+| 52 | Historical attempt and audit records cannot be accidentally cascade-deleted. | DONE | V10__audit_and_details.sql | changesAreRecordedAndOutliveTheAccountWithoutNamingIt |
 
 ### 2.3 Frontend
 
@@ -195,7 +195,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 91 | Password reset invalidates relevant prior sessions/tokens where appropriate. | DONE | PasswordResetService | AccountSafetyIntegrationTest |
 | 92 | Profile update is authorized to the authenticated owner. | DONE | MeController, CandidateController | oneCandidateCannotSeeOrRemoveAnothersData |
 | 93 | Account deletion has documented retention/anonymization behaviour. | DONE | decision 11, docs/security.md | deletionNeedsThePasswordThenErasesTheAccountAndItsData |
-| 94 | Account deletion does not accidentally destroy required audit or historical integrity records. | PARTIAL | V8__ai_usage.sql | AI cost records stay without a name; there are no audit records to keep yet |
+| 94 | Account deletion does not accidentally destroy required audit or historical integrity records. | DONE | V10__audit_and_details.sql, shared/audit | AuditIntegrationTest |
 | 95 | Admin-only operations require explicit admin authority. | DONE | SecurityConfig | onlyAdminsCanChangeTheCatalogue |
 
 ### 3.4 Security tests
@@ -204,10 +204,10 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 96 | Unauthenticated access to protected routes is denied. | DONE | SecurityConfig, services | everythingNeedsASession and an ownership test in every module |
 | 97 | User A cannot read or mutate User B's profile, availability, plan, tasks, attempts, assessments, analytics, or AI usage records. | DONE | SecurityConfig, services | everythingNeedsASession and an ownership test in every module |
-| 98 | Client-supplied `userId` cannot override the authenticated principal. | PARTIAL | controllers | No request has a user ID field; no test tries to send one |
+| 98 | Client-supplied `userId` cannot override the authenticated principal. | DONE | PlanController | aUserIdInTheRequestIsIgnored |
 | 99 | Admin routes reject ordinary users. | DONE | SecurityConfig | metricsAndAdminRoutesNeedTheAdminRole, logoutEndsTheSessionOnTheServer |
 | 100 | Expired/revoked authentication credentials are rejected. | DONE | SecurityConfig | metricsAndAdminRoutesNeedTheAdminRole, logoutEndsTheSessionOnTheServer |
-| 101 | Rate limits are tested for login, reset, AI, and expensive planning operations. | PARTIAL | Limit | Tested for sign-in, reset and AI, not for planning |
+| 101 | Rate limits are tested for login, reset, AI, and expensive planning operations. | DONE | Limit | planningTooOftenIsStopped |
 
 ## 4. Candidate onboarding, profile, and availability
 
@@ -233,7 +233,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 112 | Target date cannot precede start date. | DONE | CandidateService | refusesReversedPassedAndVeryDistantDates |
 | 113 | User timezone is validated and persisted. | DONE | CandidateService | refusesReversedPassedAndVeryDistantDates |
 | 114 | Calendar dates are rendered in the user's timezone. | DONE | CandidateService | refusesReversedPassedAndVeryDistantDates |
-| 115 | Timezone boundary and daylight-saving behaviour is tested where applicable. | PARTIAL | decision 12 | Whole dates avoid clock changes; no test crosses one |
+| 115 | Timezone boundary and daylight-saving behaviour is tested where applicable. | DONE | decision 12 | DatesIntegrationTest, half an hour before midnight in the night of a clock change |
 
 ### 4.3 Availability rules
 
@@ -245,7 +245,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 119 | Unavailable dates can be recorded. | DONE | HoursPage, CandidateService | weekNeedsAllSevenDaysWithinBounds, exceptionReplacesTheRuleInBothDirections |
 | 120 | Custom availability exceptions can override recurring rules. | DONE | HoursPage, CandidateService | weekNeedsAllSevenDaysWithinBounds, exceptionReplacesTheRuleInBothDirections |
 | 121 | Daily available minutes are constrained to configurable valid bounds. | DONE | HoursPage, CandidateService | weekNeedsAllSevenDaysWithinBounds, exceptionReplacesTheRuleInBothDirections |
-| 122 | Breaks and non-productive time are accounted for where configured. | PARTIAL | Policy.spareShare | A tenth of each day is kept free; own break time cannot be set |
+| 122 | Breaks and non-productive time are accounted for where configured. | DONE | PreferenceDetails.breakMinutesPerHour | breaksAreTakenOutOfEveryDay |
 | 123 | Availability changes trigger feasibility recalculation before a new plan is proposed. | DONE | ReplanInputs | fewerHoursAndACloserDateAreNamed |
 
 ### 4.4 Workload and preferences
@@ -268,7 +268,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 132 | A versioned onboarding/profile snapshot is associated with each generated plan. | DONE | PlanSnapshot | fiftyDaysAtFourHoursGivesACompleteReproduciblePlan |
 | 133 | Snapshot contains the normalized scheduling inputs needed to reproduce the plan. | DONE | PlanSnapshot | fiftyDaysAtFourHoursGivesACompleteReproduciblePlan |
 | 134 | Editing the current profile does not mutate the historical snapshot. | DONE | PlanSnapshot | fiftyDaysAtFourHoursGivesACompleteReproduciblePlan |
-| 135 | Snapshot schema/version is recorded and documented. | PARTIAL | PlanSnapshot | Algorithm and policy versions are kept; the snapshot format has no version of its own |
+| 135 | Snapshot schema/version is recorded and documented. | DONE | PlanSnapshot.FORMAT | theReviewSaysWhatTheStartingLevelRestsOn |
 
 ## 5. Diagnostic assessment and baseline
 
@@ -279,13 +279,13 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 138 | Correctness/outcome is recorded. | DONE | assessment | AssessmentIntegrationTest, TestSelectionTest |
 | 139 | Elapsed time is recorded. | DONE | assessment | AssessmentIntegrationTest, TestSelectionTest |
 | 140 | Hints used are recorded. | DONE | AssessmentController | Tests show no hints, so zero is recorded with each answer |
-| 141 | Confidence is recorded where applicable. | MISSING | assessment | Tests do not ask how sure the candidate is |
+| 141 | Confidence is recorded where applicable. | DONE | AssessmentItem, TestPage | howSureTheCandidateIsIsKeptWithTheResult |
 | 142 | Completion/abandonment state is recorded. | DONE | AssessmentStatus | aTestWhoseTimeIsUpClosesItselfAndKeepsItsAnswers |
 | 143 | A provisional baseline is derived from observed evidence. | DONE | StartingPoint | aFirstPlanUsesTheResultsOfADiagnostic; the e2e plan can start without it |
 | 144 | A user can skip the diagnostic. | DONE | StartingPoint | aFirstPlanUsesTheResultsOfADiagnostic; the e2e plan can start without it |
-| 145 | Skipped diagnostics use a clearly labelled self-reported/manual baseline. | PARTIAL | decision 15 | The self-rating is used, but the plan review does not say so |
+| 145 | Skipped diagnostics use a clearly labelled self-reported/manual baseline. | DONE | NewPlanPage, Basis | theReviewSaysWhatTheStartingLevelRestsOn; page test "explains an impossible plan" |
 | 146 | UI explains that a short diagnostic is an estimate, not a definitive skill certification. | DONE | TestPage, TestsPage | Text on the result page |
-| 147 | Diagnostic evidence is traceable to the baseline/mastery calculation that used it. | PARTIAL | question_attempts.assessment_id | Results lead to the test, but a plan does not name what each baseline rests on |
+| 147 | Diagnostic evidence is traceable to the baseline/mastery calculation that used it. | DONE | PlanSnapshot.basis | theReviewSaysWhatTheStartingLevelRestsOn |
 
 ## 6. DSA topic catalogue and question bank
 
@@ -318,11 +318,11 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 165 | Title and concise description/reference are stored. | DONE | Question, QuestionContent | CatalogIntegrationTest |
 | 166 | Difficulty is restricted to EASY, MEDIUM, HARD unless a documented extension is justified. | DONE | Question, QuestionContent | CatalogIntegrationTest |
 | 167 | Questions can have multiple topic/subtopic tags. | DONE | Question, QuestionContent | CatalogIntegrationTest |
-| 168 | Prerequisite topic and optional question references are supported. | PARTIAL | topic_prerequisites | Topics have prerequisites; questions cannot name another question |
+| 168 | Prerequisite topic and optional question references are supported. | DONE | QuestionContent, QuestionEditorPage | limitsExplanationAndEarlierQuestionAreKeptWithoutLoops |
 | 169 | Estimated solve duration is stored. | DONE | QuestionContent | CatalogIntegrationTest |
 | 170 | Optional review duration is stored. | DONE | QuestionContent | CatalogIntegrationTest |
-| 171 | Pattern tags and constraints are stored where useful. | PARTIAL | QuestionContent.pattern | Pattern yes; limits on the input have no field |
-| 172 | Hints and editorial/reference links are supported where licensing permits. | PARTIAL | QuestionContent.hints | Hints yes; no field for a link to an explanation |
+| 171 | Pattern tags and constraints are stored where useful. | DONE | QuestionContent, QuestionEditorPage | limitsExplanationAndEarlierQuestionAreKeptWithoutLoops |
+| 172 | Hints and editorial/reference links are supported where licensing permits. | DONE | QuestionContent, QuestionEditorPage | limitsExplanationAndEarlierQuestionAreKeptWithoutLoops |
 | 173 | Source and attribution are recorded. | DONE | Question | sourceRulesAreEnforced, draftIsHiddenAndArchivedStaysReadable |
 | 174 | Content version and audit metadata are recorded. | DONE | Question | sourceRulesAreEnforced, draftIsHiddenAndArchivedStaysReadable |
 | 175 | Lifecycle state supports DRAFT, ACTIVE, ARCHIVED. | DONE | Question | sourceRulesAreEnforced, draftIsHiddenAndArchivedStaysReadable |
@@ -376,7 +376,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 201 | Weekday and weekend rules are applied correctly. | DONE | scheduler package | SchedulerTest, TopicGraphTest, StudyTimeTest |
 | 202 | Unavailable dates are assigned zero capacity. | DONE | scheduler package | SchedulerTest, TopicGraphTest, StudyTimeTest |
 | 203 | Date-specific exceptions override recurring rules as specified. | DONE | scheduler package | SchedulerTest, TopicGraphTest, StudyTimeTest |
-| 204 | Breaks/non-productive time are subtracted when configured. | PARTIAL | Policy.spareShare | As item 122 |
+| 204 | Breaks/non-productive time are subtracted when configured. | DONE | PreferenceDetails.breakMinutesPerHour | breaksAreTakenOutOfEveryDay |
 | 205 | Capacity calculations respect the user's timezone and date boundaries. | DONE | PlanningInput.minutesOn | StudyTimeTest |
 | 206 | Capacity output is inspectable and testable. | DONE | PlanningInput.minutesOn | StudyTimeTest |
 
@@ -386,8 +386,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 207 | New-learning demand is estimated. | DONE | TopicIndex | tooLittleTimeIsInfeasibleWithTheDeficitAndNoTasks |
 | 208 | Practice demand is estimated. | DONE | TopicIndex | tooLittleTimeIsInfeasibleWithTheDeficitAndNoTasks |
-| 209 | Revision demand is estimated. | PARTIAL | Attempt.budgetShare | Counted when pacing the plan, but not reported to the candidate |
-| 210 | Assessment demand is estimated. | PARTIAL | Attempt.budgetShare | Counted when pacing the plan, but not reported to the candidate |
+| 209 | Revision demand is estimated. | DONE | TimeDemand, NewPlanPage | timeForRevisionAndTestsIsEstimatedSeparately |
+| 210 | Assessment demand is estimated. | DONE | TimeDemand, NewPlanPage | timeForRevisionAndTestsIsEstimatedSeparately |
 | 211 | Configured buffer is accounted for. | DONE | Policy, TopicGraph | SchedulerTest, TopicGraphTest |
 | 212 | Task estimates are configurable and documented. | DONE | Policy, TopicGraph | SchedulerTest, TopicGraphTest |
 | 213 | Uncertainty is represented rather than hidden. | DONE | Policy, TopicGraph | SchedulerTest, TopicGraphTest |
@@ -408,13 +408,13 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
 | 220 | Eligible task candidates are generated from target coverage, mastery, attempts, prerequisites, and revision needs. | DONE | Attempt.candidates | failuresBringMorePracticeInThatTopic |
-| 221 | Weakness score is bounded and documented. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
-| 222 | Revision urgency is bounded and documented. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
-| 223 | Role relevance is bounded and based only on supported inputs. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
-| 224 | Prerequisite value is bounded and documented. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
-| 225 | Deadline urgency is bounded and documented. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
-| 226 | Difficulty fit is bounded and documented. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
-| 227 | Unnecessary repetition penalty is bounded and documented. | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down |
+| 221 | Weakness score is bounded and documented. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
+| 222 | Revision urgency is bounded and documented. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
+| 223 | Role relevance is bounded and based only on supported inputs. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
+| 224 | Prerequisite value is bounded and documented. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
+| 225 | Deadline urgency is bounded and documented. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
+| 226 | Difficulty fit is bounded and documented. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
+| 227 | Unnecessary repetition penalty is bounded and documented. | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them |
 | 228 | Weights are configurable and versioned. | DONE | Policy, SchedulingDecision | weakTopicGoesBeforeAnEqualOneAndSaysWhy; docs/architecture/scheduler.md |
 | 229 | Score component values are retained for explanation/audit. | DONE | Policy, SchedulingDecision | weakTopicGoesBeforeAnEqualOneAndSaysWhy; docs/architecture/scheduler.md |
 | 230 | Stable tie-breakers are used, such as topic ID then question ID. | DONE | Policy, SchedulingDecision | weakTopicGoesBeforeAnEqualOneAndSaysWhy; docs/architecture/scheduler.md |
@@ -440,8 +440,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 243 | Deterministic repair passes improve imbalance and address soft-constraint violations. | MISSING | decision 14 | Three whole attempts are used instead of a repair pass |
-| 244 | Repair cannot violate hard constraints. | MISSING | decision 14 | Three whole attempts are used instead of a repair pass |
+| 243 | Deterministic repair passes improve imbalance and address soft-constraint violations. | DONE | Repair | repairEvensOutTheDaysAndExplainsItself; every plan is validated afterwards |
+| 244 | Repair cannot violate hard constraints. | DONE | Repair | repairEvensOutTheDaysAndExplainsItself; every plan is validated afterwards |
 | 245 | A separate validator checks the final schedule independently of the allocator. | DONE | ScheduleValidator | ScheduleValidatorTest |
 | 246 | Validator checks unavailable dates. | DONE | ScheduleValidator | ScheduleValidatorTest |
 | 247 | Validator checks daily minutes. | DONE | ScheduleValidator | ScheduleValidatorTest |
@@ -498,8 +498,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 281 | Actual algorithm stages and time/space complexity are documented. | PARTIAL | docs/architecture/scheduler.md | Described, but one sentence about timing is out of date |
-| 282 | Complexity statements match the implemented code. | PARTIAL | docs/architecture/scheduler.md | Described, but one sentence about timing is out of date |
+| 281 | Actual algorithm stages and time/space complexity are documented. | DONE | docs/architecture/scheduler.md | Stages and cost, with docs/performance.md |
+| 282 | Complexity statements match the implemented code. | DONE | docs/architecture/scheduler.md | Stages and cost, with docs/performance.md |
 | 283 | Benchmark harness uses reproducible inputs. | DONE | SchedulerBenchmark, docs/performance.md | sameInputInAnyOrderGivesTheSameSchedule |
 | 284 | Scheduler runtime and memory are measured for defined task/date sizes. | DONE | SchedulerBenchmark, docs/performance.md | sameInputInAnyOrderGivesTheSameSchedule |
 | 285 | No production-scale claim is made from a small local test. | DONE | SchedulerBenchmark, docs/performance.md | sameInputInAnyOrderGivesTheSameSchedule |
@@ -510,12 +510,12 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 288 | 6-day plan. | MISSING | SchedulerTest | No 6-day case |
-| 289 | 30-day plan. | PARTIAL | SchedulerBenchmark | Measured at 30 days, not asserted in a test |
+| 288 | 6-day plan. | DONE | Scheduler | plansOfEveryLengthKeepTheHardConstraints, 6, 30 and 50 days |
+| 289 | 30-day plan. | DONE | Scheduler | plansOfEveryLengthKeepTheHardConstraints, 6, 30 and 50 days |
 | 290 | 50-day plan. | DONE | planning | fiftyDaysAtFourHoursGivesACompleteReproduciblePlan |
 | 291 | Different weekday/weekend availability. | DONE | SchedulerTest | weekendHoursAndDaysOffAreRespected |
 | 292 | Multiple unavailable dates. | DONE | SchedulerTest | weekendHoursAndDaysOffAreRespected |
-| 293 | Timezone boundary cases. | MISSING | decision 12 | No test near midnight or a clock change |
+| 293 | Timezone boundary cases. | DONE | decision 12 | DatesIntegrationTest, half an hour before midnight in the night of a clock change |
 | 294 | Zero availability. | DONE | SchedulerTest, ScheduleValidatorTest | One named test or more for each case |
 | 295 | Very low availability. | DONE | SchedulerTest, ScheduleValidatorTest | One named test or more for each case |
 | 296 | Deadline before start date. | DONE | SchedulerTest, ScheduleValidatorTest | One named test or more for each case |
@@ -556,7 +556,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 319 | Task status transitions are explicitly defined. | DONE | planning | PlanIntegrationTest, e2e journey |
 | 320 | Invalid transitions are rejected server-side. | DONE | planning | PlanIntegrationTest, e2e journey |
 | 321 | Task completion is linked to actual attempt data where appropriate. | DONE | planning | PlanIntegrationTest, e2e journey |
-| 322 | Task can be marked missed/skipped with an appropriate reason/state. | PARTIAL | TaskStatus.SKIPPED | A task can be skipped, but no reason is kept |
+| 322 | Task can be marked missed/skipped with an appropriate reason/state. | DONE | SkipReason, TaskList | aSkippedTaskKeepsItsReason; browser test |
 | 323 | Task pin/unpin is supported. | DONE | planning | tasksCanBeFinishedSkippedAndPinned, recordedSkippedAndPinnedWorkIsRespected |
 | 324 | Task detail shows task type, question/topic, estimate, date, status, and reason. | DONE | planning | tasksCanBeFinishedSkippedAndPinned, recordedSkippedAndPinnedWorkIsRespected |
 | 325 | Ownership is checked at service boundaries. | DONE | planning | tasksCanBeFinishedSkippedAndPinned, recordedSkippedAndPinnedWorkIsRespected |
@@ -629,10 +629,10 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 368 | Reason codes are stable, documented, and versioned where necessary. | PARTIAL | ReasonCode, Change.Reason | Stable codes with comments in code, no reference page |
+| 368 | Reason codes are stable, documented, and versioned where necessary. | DONE | docs/architecture/scheduler.md | Reference of all codes |
 | 369 | Score components and relevant decision data are persisted. | DONE | SchedulingDecision, Proposal | ReplanIntegrationTest |
 | 370 | User-facing explanations are traceable to deterministic decisions. | DONE | SchedulingDecision, Proposal | ReplanIntegrationTest |
-| 371 | Explanations distinguish mandatory changes from soft-preference trade-offs. | PARTIAL | ChangeList | Each reason is shown, but necessary changes are not set apart from adjustments |
+| 371 | Explanations distinguish mandatory changes from soft-preference trade-offs. | DONE | replanText.ts | Changes with a cause are counted apart from those made to fit |
 | 372 | LLM may paraphrase reason codes but cannot alter the underlying decision or invent a reason. | DONE | ai package | The AI never receives or changes a decision |
 
 ### 9.5 Replanning tests
@@ -643,9 +643,9 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 374 | Low-performance replan. | DONE | ReplanIntegrationTest | One named test or more for each case |
 | 375 | High-performance replan. | DONE | ReplanIntegrationTest | One named test or more for each case |
 | 376 | Availability reduction. | DONE | ReplanIntegrationTest | One named test or more for each case |
-| 377 | Availability increase. | MISSING | ReplanIntegrationTest | More hours and a later date are not tested |
+| 377 | Availability increase. | DONE | ReplanService | moreHoursAndALaterDateAreUsed; it also found and fixed a crash |
 | 378 | Earlier deadline. | DONE | ReplanIntegrationTest | One named test or more for each case |
-| 379 | Later deadline. | MISSING | ReplanIntegrationTest | More hours and a later date are not tested |
+| 379 | Later deadline. | DONE | ReplanService | moreHoursAndALaterDateAreUsed; it also found and fixed a crash |
 | 380 | Manual replan. | DONE | ReplanIntegrationTest | One named test or more for each case |
 | 381 | Preview does not mutate active plan. | DONE | ReplanIntegrationTest | One named test or more for each case |
 | 382 | Reject leaves active version unchanged. | DONE | ReplanIntegrationTest | One named test or more for each case |
@@ -655,7 +655,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 386 | Duplicate idempotency request is safe. | DONE | ReplanIntegrationTest | One named test or more for each case |
 | 387 | Stale version acceptance returns conflict. | DONE | ReplanIntegrationTest | One named test or more for each case |
 | 388 | Parallel replan requests preserve the one-active-version invariant. | DONE | ReplanIntegrationTest | One named test or more for each case |
-| 389 | Pinned-task conflict is reported clearly. | PARTIAL | SchedulerTest | impossiblePinsAreReportedAsConflicts; not tested through an update |
+| 389 | Pinned-task conflict is reported clearly. | DONE | PlanningEngine | aPinThatNoLongerFitsIsReportedAndNotDropped |
 
 ## 10. Performance tracking and mastery model
 
@@ -664,12 +664,12 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
 | 390 | Attempt records question ID and optional plan task ID. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
-| 391 | Started and submitted timestamps are recorded. | PARTIAL | question_attempts | Finish time and duration are kept, not the start |
+| 391 | Started and submitted timestamps are recorded. | DONE | question_attempts, ResultForm | theStartAndALookAtTheSolutionAreKept |
 | 392 | Elapsed active time is recorded where available. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
 | 393 | Outcome supports `INDEPENDENT`, `HINT_ASSISTED`, `EDITORIAL_ASSISTED`, `UNSOLVED`, `ABANDONED`. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
 | 394 | Number of attempts is recorded. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
 | 395 | Hints used are recorded. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
-| 396 | Editorial viewed is recorded. | PARTIAL | Outcome.EDITORIAL_ASSISTED | Known from the result only |
+| 396 | Editorial viewed is recorded. | DONE | question_attempts, ResultForm | theStartAndALookAtTheSolutionAreKept |
 | 397 | Confidence self-rating is recorded where applicable. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
 | 398 | Programming language is recorded. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
 | 399 | Optional notes and mistake category are supported. | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record |
@@ -700,7 +700,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 417 | Questions attempted/completed by date. | PARTIAL | AnalyticsService.weeks | By week, not by day |
+| 417 | Questions attempted/completed by date. | DONE | AnalyticsService, DaysTable | aResultCountsOnTheDayTheCandidateSaw |
 | 418 | Questions attempted/completed by topic. | DONE | AnalyticsService, ProgressPage | theOverviewAddsUpAndUsesTheMiddleTime, anotherCandidateSeesNothingAndCannotFinishTheTask |
 | 419 | Questions attempted/completed by difficulty. | DONE | AnalyticsService, ProgressPage | theOverviewAddsUpAndUsesTheMiddleTime, anotherCandidateSeesNothingAndCannotFinishTheTask |
 | 420 | Independent solve rate. | DONE | AnalyticsService, ProgressPage | theOverviewAddsUpAndUsesTheMiddleTime, anotherCandidateSeesNothingAndCannotFinishTheTask |
@@ -768,9 +768,9 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 465 | Provide progressive hints. | DONE | AiController | AiIntegrationTest with a stand-in provider |
 | 466 | Withhold full solution unless explicitly requested. | DONE | AiController | AiIntegrationTest with a stand-in provider |
 | 467 | Explain time and space complexity for a user-provided or curated solution. | DONE | AiController | AiIntegrationTest with a stand-in provider |
-| 468 | Help categorize mistakes from user-provided notes. | MISSING | ai | The candidate picks the mistake |
-| 469 | Summarize backend-calculated progress metrics. | MISSING | ai | The progress page uses fixed sentences |
-| 470 | Translate scheduler reason codes into readable language without changing the decision. | PARTIAL | plan/text.ts | Reason codes have fixed plain sentences; the AI does not word them |
+| 468 | Help categorize mistakes from user-provided notes. | DONE | POST /ai/mistake | sortsAMistakeButOnlyIntoTheKnownKinds |
+| 469 | Summarize backend-calculated progress metrics. | DONE | POST /ai/progress-summary, /ai/tasks/{id}/reasons | putsResultsAndReasonsIntoWordsWithoutChangingThem |
+| 470 | Translate scheduler reason codes into readable language without changing the decision. | DONE | POST /ai/progress-summary, /ai/tasks/{id}/reasons | putsResultsAndReasonsIntoWordsWithoutChangingThem |
 
 ### 13.2 Prohibited authority
 
@@ -813,7 +813,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 495 | Valid provider response. | DONE | AiService, ClaudeProvider | AiIntegrationTest; decisions 20 to 23 |
 | 496 | Malformed structured response. | DONE | AiService, ClaudeProvider | AiIntegrationTest; decisions 20 to 23 |
 | 497 | Provider timeout. | DONE | AiService, ClaudeProvider | AiIntegrationTest; decisions 20 to 23 |
-| 498 | Provider rate limit. | PARTIAL | ClaudeProvider | Handled like an outage; no test sends that answer |
+| 498 | Provider rate limit. | DONE | ClaudeProvider | aProvidersOwnLimitCountsAsAnOutage |
 | 499 | Provider server error. | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest |
 | 500 | Safe retry behaviour. | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest |
 | 501 | Retry does not duplicate unsafe side effects. | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest |
@@ -821,7 +821,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 503 | Per-user rate limiting. | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest |
 | 504 | Prompt-injection test cases. | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest |
 | 505 | Provider outage does not break core product flows. | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest |
-| 506 | Secrets are absent from logs and client responses. | PARTIAL | AiService | Nothing secret is written; no test reads the logs |
+| 506 | Secrets are absent from logs and client responses. | DONE | AiService | keysAndTheCandidatesTextNeverReachTheLogsOrTheClient |
 
 ## 14. Database schema and integrity
 
@@ -849,7 +849,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 524 | `rescheduling_events` | DONE | db/migration V1 to V9 | migratesAnEmptyDatabase; Hibernate checks the tables at start |
 | 525 | `scheduling_decisions` | DONE | db/migration V1 to V9 | migratesAnEmptyDatabase; Hibernate checks the tables at start |
 | 526 | `ai_usage_records` | DONE | db/migration V1 to V9 | migratesAnEmptyDatabase; Hibernate checks the tables at start |
-| 527 | `audit_events` | MISSING | database | No audit_events table |
+| 527 | `audit_events` | DONE | V10__audit_and_details.sql, shared/audit | AuditIntegrationTest |
 
 ### 14.2 Integrity rules
 
@@ -862,7 +862,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 532 | No invalid task dates. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
 | 533 | No negative task durations. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
 | 534 | Foreign keys for owned relationships. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
-| 535 | No accidental cascade deletion of historical attempts/audit records. | PARTIAL | db/migration | As item 52 |
+| 535 | No accidental cascade deletion of historical attempts/audit records. | DONE | V10__audit_and_details.sql | changesAreRecordedAndOutliveTheAccountWithoutNamingIt |
 | 536 | Optimistic locking for mutable plan aggregates. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
 | 537 | Plan version creation and activation are transactional. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
 | 538 | Flyway migrations are tested from a clean database. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
@@ -894,11 +894,11 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 552 | Every endpoint has request/response DTOs. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
 | 553 | Every endpoint has validation rules. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
 | 554 | Every endpoint has authorization/ownership rules. | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest |
-| 555 | Pagination/filter/sort behaviour is documented where applicable. | PARTIAL | CatalogController | In the generated API page, not described in words |
+| 555 | Pagination/filter/sort behaviour is documented where applicable. | DONE | docs/api/README.md | Filters, order and paging of each list |
 | 556 | Correct HTTP status codes are returned. | DONE | GlobalExceptionHandler | FoundationIntegrationTest |
 | 557 | Error response includes timestamp, status, code, safe message, path, and correlation ID. | DONE | GlobalExceptionHandler | FoundationIntegrationTest |
 | 558 | Stack traces, SQL details, provider secrets, and internal exception messages are never returned. | DONE | GlobalExceptionHandler | FoundationIntegrationTest |
-| 559 | OpenAPI is generated and kept current. | PARTIAL | springdoc | As item 43 |
+| 559 | OpenAPI is generated and kept current. | DONE | docs/api/openapi.json | ApiContractTest compares it with the code |
 
 ### 15.2 Required endpoint groups
 
@@ -952,7 +952,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 588 | Diagnostic or manual baseline step. | DONE | frontend pages | e2e journey |
 | 589 | Availability step. | DONE | frontend pages | e2e journey |
 | 590 | Workload/preferences step. | DONE | frontend pages | e2e journey |
-| 591 | Review/confirmation step. | PARTIAL | NewPlanPage | Shows whether it fits, but not the answers it is based on |
+| 591 | Review/confirmation step. | DONE | NewPlanPage | Shows the goal, dates and what each level rests on; page test |
 | 592 | User can navigate back without losing valid input. | DONE | setup pages, Dashboard | e2e journey |
 | 593 | Invalid/infeasible values are explained. | DONE | setup pages, Dashboard | e2e journey |
 
@@ -962,8 +962,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 594 | Dashboard shows today's tasks. | DONE | setup pages, Dashboard | e2e journey |
 | 595 | Dashboard shows deadline and progress. | DONE | setup pages, Dashboard | e2e journey |
-| 596 | Dashboard shows revisions due. | MISSING | Dashboard | Only on the Revision and Progress pages |
-| 597 | Dashboard shows topic weaknesses without overstating mastery confidence. | MISSING | Dashboard | Only on the Revision and Progress pages |
+| 596 | Dashboard shows revisions due. | DONE | Dashboard | Page test "asks why a task was skipped, and points out what is due and weak" |
+| 597 | Dashboard shows topic weaknesses without overstating mastery confidence. | DONE | Dashboard | Page test "asks why a task was skipped, and points out what is due and weak" |
 | 598 | Roadmap supports day and week views; calendar view if included in the agreed release scope. | DONE | Roadmap, TaskList, QuestionPage | e2e journey |
 | 599 | Task detail and status updates work. | DONE | Roadmap, TaskList, QuestionPage | e2e journey |
 | 600 | Pinned task behaviour is visible. | DONE | Roadmap, TaskList, QuestionPage | e2e journey |
@@ -976,7 +976,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 602 | Question detail page shows permitted description/reference and source link. | DONE | Roadmap, TaskList, QuestionPage | e2e journey |
 | 603 | Practice timer works and handles pause/finish semantics clearly. | DONE | Roadmap, TaskList, QuestionPage | e2e journey |
 | 604 | Attempt outcome can be recorded. | DONE | Roadmap, TaskList, QuestionPage | e2e journey |
-| 605 | Hints-used/editorial-viewed and notes can be recorded. | PARTIAL | ResultForm | Hints and notes yes; looking at a solution is known from the result only |
+| 605 | Hints-used/editorial-viewed and notes can be recorded. | DONE | question_attempts, ResultForm | theStartAndALookAtTheSolutionAreKept |
 | 606 | Revision queue shows due items. | DONE | frontend pages | e2e journey and admin test |
 | 607 | Recall rating can be submitted. | DONE | frontend pages | e2e journey and admin test |
 | 608 | Revision completion/history is visible. | DONE | frontend pages | e2e journey and admin test |
@@ -1028,13 +1028,13 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 634 | Untrusted HTML is not rendered unsafely. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 635 | CORS is narrow. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 636 | Expensive/abuse-prone endpoints are rate-limited. | DONE | docs/security.md | Integration tests; 1 MB request limit |
-| 637 | Database and cloud credentials follow least privilege. | PARTIAL | deploy/ | The app's database user owns the tables; no cloud accounts exist |
+| 637 | Database and cloud credentials follow least privilege. | DONE | deploy/app-user.sh | Tried: the app starts, and its account cannot drop or create tables, also after a restore. No cloud accounts exist |
 | 638 | Passwords, tokens, API keys, raw sensitive prompts, and unnecessary personal details are not logged. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 639 | Retention and account-deletion behaviour is documented. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 640 | Prompt-injection risk is addressed for user text and retrieved question content. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 641 | AI keys are backend-only. | DONE | docs/security.md | Integration tests; 1 MB request limit |
-| 642 | Dependency scanning is present in CI. | PARTIAL | ci.yml | npm audit only; Java packages are not scanned |
-| 643 | Basic static analysis is present in CI. | PARTIAL | ci.yml | ESLint and strict types; nothing for Java |
+| 642 | Dependency scanning is present in CI. | DONE | ci.yml | npm audit and OSV scanner; 155 Java packages, none with a known flaw on 22 December 2026 |
+| 643 | Basic static analysis is present in CI. | DONE | backend/pom.xml, ci.yml | Checkstyle, SpotBugs, ESLint and TypeScript fail the build |
 | 644 | Security-sensitive configuration is reviewed for local and deployed environments. | DONE | docs/security.md | Reviewed for local and prod profiles |
 
 ## 18. Reliability, observability, and performance
@@ -1062,9 +1062,9 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 656 | Correlation/request ID is propagated across request processing. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
 | 657 | Actuator health and metrics endpoints are protected appropriately. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
 | 658 | Scheduler duration is measured. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
-| 659 | Replan duration is measured. | PARTIAL | PlanningEngine | The schedule is timed; the whole update is not |
+| 659 | Replan duration is measured. | DONE | ReplanService, Spring Data metrics | theTimeAnUpdateTakesIsMeasured |
 | 660 | API latency and error rate are measured. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
-| 661 | Database query latency is measured. | MISSING | application.yml | No measure of database time |
+| 661 | Database query latency is measured. | DONE | ReplanService, Spring Data metrics | theTimeAnUpdateTakesIsMeasured |
 | 662 | AI latency, timeout rate, token usage, and estimated cost are measured. | DONE | docs/performance.md | Measured on 22 December 2026 |
 | 663 | Sensitive health/metrics information is not publicly exposed. | DONE | docs/performance.md | Measured on 22 December 2026 |
 | 664 | Logs provide useful context without leaking secrets or personal data. | DONE | docs/performance.md | Measured on 22 December 2026 |
@@ -1092,7 +1092,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 674 | Scheduler capacity calculation. | DONE | backend tests, e2e/journey.spec.ts | CI |
 | 675 | Prerequisite graph and cycle detection. | DONE | backend tests, e2e/journey.spec.ts | CI |
 | 676 | Priority scoring and stable tie-breaking. | DONE | backend tests, e2e/journey.spec.ts | CI |
-| 677 | Task allocation and repair. | PARTIAL | SchedulerTest | Allocation yes; there is no repair to test |
+| 677 | Task allocation and repair. | DONE | Repair | repairEvensOutTheDaysAndExplainsItself; every plan is validated afterwards |
 | 678 | Independent hard-constraint validator. | DONE | backend tests, e2e/journey.spec.ts | CI |
 | 679 | Feasibility classification. | DONE | backend tests, e2e/journey.spec.ts | CI |
 | 680 | Determinism. | DONE | backend tests, e2e/journey.spec.ts | CI |
@@ -1140,7 +1140,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 707 | Verify capacity recalculation and reasoned diff. | DONE | backend tests, e2e/journey.spec.ts | CI |
 | 708 | Accept replan and verify new active version. | DONE | backend tests, e2e/journey.spec.ts | CI |
 | 709 | Verify completed tasks and old version remain intact. | DONE | backend tests, e2e/journey.spec.ts | CI |
-| 710 | Simulate AI provider failure and verify core flows continue. | PARTIAL | AiIntegrationTest | anOutageIsRetriedOnceAndLeavesTheRestWorking; not part of the browser test |
+| 710 | Simulate AI provider failure and verify core flows continue. | DONE | e2e/journey.spec.ts | Step "gets on without the AI when it cannot be reached", against a closed port |
 | 711 | Attempt cross-user access and verify denial. | DONE | backend tests, e2e/journey.spec.ts | CI |
 
 ### 19.5 Definition of done for an individual feature
@@ -1155,7 +1155,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 717 | Logs and errors are meaningful. | DONE | docs/traceability.md, ci.yml | CI |
 | 718 | No secrets are committed. | DONE | docs/traceability.md, ci.yml | CI |
 | 719 | CI passes. | DONE | docs/traceability.md, ci.yml | CI |
-| 720 | Known limitations are documented. | PARTIAL | docs/security.md | Spread over several pages |
+| 720 | Known limitations are documented. | DONE | docs/limitations.md, docs/security.md | One page for limits and one for security |
 | 721 | Feature works in the documented demo path. | DONE | docs/traceability.md, ci.yml | CI |
 
 ## 20. Docker, CI/CD, and AWS deployment
@@ -1180,14 +1180,14 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 731 | Workflow checks out source. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 | 732 | Supported Java and Node versions are configured. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
-| 733 | Formatting/lint/static checks run. | PARTIAL | ci.yml | ESLint and types; no formatting check and nothing for Java |
+| 733 | Formatting/lint/static checks run. | DONE | backend/pom.xml, ci.yml | Checkstyle, SpotBugs, ESLint and TypeScript fail the build |
 | 734 | Backend unit tests run. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 | 735 | Backend integration tests run. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 | 736 | Frontend type-check runs. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 | 737 | Frontend lint and tests run. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 | 738 | Backend/frontend artifacts build. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 | 739 | Docker images build. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
-| 740 | Dependency/security scanning runs. | PARTIAL | ci.yml | As item 642 |
+| 740 | Dependency/security scanning runs. | DONE | ci.yml | npm audit and OSV scanner; 155 Java packages, none with a known flaw on 22 December 2026 |
 | 741 | Deployment/publishing only occurs from protected branches and configured secrets. | PARTIAL | ci.yml | Only from main and by hand; GitHub's free plan does not protect branches of private repositories |
 | 742 | CI status is visible and reproducible. | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing |
 
@@ -1202,8 +1202,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 747 | Network exposure is restricted. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
 | 748 | TLS is configured. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
 | 749 | Health checks and logs are available. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
-| 750 | Deployment configuration is reproducible. | PARTIAL | deploy/ | Prepared for a server of one's own, not for a free host |
-| 751 | Cost assumptions and resource limits are documented. | PARTIAL | deploy/ | Prepared for a server of one's own, not for a free host |
+| 750 | Deployment configuration is reproducible. | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed |
+| 751 | Cost assumptions and resource limits are documented. | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed |
 | 752 | Deployment is verified from a clean environment. | BLOCKED | docs/deployment.md | As item 745 |
 | 753 | No claim of high availability or enterprise scale is made unless implemented and tested. | DONE | docs/deployment.md | No such claim is made |
 
@@ -1212,23 +1212,23 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
 | 754 | README: product overview, features, architecture, prerequisites, exact run instructions. | DONE | README.md, docs/architecture | Written |
-| 755 | Architecture diagram. | PARTIAL | docs/architecture/overview.md | In words, without a picture |
+| 755 | Architecture diagram. | DONE | docs/architecture/overview.md | Diagram |
 | 756 | Module responsibility map. | DONE | README.md, docs/architecture | Written |
 | 757 | Database ER diagram. | DONE | README.md, docs/architecture | Written |
-| 758 | Migration notes. | PARTIAL | docs/architecture/database.md | Rules for changes, no list of the migrations |
+| 758 | Migration notes. | DONE | docs/architecture/database.md | List of all scripts |
 | 759 | Scheduler algorithm specification. | DONE | README.md, docs/architecture | Written |
-| 760 | Scheduler complexity analysis based on actual implementation. | PARTIAL | docs/architecture/scheduler.md | As item 281 |
-| 761 | Scheduling policy and reason-code reference. | PARTIAL | docs/architecture/scheduler.md | Weights yes, reason codes no |
+| 760 | Scheduler complexity analysis based on actual implementation. | DONE | docs/architecture/scheduler.md | Stages and cost, with docs/performance.md |
+| 761 | Scheduling policy and reason-code reference. | DONE | docs/architecture/scheduler.md | Reference of all codes |
 | 762 | Adaptive replanning lifecycle and versioning explanation. | DONE | docs/architecture/replanning.md | Written |
-| 763 | OpenAPI documentation. | PARTIAL | springdoc | As item 43 |
+| 763 | OpenAPI documentation. | DONE | docs/api/openapi.json | ApiContractTest compares it with the code |
 | 764 | Threat/security notes. | DONE | docs | Written |
-| 765 | Test strategy. | MISSING | docs | No page on the test approach |
+| 765 | Test strategy. | DONE | docs/testing.md | Test approach |
 | 766 | Reproducible benchmark instructions and actual results. | DONE | docs | Written |
 | 767 | Architecture Decision Records for major decisions. | DONE | docs | Written |
 | 768 | Demo script and sample user journey. | DONE | docs | Written |
-| 769 | Known limitations and deferred features. | PARTIAL | docs/security.md | As item 720 |
+| 769 | Known limitations and deferred features. | DONE | docs/limitations.md, docs/security.md | One page for limits and one for security |
 | 770 | Setup guide for a fresh environment. | DONE | docs | Written |
-| 771 | Screenshots or short demo recording of real implemented flows, not mockups presented as functionality. | MISSING | docs | No screenshots in the repository |
+| 771 | Screenshots or short demo recording of real implemented flows, not mockups presented as functionality. | DONE | docs/images | Pictures of the running app |
 
 ### Required Architecture Decision Records
 
@@ -1237,11 +1237,11 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 772 | Modular monolith versus microservices. | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written |
 | 773 | Cookie session versus JWT. | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written |
 | 774 | UUID versus numeric identifiers. | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written |
-| 775 | Plan versioning and active-version consistency. | PARTIAL | docs/architecture | Explained there or in part, without a decision of their own |
-| 776 | Optimistic locking and idempotency strategy. | PARTIAL | docs/architecture | Explained there or in part, without a decision of their own |
-| 777 | Scheduler heuristic and scoring weights. | PARTIAL | docs/architecture | Explained there or in part, without a decision of their own |
+| 775 | Plan versioning and active-version consistency. | DONE | docs/decisions/README.md | Decisions 30 to 32 |
+| 776 | Optimistic locking and idempotency strategy. | DONE | docs/decisions/README.md | Decisions 30 to 32 |
+| 777 | Scheduler heuristic and scoring weights. | DONE | docs/decisions/README.md | Decisions 30 to 32 |
 | 778 | Infeasibility and soft-constraint trade-off representation. | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written |
-| 779 | Mastery model and confidence limitations. | PARTIAL | docs/architecture | Explained there or in part, without a decision of their own |
+| 779 | Mastery model and confidence limitations. | DONE | docs/decisions/README.md | Decisions 30 to 32 |
 | 780 | Revision interval policy and versioning. | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written |
 | 781 | Redis inclusion/cache invalidation, if used. | NOT APPLICABLE | decision 8 | Redis is not used |
 | 782 | LLM provider abstraction and fallback behaviour. | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written |
@@ -1258,7 +1258,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 786 | Complete or skip diagnostic assessment. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
 | 787 | Request feasibility analysis and show capacity/demand assumptions. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
 | 788 | Generate and activate the first plan version. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
-| 789 | Explain the scheduler pipeline: capacity, demand, prerequisites, candidates, scoring, allocation, repair, validation. | PARTIAL | docs/architecture/scheduler.md | There is no repair step to explain |
+| 789 | Explain the scheduler pipeline: capacity, demand, prerequisites, candidates, scoring, allocation, repair, validation. | DONE | Repair | repairEvensOutTheDaysAndExplainsItself; every plan is validated afterwards |
 | 790 | Show why a weak topic receives priority. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
 | 791 | Record an independent attempt, a hint-assisted attempt, and an unsolved attempt. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
 | 792 | Show analytics/mastery and revision changes based on evidence. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
@@ -1269,7 +1269,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 797 | Show that the new version is active. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
 | 798 | Show that completed tasks and the old version remain intact. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
 | 799 | Demonstrate an ownership/security denial test. | DONE | e2e/journey.spec.ts | Runs in CI on every push |
-| 800 | Simulate AI provider failure and show core planning still works. | PARTIAL | AiIntegrationTest | As item 710 |
+| 800 | Simulate AI provider failure and show core planning still works. | DONE | e2e/journey.spec.ts | Step "gets on without the AI when it cannot be reached", against a closed port |
 | 801 | Show actual automated test results and measured scheduler benchmark results. | DONE | docs/performance.md, CI | Written |
 
 ## 24. Final 100% release acceptance gate
@@ -1294,13 +1294,13 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
 | 812 | Hard constraints are formally documented and enforced. | DONE | see the sections above | See the sections above |
-| 813 | Soft constraints are documented and applied. | PARTIAL | docs/architecture/scheduler.md | Applied, but not listed in one place |
+| 813 | Soft constraints are documented and applied. | DONE | docs/architecture/scheduler.md | List of soft constraints |
 | 814 | Prerequisite graph cycle detection works. | DONE | see the sections above | See the sections above |
 | 815 | Output is deterministic. | DONE | see the sections above | See the sections above |
 | 816 | Infeasibility is handled correctly. | DONE | see the sections above | See the sections above |
 | 817 | Independent plan validator works. | DONE | see the sections above | See the sections above |
 | 818 | Reason codes and score components are persisted. | DONE | see the sections above | See the sections above |
-| 819 | Critical edge cases are tested. | PARTIAL | SchedulerTest | See items 288, 289 and 293 |
+| 819 | Critical edge cases are tested. | DONE | SchedulerTest, DatesIntegrationTest | Items 288, 289 and 293 are closed |
 
 ### Backend and data
 
@@ -1313,8 +1313,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 824 | Replan operations are idempotent. | DONE | see the sections above | See the sections above |
 | 825 | Ownership and authorization are tested. | DONE | see the sections above | See the sections above |
 | 826 | Pagination and query review are complete. | DONE | see the sections above | See the sections above |
-| 827 | OpenAPI is current. | PARTIAL | see items 43 and 52 | See items 43 and 52 |
-| 828 | No accidental historical data deletion is possible. | PARTIAL | see items 43 and 52 | See items 43 and 52 |
+| 827 | OpenAPI is current. | DONE | docs/api/openapi.json | ApiContractTest compares it with the code |
+| 828 | No accidental historical data deletion is possible. | DONE | V10__audit_and_details.sql | changesAreRecordedAndOutliveTheAccountWithoutNamingIt |
 
 ### Quality and operations
 
@@ -1329,20 +1329,20 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 835 | Structured logs and health checks work. | DONE | CI, docs | Latest run on main passed |
 | 836 | Performance measurements are reproducible and documented. | DONE | CI, docs | Latest run on main passed |
 | 837 | Backup/deployment notes are present. | DONE | CI, docs | Latest run on main passed |
-| 838 | README and architecture documentation are complete. | PARTIAL | docs | See section 21 |
+| 838 | README and architecture documentation are complete. | DONE | README.md, docs | All pages of section 21 exist |
 | 839 | Demo script works from a fresh environment. | DONE | CI, docs | Latest run on main passed |
 
 ### Final completion rule
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 840 | Every mandatory item above is `DONE` with implementation and verification evidence. | PARTIAL | docs/traceability.md | True only when no item is open |
+| 840 | Every mandatory item above is `DONE` with implementation and verification evidence. | PARTIAL | docs/traceability.md | Not true while the items listed in docs/completion-report.md are open |
 | 841 | Every post-MVP enhancement is clearly labelled as out of MVP scope, not falsely counted as a missing MVP requirement. | DONE | docs | No known serious defect; journey passes; matrix complete |
-| 842 | No mandatory item is `PARTIAL`, `MISSING`, or `BLOCKED`. | PARTIAL | docs/traceability.md | True only when no item is open |
+| 842 | No mandatory item is `PARTIAL`, `MISSING`, or `BLOCKED`. | PARTIAL | docs/traceability.md | Not true while the items listed in docs/completion-report.md are open |
 | 843 | No unresolved critical/high-severity security or data-integrity defect remains. | DONE | docs | No known serious defect; journey passes; matrix complete |
-| 844 | All phase gates have passed. | PARTIAL | docs/traceability.md | True only when no item is open |
+| 844 | All phase gates have passed. | PARTIAL | docs/completion-report.md | All but phase 11, which needs a server |
 | 845 | The critical end-to-end demo has been performed successfully. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 846 | The requirement traceability matrix is complete. | DONE | docs | No known serious defect; journey passes; matrix complete |
-| 847 | Claude provides a final evidence-based completion report. | MISSING | docs | Comes at the end |
+| 847 | Claude provides a final evidence-based completion report. | DONE | docs/completion-report.md | The report |
 
 ## 25. Exact prompt to give Claude with this checklist

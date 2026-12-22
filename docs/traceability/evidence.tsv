@@ -236,3 +236,55 @@
 840,842,844 | PARTIAL | docs/traceability.md | True only when no item is open
 841,843,845,846 | DONE | docs | No known serious defect; journey passes; matrix complete
 847 | MISSING | docs | Comes at the end
+
+# Second pass, 22 December 2026: what was missing and has been built since
+10 | PARTIAL | docs/completion-report.md | Commands and results for the whole app; none were written down phase by phase
+29,145 | DONE | NewPlanPage, Basis | theReviewSaysWhatTheStartingLevelRestsOn; page test "explains an impossible plan"
+43,559,763,827 | DONE | docs/api/openapi.json | ApiContractTest compares it with the code
+46,94,527 | DONE | V10__audit_and_details.sql, shared/audit | AuditIntegrationTest
+52,535,828 | DONE | V10__audit_and_details.sql | changesAreRecordedAndOutliveTheAccountWithoutNamingIt
+98 | DONE | PlanController | aUserIdInTheRequestIsIgnored
+101 | DONE | Limit | planningTooOftenIsStopped
+115,293 | DONE | decision 12 | DatesIntegrationTest, half an hour before midnight in the night of a clock change
+122,204 | DONE | PreferenceDetails.breakMinutesPerHour | breaksAreTakenOutOfEveryDay
+135 | DONE | PlanSnapshot.FORMAT | theReviewSaysWhatTheStartingLevelRestsOn
+141 | DONE | AssessmentItem, TestPage | howSureTheCandidateIsIsKeptWithTheResult
+147 | DONE | PlanSnapshot.basis | theReviewSaysWhatTheStartingLevelRestsOn
+168,171,172 | DONE | QuestionContent, QuestionEditorPage | limitsExplanationAndEarlierQuestionAreKeptWithoutLoops
+209,210 | DONE | TimeDemand, NewPlanPage | timeForRevisionAndTestsIsEstimatedSeparately
+221-227 | DONE | docs/architecture/scheduler.md | Each part and its bounds are listed; plansOfEveryLengthKeepTheHardConstraints checks them
+243,244,677,789 | DONE | Repair | repairEvensOutTheDaysAndExplainsItself; every plan is validated afterwards
+281,282,760 | DONE | docs/architecture/scheduler.md | Stages and cost, with docs/performance.md
+288,289 | DONE | Scheduler | plansOfEveryLengthKeepTheHardConstraints, 6, 30 and 50 days
+322 | DONE | SkipReason, TaskList | aSkippedTaskKeepsItsReason; browser test
+368,761 | DONE | docs/architecture/scheduler.md | Reference of all codes
+371 | DONE | replanText.ts | Changes with a cause are counted apart from those made to fit
+377,379 | DONE | ReplanService | moreHoursAndALaterDateAreUsed; it also found and fixed a crash
+389 | DONE | PlanningEngine | aPinThatNoLongerFitsIsReportedAndNotDropped
+391,396,605 | DONE | question_attempts, ResultForm | theStartAndALookAtTheSolutionAreKept
+417 | DONE | AnalyticsService, DaysTable | aResultCountsOnTheDayTheCandidateSaw
+468 | DONE | POST /ai/mistake | sortsAMistakeButOnlyIntoTheKnownKinds
+469,470 | DONE | POST /ai/progress-summary, /ai/tasks/{id}/reasons | putsResultsAndReasonsIntoWordsWithoutChangingThem
+498 | DONE | ClaudeProvider | aProvidersOwnLimitCountsAsAnOutage
+506 | DONE | AiService | keysAndTheCandidatesTextNeverReachTheLogsOrTheClient
+555 | DONE | docs/api/README.md | Filters, order and paging of each list
+591 | DONE | NewPlanPage | Shows the goal, dates and what each level rests on; page test
+596,597 | DONE | Dashboard | Page test "asks why a task was skipped, and points out what is due and weak"
+637 | DONE | deploy/app-user.sh | Tried: the app starts, and its account cannot drop or create tables, also after a restore. No cloud accounts exist
+642,740 | DONE | ci.yml | npm audit and OSV scanner; 155 Java packages, none with a known flaw on 22 December 2026
+643,733 | DONE | backend/pom.xml, ci.yml | Checkstyle, SpotBugs, ESLint and TypeScript fail the build
+659,661 | DONE | ReplanService, Spring Data metrics | theTimeAnUpdateTakesIsMeasured
+710,800 | DONE | e2e/journey.spec.ts | Step "gets on without the AI when it cannot be reached", against a closed port
+720,769 | DONE | docs/limitations.md, docs/security.md | One page for limits and one for security
+750,751 | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed
+755 | DONE | docs/architecture/overview.md | Diagram
+758 | DONE | docs/architecture/database.md | List of all scripts
+765 | DONE | docs/testing.md | Test approach
+771 | DONE | docs/images | Pictures of the running app
+775-777,779 | DONE | docs/decisions/README.md | Decisions 30 to 32
+813 | DONE | docs/architecture/scheduler.md | List of soft constraints
+819 | DONE | SchedulerTest, DatesIntegrationTest | Items 288, 289 and 293 are closed
+838 | DONE | README.md, docs | All pages of section 21 exist
+840,842 | PARTIAL | docs/traceability.md | Not true while the items listed in docs/completion-report.md are open
+844 | PARTIAL | docs/completion-report.md | All but phase 11, which needs a server
+847 | DONE | docs/completion-report.md | The report

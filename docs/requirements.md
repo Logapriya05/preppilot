@@ -44,7 +44,7 @@ Started early, because the owner asked for the look first:
 - [x] Separate validator for the hard constraints, run on every plan (6)
 - [x] Feasibility with reasons, and trade-offs the candidate must accept (6)
 - [x] Test matrix and 400 random plans checked by the validator (6)
-- [ ] Repair pass (6): not built, see decision 14
+- [x] Repair pass that evens out the days (6), see decision 14
 
 ## Phase 5: plans and screens
 
@@ -87,7 +87,7 @@ Started early, because the owner asked for the look first:
 - [x] Outage, timeout, refusal, wrong key and missing key tested; attempts and setup keep working (11.3)
 - [x] AI answers labelled as such, and AI hints counted in the result (11.3)
 - [ ] A run against the real service: tested only against a stand-in server, because no key is available yet
-- [ ] Sorting mistakes from notes and summarising progress (11.1): allowed by the specification, not built. The candidate picks the mistake, and the progress page and reasons already use plain words.
+- [x] Suggesting the mistake from a note, summing up progress and wording the reasons for a task (11.1)
 
 ## Timed tests
 
@@ -95,7 +95,7 @@ Started early, because the owner asked for the look first:
 - [x] Same input, same questions; the rule version is kept with each test (10)
 - [x] Time kept by the server, submission, expiry and results that cannot change (10)
 - [x] Score by topic and difficulty with time, and answers that feed mastery and planning (8.3, 10)
-- [x] Optional first test before a plan (4.3), without the confidence question
+- [x] Optional first test before a plan (4.3), with an optional confidence question
 
 ## Phase 10: hardening
 
@@ -103,9 +103,10 @@ Started early, because the owner asked for the look first:
 - [x] Metrics for scheduler, API and AI times and AI tokens, for admins only (17.2)
 - [x] Security review and notes (16), see [security](security.md)
 - [x] Automatic accessibility scan of the main pages, computer and phone (17.3)
-- [x] Critical scenario of section 18.3 as a browser test. The AI outage step runs as a server test instead.
+- [x] Critical scenario of section 18.3 as a browser test. The AI outage step runs in it too.
 - [ ] Accessibility with a real screen reader: not tried
-- [ ] Scan of Java dependencies: needs Dependabot alerts turned on in the GitHub settings
+- [x] Scan of Java dependencies in CI
+- [x] Change history for admins (16)
 
 ## Phase 11: deployment
 

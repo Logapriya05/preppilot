@@ -8,13 +8,15 @@ Measured on 22 December 2026 on one shared cloud machine with 4 virtual Intel Xe
 
 | Days | Topics | Questions | Tasks | p50 ms | p95 ms | Memory per run, MB | Broken constraints |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 30 | 13 | 65 | 187 | 0.91 | 1.54 | 1.5 | 0 |
-| 50 | 13 | 65 | 205 | 1.64 | 2.21 | 1.9 | 0 |
-| 90 | 13 | 65 | 214 | 1.41 | 2.27 | 2.8 | 0 |
-| 180 | 13 | 65 | 220 | 1.96 | 2.27 | 4.3 | 0 |
-| 180 | 40 | 1000 | 1105 | 76.48 | 125.61 | 166.3 | 0 |
+| 30 | 13 | 65 | 187 | 1.02 | 1.78 | 1.5 | 0 |
+| 50 | 13 | 65 | 205 | 1.24 | 2.44 | 2.1 | 0 |
+| 90 | 13 | 65 | 214 | 2.22 | 3.46 | 3.0 | 0 |
+| 180 | 13 | 65 | 220 | 2.42 | 3.64 | 4.7 | 0 |
+| 180 | 40 | 1000 | 1105 | 79.03 | 131.50 | 167.6 | 0 |
 
 The last row is far beyond the current question bank.
+
+Version 2 of the scheduler, which evens out the days, was measured the same day. The first version took 0.9 to 2 ms for the first four rows.
 
 ## API
 
@@ -44,4 +46,4 @@ The script is 363 kB, about 112 kB compressed. Compression and long caching of t
 
 ## Not measured
 
-AI answer times against the real service, page load on a slow phone or network, and writes under load. The app records scheduler, API and AI times as metrics, so real use can fill these in.
+AI answer times against the real service, page load on a slow phone or network, and writes under load. The app records scheduler, API, database, plan update and AI times as metrics (`preppilot.replan` covers a whole update), so real use can fill these in.

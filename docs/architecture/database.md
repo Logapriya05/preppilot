@@ -28,6 +28,7 @@ erDiagram
     topics |o--o{ scheduled_tasks : "topic_id"
     topics ||--o{ topic_mastery_snapshots : "topic_id"
     topics |o--o{ assessments : "topic_id"
+    questions |o--o{ questions : "prerequisite_question_id"
     questions ||--o{ question_topic_tags : "question_id"
     questions |o--o{ scheduled_tasks : "question_id"
     questions ||--o{ question_attempts : "question_id"
@@ -46,6 +47,7 @@ erDiagram
     revision_items ||--o{ revision_moves : "item_id"
     assessments |o--o{ question_attempts : "assessment_id"
     assessments ||--o{ assessment_items : "assessment_id"
+    users |o--o{ audit_events : "actor_id"
 ```
 
 The two session tables belong to Spring Session and are left out.
@@ -55,4 +57,24 @@ The two session tables belong to Spring Session and are left out.
 - One active plan per account, one active version per plan, one open review per question and one open test per account, with partial unique indexes.
 - One attempt, plan update and test per request ID, so a repeated request cannot count twice.
 - Known values for every status, and matching fields, such as a closing time exactly when a test is closed.
-- Deleting an account deletes all its rows, except AI cost records, which lose the link to it.
+- Deleting an account deletes all its rows, except AI cost records and the change history, which lose the link to it.
+
+## The changes so far
+
+| Script | Adds | What to know |
+| --- | --- | --- |
+| V1 | Accounts and sessions | |
+| V2 | Goal, hours, preferences, password reset | |
+| V3, V4 | Topics and questions, then the first 65 questions | V4 is content. Later edits go through the admin pages |
+| V5 | Plans, versions, tasks, reasons | |
+| V6 | Attempts, estimates, revision | Attempts and estimates are only ever added |
+| V7 | Plan updates | |
+| V8 | AI cost records | |
+| V9 | Timed tests | |
+| V10 | Change history, breaks, skip reasons, question limits and links, start of an attempt, confidence in tests | New columns are empty or have a default, so existing rows stay valid. Accounts from before have no history |
+
+There are no scripts that go back. To undo a change, restore the backup from before the update.
+
+## Rights
+
+In `deploy/`, the app signs in as `preppilot_app`, which can read and write rows but cannot create, change or drop tables. Only the scripts at startup run as the owner. Locally and with free hosting one account does both.

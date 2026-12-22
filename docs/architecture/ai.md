@@ -1,6 +1,6 @@
 # AI help
 
-The AI gives hints, explanations and complexity reviews on the question page. It is optional. Without a key the panel is hidden, and when the provider fails only the panel shows an error.
+The AI gives hints, explanations and complexity reviews on the question page. It can also suggest which mistake a note describes, sum up the progress page, and put the reasons for a task into plain words. The last two get only numbers and reason codes that PrepPilot worked out before. It is optional. Without a key the panel is hidden, and when the provider fails only the panel shows an error.
 
 ## A call
 
@@ -27,6 +27,10 @@ No database transaction is open during the call.
 ## Changing a prompt
 
 The instructions are in `AiFeature`. Raise the prompt version with every change, so that usage records show which one was used.
+
+## Without the AI
+
+A browser test runs with an address that leads nowhere and checks that saving results, planning and progress still work. Server tests cover a timeout, the provider's own limit (429), a wrong key, a refusal, malformed answers and a kind of mistake that does not exist.
 
 ## Known limits
 

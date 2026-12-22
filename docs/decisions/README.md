@@ -50,7 +50,7 @@ This is enough while one copy of the backend runs. A restart clears the counts, 
 
 ## 11. Deleting an account erases it
 
-The account, goal, hours, preferences, reset links and sessions are removed at once, and nothing is kept. Later phases must decide this again for attempts and audit records.
+The account, goal, hours, preferences, reset links and sessions are removed at once, and nothing is kept. Decisions 22 and 33 settle this for AI cost records and the change history.
 
 ## 12. Goals, hours and dates
 
@@ -60,13 +60,13 @@ The weekly hours are also the daily limit on study minutes, so there is no separ
 
 Topic and question IDs are short names such as `two-pointers`, not UUIDs. They are public content, so there is nothing to hide, and imports, links and scheduler tests are easier to read. The cost is that an ID cannot change once plans refer to it, even if the title does.
 
-## 14. Three attempts instead of a repair pass
+## 14. Three attempts, then a small repair pass
 
-The specification describes building a schedule and then repairing it. This engine walks through the days once per attempt and tries up to three attempts, from the most comfortable to the tightest. Each attempt respects every hard constraint as it goes, so there is nothing to repair, and the result is easier to explain. The cost is that it can miss a schedule that a search would find in a very tight plan.
+The engine walks through the days once per attempt and tries up to three attempts, from the most comfortable to the tightest. Each attempt respects every hard constraint as it goes, so nothing broken needs repair. Since version 2, a last pass moves some revisions by a day or two to even out the load. It only touches revisions, so it cannot break an order that other work depends on, and it gives each moved task its own reason. The cost is that the engine can miss a schedule that a full search would find in a very tight plan.
 
 ## 15. A self-rating is the baseline, and a first test is optional
 
-The candidate rates each topic, which is quick but subjective. A timed test before the first plan is optional, and its results outweigh the rating, as all recorded attempts do. It asks for no confidence, unlike the specification.
+The candidate rates each topic, which is quick but subjective. A timed test before the first plan is optional, and its results outweigh the rating, as all recorded attempts do. The review before a plan says how many topics rest on a rating that no result confirms. Tests ask how sure the candidate is, but the answer is optional and does not change the estimate.
 
 ## 16. Question tasks finish with a result
 
@@ -129,3 +129,27 @@ The owner does not want to pay for anything. The app runs on one computer with D
 ## 29. Free hosting in one container
 
 The owner wants the app online without paying. Render's free plan runs one small container, so the app itself serves the pages there (`PagesConfig`), and Neon keeps the database, because Render's free database is deleted after 30 days. The code is still built and tested with Java 21. Only this container runs on Java 25, which can store loaded classes in a file; the start became four times faster. A native image would start faster still, but it needs a much larger build machine and its own testing. Database connections close when idle so that the database can sleep and its free hours last.
+
+## 30. Every plan update is a new version
+
+An accepted update adds a version and marks the old one as superseded. Nothing in an old version changes, so the candidate can compare and the history stays true. A partial unique index allows one active version per plan and one active plan per account, so even a fault in the code cannot leave two. Each version keeps its input, its format number and the scheduler version. The cost is that finished tasks are copied into every version.
+
+## 31. Row versions, request IDs and one lock
+
+Three different problems get three different tools. A row version stops one save from silently undoing another. A request ID chosen by the browser, unique in the database, makes a repeated attempt, preview or test count once, which matters on a phone that loses its connection. The lock of decision 19 keeps a plan update and a task change apart. The lock alone would be simpler, but it cannot recognise a request that was sent twice.
+
+## 32. A weighted sum chooses the next task
+
+A sum of seven parts is easy to explain, test and store with each task. An optimising solver could find better plans, but it is slower, harder to explain and only as good as the same guessed weights. The weights are judgement calls: weakness counts most because that is where time helps most, and repetition is the only part that lowers a score, so that one topic does not take over. Changing a weight needs a new version.
+
+When not everything fits, the plan is not refused at once. Hard limits are never broken, wishes are given up in a fixed order, and each one becomes a finding that the candidate must accept. Only missing time for required work, or pins that cannot hold, makes a plan infeasible.
+
+The mastery score follows the same idea and has the same weakness: it is an estimate from what candidates report, with guessed weights. That is why it comes with a confidence label and a ceiling set by difficulty, and why results replace the rating only from three questions on.
+
+## 33. A change history without personal data
+
+Deleting an account must erase the person, but an owner must still see what happened. The history therefore holds IDs, an action and a time. When the account goes, the link to it is emptied and the rows stay. It is written in the same transaction as the change, so a refused change leaves no row.
+
+## 34. A separate database account for the app on a server
+
+The scripts at startup need to own the tables, and the app does not. `deploy/` therefore uses two accounts. Free hosting uses one, because a second would add steps to a setup that should stay short.

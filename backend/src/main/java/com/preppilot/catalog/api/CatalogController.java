@@ -41,7 +41,7 @@ public class CatalogController {
             @RequestParam(required = false) @Size(max = 100) String search,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        QuestionFilter filter = new QuestionFilter(QuestionStatus.ACTIVE, topic, difficulty, search);
+        QuestionFilter filter = new QuestionFilter(QuestionStatus.ACTIVE, topic, difficulty, search, null);
         return PageResponse.from(catalog.questions(filter, page, size), QuestionSummary::from);
     }
 

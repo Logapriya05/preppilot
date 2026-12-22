@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { NotFound } from '../pages/NotFound';
 import { useAccount } from './account';
 
 function Checking() {
@@ -23,6 +24,11 @@ export function RequireAccount() {
     );
   }
   return account.data ? <Outlet /> : <Navigate to="/login" replace />;
+}
+
+/** Goes inside RequireAccount. The server checks the role again on every request. */
+export function RequireAdmin() {
+  return useAccount().data?.role === 'ADMIN' ? <Outlet /> : <NotFound />;
 }
 
 /** Sends someone who is already signed in straight to their home page. */

@@ -138,3 +138,54 @@ test('the pages before sign-in are accessible', async ({ page }) => {
     await expectAccessible(page);
   }
 });
+
+test('an admin adds, finds and archives a question', async ({ page }) => {
+  const email = await register(page);
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'This page doesn’t exist' })).toBeVisible();
+  sql(`update users set role = 'ADMIN' where email = '${email}'`);
+  await page.context().clearCookies();
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('correct-horse-9');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: 'Admin' }).click();
+  await expect(page.getByRole('heading', { name: 'Manage questions' })).toBeVisible();
+  await expectAccessible(page);
+
+  const title = `Check ${crypto.randomUUID()}`;
+  await page.getByRole('link', { name: 'Add a question' }).click();
+  await page.getByLabel('Title', { exact: true }).fill(title);
+  await page.getByLabel('Statement').fill('Return the sum of two numbers.');
+  await page.getByLabel('Main topic').selectOption('hashing');
+  await page.getByLabel('Pattern').fill('Arithmetic');
+  await page.getByLabel('Permission to use it').fill('Own work');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save question' }).click();
+  await expect(page.getByRole('status')).toHaveText(`Saved “${title}”.`);
+
+  await page.getByLabel('Search titles').fill(title);
+  await page.getByLabel('Status').selectOption('Draft');
+  await page.getByRole('link', { name: title }).click();
+  await page.getByText('Archived', { exact: true }).click();
+  await page.getByRole('button', { name: 'Save question' }).click();
+  await expect(page.getByText('No questions match these filters.')).toBeVisible();
+  await expect(page.getByLabel('Search titles')).toHaveValue(title);
+
+  await page.getByRole('link', { name: 'Import' }).click();
+  await expect(page.getByRole('heading', { name: 'Import questions' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Topics' }).click();
+  await page.getByRole('link', { name: 'Arrays and strings' }).click();
+  await page.getByRole('checkbox', { name: 'Graphs', exact: true }).check();
+  await page.getByRole('button', { name: 'Save topic' }).click();
+  await expect(page.getByRole('alert')).toContainText('depend on each other');
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/admin/questions', '/admin/questions/new', '/admin/topics', '/admin/topics/graphs', '/admin/import']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectAccessible(page);
+    }
+  }
+});

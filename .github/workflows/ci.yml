@@ -3,8 +3,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -38,8 +42,9 @@ jobs:
         working-directory: e2e
       - if: failure()
         run: docker compose logs backend
+  # Only when started by hand, because stored images count against the free allowance.
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     needs: [journey]
     runs-on: ubuntu-latest
     permissions: { contents: read, packages: write }

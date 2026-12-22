@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
@@ -142,6 +143,58 @@ class CatalogIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("PREREQUISITE_CYCLE"));
         api.send(GET, "/topics/arrays-strings", candidate, null).andExpect(jsonPath("$.prerequisites").isEmpty());
+    }
+
+    @Test
+    void adminsSeeDraftsAndFindSourcesToCheckAgain() throws Exception {
+        api.send(POST, "/admin/questions", admin, create(id, Map.of("status", "DRAFT", "verifiedOn", "2001-01-01")))
+                .andExpect(status().isCreated());
+        api.send(GET, "/admin/questions/" + id, admin, null).andExpect(jsonPath("$.status").value("DRAFT"));
+        api.send(GET, "/admin/questions/" + id, candidate, null).andExpect(status().isForbidden());
+        api.send(GET, "/admin/questions/no-such-question", admin, null).andExpect(status().isNotFound());
+        api.send(GET, "/admin/questions?checkedBefore=2001-01-02&size=100", admin, null)
+                .andExpect(jsonPath("$.items[*].id", hasItem(id)))
+                .andExpect(jsonPath("$.items[*].verifiedOn", everyItem(is("2001-01-01"))));
+        api.send(GET, "/admin/questions?checkedBefore=2001-01-01", admin, null)
+                .andExpect(jsonPath("$.items").isEmpty());
+    }
+
+    @Test
+    void anEditDoesNotOverwriteAnotherEditorsChange() throws Exception {
+        api.send(POST, "/admin/questions", admin, create(id, Map.of())).andExpect(status().isCreated());
+        api.send(PUT, "/admin/questions/" + id + "?version=1", admin, question(Map.of("pattern", "First")))
+                .andExpect(status().isOk());
+        api.send(PUT, "/admin/questions/" + id + "?version=1", admin, question(Map.of("pattern", "Second")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EDITED_MEANWHILE"));
+        api.send(GET, "/questions/" + id, candidate, null).andExpect(jsonPath("$.content.pattern").value("First"));
+    }
+
+    @Test
+    void topicIsSavedWithItsPrerequisitesOrNotAtAll() throws Exception {
+        // Switched off, so that other tests do not see it.
+        Map<String, Object> topic = new HashMap<>(Map.of("name", "Topic " + id, "description", "For a test.",
+                "learnMinutes", 30, "position", 99, "active", false, "prerequisites", List.of("graphs")));
+        api.send(POST, "/admin/topics", admin, Map.of("id", id, "topic", topic))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.prerequisites[0]").value("graphs"));
+        api.send(GET, "/admin/topics", admin, null).andExpect(jsonPath("$[*].id", hasItem(id)));
+        api.send(GET, "/admin/topics", candidate, null).andExpect(status().isForbidden());
+        api.send(GET, "/topics", candidate, null).andExpect(jsonPath("$[*].id", not(hasItem(id))));
+
+        topic.put("name", "Renamed");
+        topic.put("prerequisites", List.of(id));
+        api.send(PUT, "/admin/topics/" + id, admin, topic)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PREREQUISITE_CYCLE"));
+        assertThat(jdbc.queryForObject("SELECT name FROM topics WHERE id = ?", String.class, id))
+                .isEqualTo("Topic " + id);
+
+        topic.remove("prerequisites");
+        api.send(PUT, "/admin/topics/" + id, admin, topic)
+                .andExpect(jsonPath("$.name").value("Renamed"))
+                .andExpect(jsonPath("$.prerequisites[0]").value("graphs"));
+        api.send(PUT, "/admin/topics/no-such-topic", admin, topic).andExpect(status().isNotFound());
     }
 
     @Test

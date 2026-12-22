@@ -25,8 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class CatalogAdminService {
     public record NewQuestion(String id, QuestionContent content, QuestionStatus status) {}
 
-    public record TopicDetails(
-            String parentId, String name, String description, int learnMinutes, int position, boolean active) {}
+    /** Null prerequisites stay as they are. */
+    public record TopicDetails(String parentId, String name, String description, int learnMinutes, int position,
+            boolean active, Set<String> prerequisites) {}
 
     private final TopicRepository topics;
     private final QuestionRepository questions;
@@ -42,11 +43,15 @@ public class CatalogAdminService {
         if (topics.existsById(id)) {
             throw conflict("ID_TAKEN", "A topic with this ID already exists.");
         }
-        return describe(new Topic(id), details);
+        Topic created = describe(new Topic(id), details);
+        return details.prerequisites() == null ? created : setPrerequisites(id, details.prerequisites());
     }
 
     public Topic updateTopic(String id, TopicDetails details) {
-        return describe(requireTopic(id), details);
+        // First, because it takes the lock that keeps two edits from forming a cycle together.
+        Topic topic = details.prerequisites() == null ? topics.findById(id).orElseThrow(CatalogAdminService::noTopic)
+                : setPrerequisites(id, details.prerequisites());
+        return describe(topic, details);
     }
 
     private Topic describe(Topic topic, TopicDetails details) {
@@ -91,8 +96,15 @@ public class CatalogAdminService {
         return save(new Question(created.id()), created.content(), created.status(), editor);
     }
 
-    public Question updateQuestion(String id, QuestionContent content, QuestionStatus status, UUID editor) {
-        return save(requireQuestion(id), content, status, editor);
+    /** A null version skips the check for changes made since the editor opened the question. */
+    public Question updateQuestion(String id, Integer version, QuestionContent content, QuestionStatus status,
+            UUID editor) {
+        Question question = requireQuestion(id);
+        if (version != null && version != question.getContentVersion()) {
+            throw conflict("EDITED_MEANWHILE",
+                    "Someone else changed this question after you opened it. Reload the page to see their version.");
+        }
+        return save(question, content, status, editor);
     }
 
     /** Adds every question or none of them. */

@@ -36,7 +36,7 @@ Started early, because the owner asked for the look first:
 - [x] 65 original questions over 13 topics, with source, licence and progressive hints (5)
 - [x] Library with topic, difficulty and title filters and paging (5)
 - [x] Admin API to create, change, archive and import (5)
-- [ ] Admin screens: API only for now. Admins are set in the database.
+- [x] Admin screens for topics, questions, import and source checks, closed to candidates (5, 15.1). Admins are set in the database.
 
 ## Phase 4: scheduler
 
@@ -112,4 +112,4 @@ Started early, because the owner asked for the look first:
 - [x] Backup and restore scripts, tried with real data (17.1)
 - [x] Deployment guide, demo script and database diagram (19.3, 23)
 - [x] CI run and published images (19.2)
-- [ ] Deployment to AWS: needs the owner's account, a domain and an email sender
+- [ ] Deployment to AWS: not planned, because the owner does not want to pay for hosting (22 December 2026)

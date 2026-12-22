@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -63,6 +64,12 @@ public class CatalogAdminController {
         this.catalog = catalog;
     }
 
+    /** Every topic, including those that are switched off. */
+    @GetMapping("/topics")
+    List<TopicResponse> topics() {
+        return catalog.allTopics().stream().map(TopicResponse::from).toList();
+    }
+
     @PostMapping("/topics")
     @ResponseStatus(HttpStatus.CREATED)
     TopicResponse createTopic(@Valid @RequestBody CreateTopicRequest body) {
@@ -80,16 +87,23 @@ public class CatalogAdminController {
     }
 
     @GetMapping("/questions")
-    PageResponse<QuestionSummary> questions(
+    PageResponse<AdminQuestionSummary> questions(
             @RequestParam(required = false) QuestionStatus status,
             @RequestParam(required = false) String topic,
             @RequestParam(required = false) Difficulty difficulty,
             @RequestParam(required = false) @Size(max = 100) String search,
+            @RequestParam(required = false) LocalDate checkedBefore,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(
-                catalog.questions(new QuestionFilter(status, topic, difficulty, search), page, size),
-                QuestionSummary::from);
+                catalog.questions(new QuestionFilter(status, topic, difficulty, search, checkedBefore), page, size),
+                AdminQuestionSummary::from);
+    }
+
+    /** In any status, unlike the address candidates use. */
+    @GetMapping("/questions/{id}")
+    QuestionDetail question(@PathVariable String id) {
+        return QuestionDetail.from(catalog.question(id));
     }
 
     @PostMapping("/questions")
@@ -99,10 +113,11 @@ public class CatalogAdminController {
         return QuestionDetail.from(admin.createQuestion(body.toNew(), me.getId()));
     }
 
+    /** With the version the editor started from, a change someone else saved meanwhile is not overwritten. */
     @PutMapping("/questions/{id}")
     QuestionDetail updateQuestion(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String id,
-            @Valid @RequestBody QuestionRequest body) {
-        return QuestionDetail.from(admin.updateQuestion(id, body.toContent(), body.status(), me.getId()));
+            @RequestParam(required = false) Integer version, @Valid @RequestBody QuestionRequest body) {
+        return QuestionDetail.from(admin.updateQuestion(id, version, body.toContent(), body.status(), me.getId()));
     }
 
     @PostMapping("/questions/{id}/archive")

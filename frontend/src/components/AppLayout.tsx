@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { useLogout } from '../auth/account';
+import { useAccount, useLogout } from '../auth/account';
 import { Logo } from './Logo';
 
 export function AppLayout() {
   const logout = useLogout();
+  const account = useAccount();
   return (
     <>
       <header className="bar app-bar">
@@ -17,6 +18,7 @@ export function AppLayout() {
           <NavLink to="/progress">Progress</NavLink>
           <NavLink to="/setup">Setup</NavLink>
           <NavLink to="/account">Account</NavLink>
+          {account.data?.role === 'ADMIN' && <NavLink to="/admin">Admin</NavLink>}
           <button className="link" onClick={() => logout.mutate()} disabled={logout.isPending}>
             Sign out
           </button>

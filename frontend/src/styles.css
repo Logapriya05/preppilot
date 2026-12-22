@@ -117,7 +117,7 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .tabs a.active { color: var(--teal); border-color: var(--rust); }
 .setup { display: grid; gap: 28px; max-width: 720px; margin-top: 32px; }
 .setup .button { justify-self: start; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
 .button.quiet { background: none; color: var(--teal); box-shadow: inset 0 0 0 2px var(--teal); }
 .button.quiet:hover { background: var(--sage-pale); }
 .field select { width: 100%; height: 50px; padding: 0 12px; border: 1.5px solid #8d9c93; border-radius: 10px; background: var(--paper); color: var(--teal); font: 1rem var(--body); }
@@ -297,6 +297,29 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; font: 620 1.7rem var(--display); }
 
+/* Admin */
+.title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; }
+.title-row + .rows { margin-top: 28px; }
+.saved { margin-bottom: 24px; padding: 12px 14px; border-radius: 10px; background: var(--sage-pale); font-weight: 600; }
+.filters.four { grid-template-columns: 1.4fr 1fr 0.7fr 0.7fr; margin-bottom: 12px; }
+.check, .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check { width: max-content; max-width: 100%; margin-bottom: 14px; }
+.check input, .checks input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--teal); }
+.checks, .hint-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+.checks legend, .hint-fields legend { padding: 0; font-weight: 600; }
+.checks p, .hint-fields p { margin-bottom: 8px; color: var(--muted); font-size: 0.93rem; }
+.checks p.error { color: var(--rust-deep); font-weight: 600; }
+.checks > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 18px; }
+.hint-fields textarea { display: block; width: 100%; margin-bottom: 10px; padding: 12px 14px; border: 1.5px solid #8d9c93; border-radius: 10px; background: var(--paper); color: var(--teal); font: 1rem/1.5 var(--body); resize: vertical; }
+.source-check { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.source-check a { align-self: center; padding-top: 28px; }
+.source-check .button { min-height: 50px; }
+.field input[type='file'] { padding: 11px 14px; }
+.field textarea.code, .example pre { font: 0.92rem/1.5 ui-monospace, Consolas, monospace; }
+.example summary { width: max-content; padding: 8px 0; font-weight: 600; cursor: pointer; }
+.example pre { margin: 8px 0 0; padding: 16px; border-radius: 10px; background: var(--sage-pale); white-space: pre-wrap; overflow-wrap: anywhere; }
+.alert ul { margin: 8px 0 0; padding-left: 20px; }
+
 /* Topic ratings */
 .setup.wide { max-width: none; gap: 0; }
 .setup.wide .button { margin-top: 28px; }
@@ -324,6 +347,7 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
   .reviews li > .answers { grid-column: 1 / -1; }
   .rating > div { grid-column: 1; grid-row: auto; justify-self: start; max-width: 100%; }
   .rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .filters.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tasks > li { grid-template-columns: 28px minmax(0, 1fr) 60px; }
   .task-actions { grid-column: 2 / -1; justify-content: flex-start; }
   .replan li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -338,7 +362,7 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 @media (max-width: 560px) {
   .app-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
   .app-bar nav { justify-content: flex-start; gap: 0 20px; }
-  .filters { grid-template-columns: minmax(0, 1fr); }
+  .filters, .filters.four { grid-template-columns: minmax(0, 1fr); }
   .rating span { padding: 0 9px; font-size: 0.87rem; }
   .overview { gap: 2px; height: 90px; }
   .overview button { gap: 1px; padding: 6px 2px 4px; }

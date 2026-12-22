@@ -37,7 +37,7 @@ export interface QuestionDetail {
   };
 }
 
-interface Page<T> {
+export interface Page<T> {
   items: T[];
   page: number;
   totalItems: number;

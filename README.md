@@ -14,6 +14,14 @@ docker compose up --build
 
 Open http://localhost:3000. To try the AI help, set `PREPPILOT_AI_KEY` first. Emails sent by the app appear at http://localhost:8025. The database keeps its data between runs; `docker compose down -v` erases it.
 
+### Admin pages
+
+Admins can add, change, archive and import questions, and manage topics, at `/admin`. To make an account an admin, register it, run this with your email, then sign in again:
+
+```
+docker compose exec postgres psql -U preppilot -c "update users set role = 'ADMIN' where email = 'you@example.com'"
+```
+
 ## Develop
 
 You need Java 21, Node 22 and Docker.

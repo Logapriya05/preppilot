@@ -117,3 +117,11 @@ Until phase 10, replacing a plan ignored recorded results, so solved questions c
 ## 26. One server for the first release
 
 One EC2 server runs all parts with Docker Compose. A managed database and a container service cost more each month and add setup, and nothing measured so far needs them. The cost is about 20 seconds of downtime per update, and backups that the owner must copy off the server. The database address is a setting, so it can move to RDS later without a code change.
+
+## 27. Two editors cannot overwrite each other's question
+
+The editor sends the version it opened, and the server refuses the change if someone saved a newer one. What was typed stays on the page. Topics have no such check, because they change rarely; the last change wins there.
+
+## 28. Nothing in the project costs money by default
+
+The owner does not want to pay for anything. The app runs on one computer with Docker, AI help is off without a key, and CI builds server images only when started by hand. Hosting and AI help stay possible, but each needs a deliberate step.

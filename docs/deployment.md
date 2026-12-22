@@ -1,12 +1,14 @@
 # Putting PrepPilot online
 
+This is optional and costs money every month. PrepPilot runs in full on your own computer for free (see the README).
+
 One server runs everything: Caddy for HTTPS, the web page, the app and PostgreSQL. This is the cheapest setup that is safe to use, and it suits the in-memory rate limits (decision 10). The files are in `deploy/`.
 
 This setup was tried on a test machine with a self-made certificate, including a backup and a restore. It has not run on AWS yet.
 
 ## Before you start
 
-1. **GitHub.** Put the code in a repository. After each successful run on `main`, CI publishes both images to the GitHub container registry. For a private repository, the server must sign in once with `docker login ghcr.io` and a token that may only read packages.
+1. **GitHub.** Put the code in a repository. Then open Actions, CI, "Run workflow" on `main`. When its checks pass, that run publishes both images to the GitHub container registry. Do the same before each update. For a private repository, the server must sign in once with `docker login ghcr.io` and a token that may only read packages.
 2. **Server.** An EC2 instance with 2 GB of memory or more, such as `t3.small`, with Ubuntu, Docker and a disk of 20 GB. Turn on disk encryption. In its security group, open ports 80 and 443 to everyone. Use Session Manager instead of opening SSH.
 3. **Address.** Give the server an Elastic IP and point a domain name to it.
 4. **Email.** Verify the domain in Amazon SES, ask to leave its sandbox, and create SMTP credentials. Password reset needs it.

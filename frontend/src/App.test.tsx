@@ -340,3 +340,89 @@ describe('plan', () => {
     expect(await screen.findByRole('button', { name: 'Make a new preview' })).toBeInTheDocument();
   });
 });
+
+describe('admin', () => {
+  const topics = [
+    { id: 'hashing', name: 'Hashing', description: 'Maps.', learnMinutes: 60, prerequisites: [], parentId: null, position: 1, active: true },
+    { id: 'graphs', name: 'Graphs', description: 'Nodes.', learnMinutes: 90, prerequisites: ['hashing'], parentId: null, position: 2, active: false },
+  ];
+  const question = {
+    id: 'zero-sum', status: 'DRAFT', contentVersion: 4,
+    content: {
+      title: 'Zero sum', statement: 'Find it.', difficulty: 'EASY', topicIds: ['hashing', 'graphs'], pattern: 'Counting',
+      hints: ['Count.', 'Add.'], estimatedMinutes: 20, reviewMinutes: 5, sourceType: 'ORIGINAL', sourceUrl: null,
+      attribution: 'PrepPilot', licence: 'Own work', verifiedOn: '2026-01-01',
+    },
+  };
+  const sent = (method: string, path: string) => {
+    const call = fetchMock.mock.calls.find(([url, init]) => url === `/api/v1${path}` && init.method === method);
+    return call && (JSON.parse(String(call[1].body)) as unknown);
+  };
+
+  beforeEach(() => {
+    routes['GET /api/v1/me'] = { status: 200, body: { ...ACCOUNT, role: 'ADMIN' } };
+    routes['GET /api/v1/admin/topics'] = { status: 200, body: topics };
+    routes['GET /api/v1/admin/questions/zero-sum'] = { status: 200, body: question };
+    routes['GET /api/v1/admin/questions?'] = { status: 200, body: { items: [], page: 0, totalItems: 0, totalPages: 0 } };
+  });
+
+  it('is closed to candidates', async () => {
+    routes['GET /api/v1/me'] = { status: 200, body: ACCOUNT };
+    open('/admin/questions');
+    expect(await screen.findByRole('heading', { name: 'This page doesn’t exist' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('changes a question, sending the version it started from', async () => {
+    routes['PUT /api/v1/admin/questions/zero-sum?version=4'] = { status: 200, body: question };
+    open('/admin/questions/zero-sum');
+    await userEvent.clear(await screen.findByLabelText('Hint 1'));
+    await userEvent.click(screen.getByRole('radio', { name: /Live/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save question' }));
+    expect(await screen.findByText('Saved “Zero sum”.')).toBeInTheDocument();
+    expect(sent('PUT', '/admin/questions/zero-sum?version=4')).toEqual({ ...question.content, hints: ['Add.'], status: 'ACTIVE' });
+  });
+
+  it('keeps what was typed when someone else changed the question', async () => {
+    routes['PUT /api/v1/admin/questions/zero-sum?version=4'] = {
+      status: 409, body: { code: 'EDITED_MEANWHILE', message: 'Someone else changed this question.' },
+    };
+    open('/admin/questions/zero-sum');
+    await userEvent.type(await screen.findByLabelText('Title'), ' again');
+    await userEvent.click(screen.getByRole('button', { name: 'Save question' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed');
+    expect(screen.getByLabelText('Title')).toHaveValue('Zero sum again');
+  });
+
+  it('adds a topic with an ID made from its name', async () => {
+    routes['POST /api/v1/admin/topics'] = { status: 201, body: topics[0] };
+    open('/admin/topics/new');
+    await userEvent.type(await screen.findByLabelText('Name'), 'Bits & Bytes!');
+    await userEvent.type(screen.getByLabelText('Description'), 'Binary.');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Hashing' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save topic' }));
+    expect(await screen.findByText('Saved “Hashing”.')).toBeInTheDocument();
+    expect(sent('POST', '/admin/topics')).toEqual({
+      id: 'bits-bytes',
+      topic: {
+        name: 'Bits & Bytes!', description: 'Binary.', parentId: null, learnMinutes: 60, position: 3, active: true,
+        prerequisites: ['hashing'],
+      },
+    });
+  });
+
+  it('explains what is wrong with an import', async () => {
+    routes['POST /api/v1/admin/questions/import'] = {
+      status: 400,
+      body: { code: 'VALIDATION_FAILED', message: 'Check the highlighted fields.', fieldErrors: [{ field: 'questions[1].question.title', message: 'Enter a title.' }] },
+    };
+    open('/admin/import');
+    const box = await screen.findByLabelText('Or paste the JSON');
+    fireEvent.change(box, { target: { value: 'nonsense' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Add the questions' }));
+    expect(screen.getByText(/This is not valid JSON/)).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: '[{}, {}]' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Add the questions' }));
+    expect(await screen.findByText('Question 2, title: Enter a title.')).toBeInTheDocument();
+  });
+});

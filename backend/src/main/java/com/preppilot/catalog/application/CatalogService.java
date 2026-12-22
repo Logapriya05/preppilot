@@ -7,6 +7,7 @@ import com.preppilot.catalog.domain.Topic;
 import com.preppilot.catalog.infrastructure.QuestionRepository;
 import com.preppilot.catalog.infrastructure.TopicRepository;
 import com.preppilot.shared.error.ApiException;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CatalogService {
     /** A null field does not filter. */
-    public record QuestionFilter(QuestionStatus status, String topicId, Difficulty difficulty, String search) {}
+    public record QuestionFilter(QuestionStatus status, String topicId, Difficulty difficulty, String search,
+            LocalDate checkedBefore) {}
 
     private final TopicRepository topics;
     private final QuestionRepository questions;
@@ -34,8 +36,12 @@ public class CatalogService {
         this.questions = questions;
     }
 
+    public List<Topic> allTopics() {
+        return topics.findAllByOrderByPositionAscIdAsc();
+    }
+
     public List<Topic> activeTopics() {
-        return topics.findAllByOrderByPositionAscIdAsc().stream().filter(Topic::isActive).toList();
+        return allTopics().stream().filter(Topic::isActive).toList();
     }
 
     public Topic activeTopic(String id) {
@@ -58,9 +64,16 @@ public class CatalogService {
 
     /** Archived questions stay readable, because old plans and attempts point to them. */
     public Question publishedQuestion(String id) {
-        return questions.findById(id)
-                .filter(question -> question.getStatus() != QuestionStatus.DRAFT)
-                .orElseThrow(() -> notFound("That question does not exist."));
+        Question question = question(id);
+        if (question.getStatus() == QuestionStatus.DRAFT) {
+            throw noQuestion();
+        }
+        return question;
+    }
+
+    /** In any status, for editors. */
+    public Question question(String id) {
+        return questions.findById(id).orElseThrow(CatalogService::noQuestion);
     }
 
     public Page<Question> questions(QuestionFilter filter, int page, int size) {
@@ -78,7 +91,16 @@ public class CatalogService {
         if (!words.isEmpty()) {
             matches = matches.and((q, query, cb) -> cb.like(q.get("normalizedTitle"), "%" + words + "%"));
         }
-        return questions.findAll(matches, PageRequest.of(page, size, Sort.by("title", "id")));
+        Sort sort = Sort.by("title", "id");
+        if (filter.checkedBefore() != null) {
+            matches = matches.and((q, query, cb) -> cb.lessThan(q.get("verifiedOn"), filter.checkedBefore()));
+            sort = Sort.by("verifiedOn", "id");
+        }
+        return questions.findAll(matches, PageRequest.of(page, size, sort));
+    }
+
+    private static ApiException noQuestion() {
+        return notFound("That question does not exist.");
     }
 
     private static ApiException notFound(String message) {

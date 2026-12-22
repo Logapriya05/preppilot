@@ -1,5 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { GuestOnly, RequireAccount } from './auth/guards';
+import { GuestOnly, RequireAccount, RequireAdmin } from './auth/guards';
 import { AppLayout } from './components/AppLayout';
 import { AccountPage } from './pages/AccountPage';
 import { ForgotPassword } from './pages/ForgotPassword';
@@ -23,6 +24,9 @@ import { SetupLayout } from './setup/SetupLayout';
 import { TopicsPage } from './setup/TopicsPage';
 import { TestPage } from './tests/TestPage';
 import { TestsPage } from './tests/TestsPage';
+
+/** Loaded on demand, because few people are admins. */
+const AdminRoutes = lazy(() => import('./admin/AdminRoutes'));
 
 export function App() {
   return (
@@ -53,6 +57,11 @@ export function App() {
             <Route path="hours" element={<HoursPage />} />
             <Route path="preferences" element={<PreferencesPage />} />
             <Route path="topics" element={<TopicsPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequireAdmin />}>
+          <Route element={<AppLayout />}>
+            <Route path="/admin/*" element={<Suspense fallback={<p role="status">Loading…</p>}><AdminRoutes /></Suspense>} />
           </Route>
         </Route>
       </Route>

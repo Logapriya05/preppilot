@@ -49,7 +49,7 @@ class PlanIntegrationTest {
 
     @Test
     void fiftyDaysAtFourHoursGivesACompleteReproduciblePlan() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         String preview = body(POST, "/plans/feasibility", null);
         assertThat(JsonPath.<String>read(preview, "$.feasibility")).isEqualTo("FEASIBLE");
         assertThat(JsonPath.<Integer>read(preview, "$.availableMinutes")).isEqualTo(50 * 240);
@@ -73,10 +73,10 @@ class PlanIntegrationTest {
 
     @Test
     void laterProfileEditsDoNotChangeASavedPlan() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         String planId = createPlan(asha);
         String before = body(GET, "/plans/" + planId + "/tasks", null);
-        setUp(asha, 20, 60);
+        api.setUp(asha, 20, 60);
         assertThat(body(GET, "/plans/" + planId + "/tasks", null)).isEqualTo(before);
     }
 
@@ -85,7 +85,7 @@ class PlanIntegrationTest {
         api.send(POST, "/plans/feasibility", asha, null)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("GOAL_NOT_SET"));
-        setUp(asha, 5, 30);
+        api.setUp(asha, 5, 30);
         api.send(POST, "/plans/feasibility", asha, null).andExpect(jsonPath("$.feasibility").value("INFEASIBLE"));
         api.send(POST, "/plans", asha, options(true, false))
                 .andExpect(status().isUnprocessableContent())
@@ -95,7 +95,7 @@ class PlanIntegrationTest {
 
     @Test
     void tradeoffsMustBeAcceptedFirst() throws Exception {
-        setUp(asha, 29, 90);
+        api.setUp(asha, 29, 90);
         api.send(POST, "/plans", asha, options(false, false))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("TRADEOFFS_NOT_ACCEPTED"));
@@ -106,7 +106,7 @@ class PlanIntegrationTest {
 
     @Test
     void simultaneousCreationMakesOnePlan() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         Callable<Integer> create =
                 () -> api.send(POST, "/plans", asha, options(true, false)).andReturn().getResponse().getStatus();
         try (var pool = Executors.newFixedThreadPool(3)) {
@@ -122,7 +122,7 @@ class PlanIntegrationTest {
 
     @Test
     void replacingKeepsTheOldPlanReadable() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         String first = createPlan(asha);
         api.send(POST, "/plans", asha, options(true, false)).andExpect(jsonPath("$.code").value("PLAN_EXISTS"));
         api.send(POST, "/plans", asha, options(true, true)).andExpect(status().isCreated());
@@ -131,7 +131,7 @@ class PlanIntegrationTest {
 
     @Test
     void tasksCanBeFinishedSkippedAndPinned() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         String task = firstTask(createPlan(asha));
         api.send(POST, "/tasks/" + task + "/pin", asha, Map.of("pinned", true))
                 .andExpect(jsonPath("$.pinned").value(true));
@@ -146,7 +146,7 @@ class PlanIntegrationTest {
 
     @Test
     void anotherCandidateCannotReachThePlanOrItsTasks() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         String planId = createPlan(asha);
         String task = firstTask(planId);
         Cookie ravi = api.newAccount();
@@ -159,7 +159,7 @@ class PlanIntegrationTest {
 
     @Test
     void databaseAllowsOnlyOneActiveVersion() throws Exception {
-        setUp(asha, 49, 240);
+        api.setUp(asha, 49, 240);
         String planId = createPlan(asha);
         assertThatThrownBy(() -> jdbc.update("""
                 INSERT INTO plan_versions SELECT gen_random_uuid(), plan_id, 2, id, trigger, algorithm_version,
@@ -167,15 +167,6 @@ class PlanIntegrationTest {
                     required_minutes, planned_minutes, created_by, created_at, lock_version
                 FROM plan_versions WHERE plan_id = ?::uuid""", planId))
                 .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    private void setUp(Cookie who, int daysAhead, int minutesADay) throws Exception {
-        api.send(PUT, "/me/profile", who, Map.of("candidateType", "FRESHER", "experienceYears", 0, "targetRole",
-                "SDE-1", "language", "Java", "selfRatedLevel", "BEGINNER", "interviewedBefore", false, "startDate",
-                TODAY, "targetDate", TODAY.plusDays(daysAhead), "timezone", "UTC")).andExpect(status().isOk());
-        api.send(PUT, "/me/availability", who, Map.of("minutes", Map.of("MONDAY", minutesADay, "TUESDAY", minutesADay,
-                "WEDNESDAY", minutesADay, "THURSDAY", minutesADay, "FRIDAY", minutesADay, "SATURDAY", minutesADay,
-                "SUNDAY", minutesADay))).andExpect(status().isOk());
     }
 
     private String createPlan(Cookie who) throws Exception {

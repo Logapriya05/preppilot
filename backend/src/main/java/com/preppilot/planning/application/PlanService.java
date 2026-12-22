@@ -18,6 +18,7 @@ import com.preppilot.scheduler.algorithm.Scheduler;
 import com.preppilot.scheduler.model.Feasibility;
 import com.preppilot.scheduler.model.PlannedTask;
 import com.preppilot.scheduler.model.Schedule;
+import com.preppilot.scheduler.model.TaskType;
 import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -129,8 +130,44 @@ public class PlanService {
     @Transactional
     public TaskWithReasons setStatus(UUID userId, UUID taskId, TaskStatus status) {
         ScheduledTask task = requireEditable(userId, taskId);
+        if (status == TaskStatus.DONE && task.getQuestionId() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "RESULT_NEEDED", "Say how it went to finish this task.");
+        }
+        if (task.getStatus() == TaskStatus.DONE && task.getQuestionId() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "RESULT_RECORDED",
+                    "This task has a result. To correct it, record the question again.");
+        }
         task.moveTo(status, clock.instant());
         return withReasons(task);
+    }
+
+    /**
+     * Finishes the task a result belongs to: the given one, or else the earliest open one of this type for the
+     * question. Returns its ID, or empty if the result belongs to no task.
+     */
+    @Transactional
+    public Optional<UUID> finish(UUID userId, UUID taskId, TaskType type, String questionId) {
+        Optional<ScheduledTask> task;
+        if (taskId != null) {
+            task = Optional.of(requireEditable(userId, taskId));
+            if (!questionId.equals(task.get().getQuestionId())) {
+                throw new ApiException(HttpStatus.CONFLICT, "WRONG_QUESTION", "That task is for another question.");
+            }
+        } else {
+            task = activeTasks(userId).stream()
+                    .filter(open -> open.getStatus() == TaskStatus.PENDING && open.getType() == type
+                            && questionId.equals(open.getQuestionId()))
+                    .findFirst();
+        }
+        task.ifPresent(found -> found.moveTo(TaskStatus.DONE, clock.instant()));
+        return task.map(ScheduledTask::getId);
+    }
+
+    /** The tasks of the active plan in date order, or none without a plan. */
+    public List<ScheduledTask> activeTasks(UUID userId) {
+        return active(userId)
+                .map(active -> tasks.findByPlanVersionIdOrderByDateAscSequenceAsc(active.version().getId()))
+                .orElse(List.of());
     }
 
     @Transactional
@@ -151,7 +188,7 @@ public class PlanService {
         plans.findByIdAndUserId(planId, userId).orElseThrow(() -> notFound("That plan does not exist."));
     }
 
-    private ScheduledTask requireEditable(UUID userId, UUID taskId) {
+    public ScheduledTask requireEditable(UUID userId, UUID taskId) {
         return tasks.findEditable(taskId, userId)
                 .orElseThrow(() -> notFound("That task is not in your current plan."));
     }

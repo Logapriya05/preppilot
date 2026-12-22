@@ -2,11 +2,18 @@ package com.preppilot;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -60,5 +67,21 @@ public class TestApi {
     /** Registers a new account and returns its session. */
     public Cookie newAccount() throws Exception {
         return register(UUID.randomUUID() + "@example.com", PASSWORD).andReturn().getResponse().getCookie(SESSION);
+    }
+
+    /** Sets a goal that starts today and the same study time on every day of the week. */
+    public void setUp(Cookie who, int daysAhead, int minutesADay) throws Exception {
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        send(HttpMethod.PUT, "/me/profile", who, Map.of("candidateType", "FRESHER", "experienceYears", 0, "targetRole",
+                "SDE-1", "language", "Java", "selfRatedLevel", "BEGINNER", "interviewedBefore", false, "startDate",
+                today, "targetDate", today.plusDays(daysAhead), "timezone", "UTC")).andExpect(status().isOk());
+        send(HttpMethod.PUT, "/me/availability", who, Map.of("minutes", Arrays.stream(DayOfWeek.values())
+                .collect(Collectors.toMap(DayOfWeek::name, day -> minutesADay)))).andExpect(status().isOk());
+    }
+
+    /** Sends a request that must succeed and reads one value from the answer. */
+    public <T> T read(HttpMethod method, String path, Cookie session, Object body, String jsonPath) throws Exception {
+        return JsonPath.read(send(method, path, session, body).andExpect(status().is2xxSuccessful())
+                .andReturn().getResponse().getContentAsString(), jsonPath);
     }
 }

@@ -21,6 +21,8 @@ import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +66,11 @@ public class CandidateService {
 
     public Optional<ProfileDetails> profile(UUID userId) {
         return profiles.findById(userId).map(CandidateProfile::details);
+    }
+
+    /** The candidate's time zone, or UTC before the goal is set. */
+    public ZoneId zone(UUID userId) {
+        return profile(userId).map(ProfileDetails::timezone).orElse(ZoneOffset.UTC);
     }
 
     @Transactional

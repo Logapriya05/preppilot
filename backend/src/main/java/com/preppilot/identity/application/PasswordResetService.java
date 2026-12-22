@@ -5,6 +5,8 @@ import com.preppilot.identity.domain.User;
 import com.preppilot.identity.domain.UserStatus;
 import com.preppilot.identity.infrastructure.PasswordResetTokenRepository;
 import com.preppilot.identity.infrastructure.UserRepository;
+import com.preppilot.shared.audit.AuditAction;
+import com.preppilot.shared.audit.AuditLog;
 import com.preppilot.shared.error.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -36,17 +38,20 @@ public class PasswordResetService {
     private final AccountSessions sessions;
     private final ResetMailer mailer;
     private final TransactionTemplate transaction;
+    private final AuditLog audit;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public PasswordResetService(UserRepository users, PasswordResetTokenRepository tokens, PasswordEncoder passwords,
-            AccountSessions sessions, ResetMailer mailer, TransactionTemplate transaction, Clock clock) {
+            AccountSessions sessions, ResetMailer mailer, TransactionTemplate transaction, AuditLog audit,
+            Clock clock) {
         this.users = users;
         this.tokens = tokens;
         this.passwords = passwords;
         this.sessions = sessions;
         this.mailer = mailer;
         this.transaction = transaction;
+        this.audit = audit;
         this.clock = clock;
     }
 
@@ -92,6 +97,7 @@ public class PasswordResetService {
         }
         user.changePassword(passwords.encode(newPassword), now);
         sessions.endAll(user);
+        audit.record(user.getId(), AuditAction.PASSWORD_RESET, user.getId());
     }
 
     private static ApiException invalidLink() {

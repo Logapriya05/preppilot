@@ -2,10 +2,12 @@ package com.preppilot.planning;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,8 +23,10 @@ import com.preppilot.scheduler.model.Schedule;
 import jakarta.servlet.http.Cookie;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,7 +69,7 @@ class PlanIntegrationTest {
         PlanSnapshot snapshot = json.readValue(jdbc.queryForObject(
                 "SELECT input_snapshot::text FROM plan_versions WHERE plan_id = ?::uuid", String.class, planId),
                 PlanSnapshot.class);
-        Schedule again = new Scheduler(Policy.V1).plan(snapshot.input());
+        Schedule again = new Scheduler(Policy.CURRENT).plan(snapshot.input());
         assertThat(ScheduleValidator.check(snapshot.input(), again.tasks())).isEmpty();
         assertThat(again.tasks()).extracting(PlannedTask::questionId)
                 .containsExactlyElementsOf(tasks.stream().map(task -> (String) task.get("questionId")).toList());
@@ -185,5 +189,72 @@ class PlanIntegrationTest {
 
     private static Map<String, Boolean> options(boolean acceptTradeoffs, boolean replaceCurrent) {
         return Map.of("acceptTradeoffs", acceptTradeoffs, "replaceCurrent", replaceCurrent);
+    }
+
+    @Test
+    void breaksAreTakenOutOfEveryDay() throws Exception {
+        api.setUp(asha, 49, 240);
+        Map<String, Object> preferences = new HashMap<>(Map.of("difficultyPolicy", "BALANCED", "revisionPolicy",
+                "STANDARD", "includeAssessments", true, "dailyQuestionTarget", 3, "maxHardPerDay", 1));
+        preferences.put("breakMinutesPerHour", 10);
+        api.send(PUT, "/me/preferences", asha, preferences).andExpect(jsonPath("$.breakMinutesPerHour").value(10));
+        assertThat(JsonPath.<Integer>read(body(POST, "/plans/feasibility", null), "$.availableMinutes"))
+                .isEqualTo(50 * 200);
+        assertThat(JsonPath.<Integer>read(body(GET, "/me/setup", null), "$.totalMinutes")).isEqualTo(50 * 200);
+        preferences.put("breakMinutesPerHour", 30);
+        api.send(PUT, "/me/preferences", asha, preferences).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theReviewSaysWhatTheStartingLevelRestsOn() throws Exception {
+        api.setUp(asha, 49, 240);
+        api.send(PUT, "/me/topics", asha, Map.of("ratings", Map.of("graphs", "WEAK")));
+        api.send(POST, "/attempts", asha, Map.of("requestId", UUID.randomUUID(), "questionId", "budget-pair",
+                "outcome", "INDEPENDENT", "hintsUsed", 0)).andExpect(status().isCreated());
+        String preview = body(POST, "/plans/feasibility", null);
+        assertThat(JsonPath.<Integer>read(preview, "$.basis.OWN_RATING")).isEqualTo(1);
+        assertThat(JsonPath.<Integer>read(preview, "$.basis.RATING_AND_RESULTS")).isEqualTo(1);
+        assertThat(JsonPath.<Integer>read(preview, "$.basis.LEVEL")).isEqualTo(11);
+        assertThat(JsonPath.<Integer>read(preview, "$.revisionMinutes")).isPositive();
+        assertThat(JsonPath.<Integer>read(preview, "$.testMinutes")).isPositive();
+        String plan = createPlan(asha);
+        assertThat(jdbc.queryForMap("""
+                SELECT input_snapshot ->> 'formatVersion' AS format, input_snapshot -> 'basis' ->> 'graphs' AS graphs
+                FROM plan_versions WHERE plan_id = ?::uuid""", plan))
+                .containsEntry("format", "2").containsEntry("graphs", "OWN_RATING");
+    }
+
+    @Test
+    void aSkippedTaskKeepsItsReason() throws Exception {
+        api.setUp(asha, 49, 240);
+        String task = JsonPath.read(body(GET, "/plans/" + createPlan(asha) + "/tasks", null), "$[0].id");
+        api.send(PATCH, "/tasks/" + task + "/status", asha, Map.of("status", "SKIPPED", "reason", "KNOWN_ALREADY"))
+                .andExpect(jsonPath("$.skipReason").value("KNOWN_ALREADY"));
+        api.send(PATCH, "/tasks/" + task + "/status", asha, Map.of("status", "PENDING"))
+                .andExpect(jsonPath("$.skipReason").isEmpty());
+        api.send(PATCH, "/tasks/" + task + "/status", asha, Map.of("status", "DONE", "reason", "NO_TIME"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void planningTooOftenIsStopped() throws Exception {
+        api.setUp(asha, 5, 30);
+        for (int i = 0; i < 30; i++) {
+            api.send(POST, "/plans/feasibility", asha, null).andExpect(status().isOk());
+        }
+        api.send(POST, "/plans/feasibility", asha, null).andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"));
+    }
+
+    @Test
+    void aUserIdInTheRequestIsIgnored() throws Exception {
+        api.setUp(asha, 49, 240);
+        Cookie ravi = api.newAccount();
+        String ashasId = JsonPath.read(body(GET, "/me", null), "$.id");
+        api.send(POST, "/plans?userId=" + ashasId, ravi,
+                        Map.of("acceptTradeoffs", true, "replaceCurrent", false, "userId", ashasId))
+                .andExpect(status().is4xxClientError());
+        api.send(GET, "/me?userId=" + ashasId, ravi, null).andExpect(jsonPath("$.id").value(not(ashasId)));
+        api.send(GET, "/plans/active", asha, null).andExpect(status().isNotFound());
     }
 }

@@ -23,7 +23,10 @@ import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,6 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Runs the real provider code against a small server that stands in for Claude. */
 @IntegrationTest
+@ExtendWith(OutputCaptureExtension.class)
 class AiIntegrationTest {
     static final HttpServer CLAUDE = start();
     static final List<String> REQUESTS = new CopyOnWriteArrayList<>();
@@ -238,5 +242,52 @@ class AiIntegrationTest {
     void needsAnAccount() throws Exception {
         api.send(POST, "/ai/explain", null, Map.of("questionId", question, "level", "NEW"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void sortsAMistakeButOnlyIntoTheKnownKinds() throws Exception {
+        says("end_turn", Map.of("mistake", "EDGE_CASE", "reason", "You forgot the empty list."));
+        api.send(POST, "/ai/mistake", asha, Map.of("note", "crashed on an empty list")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.mistake").value("EDGE_CASE"));
+        says("end_turn", Map.of("mistake", "BAD_LUCK", "reason", "x"));
+        api.send(POST, "/ai/mistake", asha, Map.of("note", "x")).andExpect(jsonPath("$.code").value("AI_BAD_ANSWER"));
+        api.send(POST, "/ai/mistake", asha, Map.of("note", " ")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void putsResultsAndReasonsIntoWordsWithoutChangingThem() throws Exception {
+        api.send(POST, "/ai/progress-summary", asha, null).andExpect(jsonPath("$.code").value("NO_RESULTS"));
+        api.setUp(asha, 49, 240);
+        api.send(POST, "/attempts", asha, Map.of("requestId", java.util.UUID.randomUUID(), "questionId", "budget-pair",
+                "outcome", "UNSOLVED", "hintsUsed", 0)).andExpect(status().isCreated());
+        String plan = api.read(POST, "/plans", asha, Map.of("acceptTradeoffs", true, "replaceCurrent", false), "$.id");
+        List<Map<String, Object>> before = api.read(GET, "/plans/" + plan + "/tasks", asha, null, "$");
+
+        says("end_turn", Map.of("text", "Hashing needs work."));
+        api.send(POST, "/ai/progress-summary", asha, null).andExpect(jsonPath("$.text").value("Hashing needs work."));
+        assertThat(REQUESTS.getLast()).contains("Hashing").contains("PROVISIONAL").doesNotContain("@example.com");
+        String task = (String) before.getFirst().get("id");
+        api.send(POST, "/ai/tasks/" + task + "/reasons", asha, null).andExpect(status().isOk());
+        assertThat(REQUESTS.getLast()).contains("COVERS_TOPIC");
+        api.send(POST, "/ai/tasks/" + task + "/reasons", api.newAccount(), null).andExpect(status().isNotFound());
+        assertThat(api.<List<Map<String, Object>>>read(GET, "/plans/" + plan + "/tasks", asha, null, "$")).isEqualTo(before);
+    }
+
+    @Test
+    void aProvidersOwnLimitCountsAsAnOutage() throws Exception {
+        answerStatus = 429;
+        answer = "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"slow down\"}}";
+        hint("x", false).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("AI_UNAVAILABLE"));
+        assertThat(REQUESTS).hasSize(2);
+        assertThat(lastUsage()).containsEntry("status", "FAILED");
+    }
+
+    @Test
+    void keysAndTheCandidatesTextNeverReachTheLogsOrTheClient(CapturedOutput output) throws Exception {
+        answerStatus = 500;
+        answer = "{\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"no\"}}";
+        String answered = hint("my-private-code", false).andReturn().getResponse().getContentAsString();
+        assertThat(output.getAll()).contains("AI call for HINT failed").doesNotContain("my-private-code", "test-key");
+        assertThat(answered).doesNotContain("test-key");
     }
 }

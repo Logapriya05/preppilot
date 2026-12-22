@@ -69,6 +69,10 @@ public class AttemptService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "HINTS_WERE_USED",
                     "You opened a hint, so this counts as solved with hints.");
         }
+        if (details.outcome() == Outcome.INDEPENDENT && details.solutionSeen()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "SOLUTION_WAS_SEEN",
+                    "You opened the solution, so this counts as solved after reading it.");
+        }
         // An abandoned question still has to be done, so its task stays open.
         UUID task = details.outcome() == Outcome.ABANDONED
                 ? null : plans.finish(userId, taskId, TaskType.PRACTICE, questionId).orElse(null);

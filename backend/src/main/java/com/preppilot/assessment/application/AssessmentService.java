@@ -115,7 +115,8 @@ public class AssessmentService {
     }
 
     /** An answer can be changed until the test is closed. One that comes too late is dropped and closes the test. */
-    public Assessment answer(UUID userId, UUID id, int position, boolean solved, int elapsedSeconds) {
+    public Assessment answer(UUID userId, UUID id, int position, boolean solved, int elapsedSeconds,
+            Integer confidence) {
         boolean wasOpen = tests.lock(id, userId).filter(Assessment::isOpen).isPresent();
         Assessment test = find(userId, id);
         if (!wasOpen) {
@@ -124,7 +125,7 @@ public class AssessmentService {
         if (test.isOpen()) {
             test.item(position).orElseThrow(() ->
                             new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "That question is not in this test."))
-                    .answer(solved, Math.min(elapsedSeconds, test.getMinutes() * 60 + (int) GRACE.toSeconds()));
+                    .answer(solved, Math.min(elapsedSeconds, test.getMinutes() * 60 + (int) GRACE.toSeconds()), confidence);
         }
         return test;
     }
@@ -145,7 +146,7 @@ public class AssessmentService {
             if (item.getSolved() != null) {
                 attempts.recordInTest(test.getUserId(), item.getId(), item.getQuestionId(), test.getId(),
                         new AttemptDetails(item.getSolved() ? Outcome.INDEPENDENT : Outcome.UNSOLVED,
-                                item.getElapsedSeconds(), 0, null, null, null));
+                                item.getElapsedSeconds(), 0, item.getConfidence(), null, null, null, false));
             }
         }
         if (test.getTaskId() != null) {

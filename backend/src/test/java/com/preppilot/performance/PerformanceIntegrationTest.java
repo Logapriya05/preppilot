@@ -170,4 +170,20 @@ class PerformanceIntegrationTest {
         body.putIfAbsent("hintsUsed", 0);
         return body;
     }
+
+    @Test
+    void theStartAndALookAtTheSolutionAreKept() throws Exception {
+        Map<String, Object> attempt = new HashMap<>(Map.of("requestId", UUID.randomUUID(), "questionId", "budget-pair",
+                "outcome", "INDEPENDENT", "hintsUsed", 0, "startedAt", "2026-01-02T03:04:05Z", "solutionSeen", true));
+        api.send(POST, "/attempts", asha, attempt).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SOLUTION_WAS_SEEN"));
+        attempt.put("outcome", "EDITORIAL_ASSISTED");
+        api.send(POST, "/attempts", asha, attempt).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.startedAt").value("2026-01-02T03:04:05Z"))
+                .andExpect(jsonPath("$.solutionSeen").value(true));
+        // A device whose clock is ahead cannot start an attempt after its end.
+        attempt.put("requestId", UUID.randomUUID());
+        attempt.put("startedAt", "2999-01-01T00:00:00Z");
+        api.send(POST, "/attempts", asha, attempt).andExpect(status().isCreated());
+    }
 }

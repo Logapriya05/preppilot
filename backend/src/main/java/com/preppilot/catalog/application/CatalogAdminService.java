@@ -7,6 +7,8 @@ import com.preppilot.catalog.domain.Topic;
 import com.preppilot.catalog.infrastructure.QuestionRepository;
 import com.preppilot.catalog.infrastructure.TopicRepository;
 import com.preppilot.scheduler.algorithm.TopicGraph;
+import com.preppilot.shared.audit.AuditAction;
+import com.preppilot.shared.audit.AuditLog;
 import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
 import java.util.HashMap;
@@ -31,26 +33,30 @@ public class CatalogAdminService {
 
     private final TopicRepository topics;
     private final QuestionRepository questions;
+    private final AuditLog audit;
     private final Clock clock;
 
-    public CatalogAdminService(TopicRepository topics, QuestionRepository questions, Clock clock) {
+    public CatalogAdminService(TopicRepository topics, QuestionRepository questions, AuditLog audit, Clock clock) {
         this.topics = topics;
         this.questions = questions;
+        this.audit = audit;
         this.clock = clock;
     }
 
-    public Topic createTopic(String id, TopicDetails details) {
+    public Topic createTopic(String id, TopicDetails details, UUID editor) {
+        audit.record(editor, AuditAction.TOPIC_SAVED, id);
         if (topics.existsById(id)) {
             throw conflict("ID_TAKEN", "A topic with this ID already exists.");
         }
         Topic created = describe(new Topic(id), details);
-        return details.prerequisites() == null ? created : setPrerequisites(id, details.prerequisites());
+        return details.prerequisites() == null ? created : replacePrerequisites(id, details.prerequisites());
     }
 
-    public Topic updateTopic(String id, TopicDetails details) {
+    public Topic updateTopic(String id, TopicDetails details, UUID editor) {
+        audit.record(editor, AuditAction.TOPIC_SAVED, id);
         // First, because it takes the lock that keeps two edits from forming a cycle together.
         Topic topic = details.prerequisites() == null ? topics.findById(id).orElseThrow(CatalogAdminService::noTopic)
-                : setPrerequisites(id, details.prerequisites());
+                : replacePrerequisites(id, details.prerequisites());
         return describe(topic, details);
     }
 
@@ -71,7 +77,12 @@ public class CatalogAdminService {
         }
     }
 
-    public Topic setPrerequisites(String id, Set<String> prerequisiteIds) {
+    public Topic setPrerequisites(String id, Set<String> prerequisiteIds, UUID editor) {
+        audit.record(editor, AuditAction.TOPIC_SAVED, id);
+        return replacePrerequisites(id, prerequisiteIds);
+    }
+
+    private Topic replacePrerequisites(String id, Set<String> prerequisiteIds) {
         List<Topic> all = topics.lockAll();
         Map<String, Set<String>> graph = new HashMap<>();
         all.forEach(topic -> graph.put(topic.getId(), topic.getPrerequisites()));
@@ -117,6 +128,7 @@ public class CatalogAdminService {
     public Question archive(String id, UUID editor) {
         Question question = requireQuestion(id);
         question.moveTo(QuestionStatus.ARCHIVED, editor, clock.instant());
+        audit.record(editor, AuditAction.QUESTION_ARCHIVED, id);
         return question;
     }
 
@@ -133,9 +145,23 @@ public class CatalogAdminService {
                         "This has the same title or source as " + String.join(", ", duplicates) + ".");
             }
         }
+        requireNoLoop(question.getId(), content.prerequisiteQuestionId());
         question.edit(content, editor, clock.instant());
         question.moveTo(status, editor, clock.instant());
+        audit.record(editor, AuditAction.QUESTION_SAVED, question.getId());
         return questions.saveAndFlush(question);
+    }
+
+    private void requireNoLoop(String questionId, String prerequisiteId) {
+        for (String id = prerequisiteId; id != null; ) {
+            if (id.equals(questionId)) {
+                throw invalid("PREREQUISITE_CYCLE", "These questions would depend on each other.");
+            }
+            String missing = id;
+            id = questions.findById(id).orElseThrow(() ->
+                    invalid("UNKNOWN_QUESTION", "There is no question with the ID " + missing + "."))
+                    .content().prerequisiteQuestionId();
+        }
     }
 
     private Topic requireTopic(String id) {

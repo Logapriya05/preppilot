@@ -226,4 +226,23 @@ class CatalogIntegrationTest {
         question.putAll(changes);
         return question;
     }
+
+    @Test
+    void limitsExplanationAndEarlierQuestionAreKeptWithoutLoops() throws Exception {
+        String first = id + "-first";
+        String second = id + "-second";
+        api.send(POST, "/admin/questions", admin, create(first, Map.of("title", first))).andExpect(status().isCreated());
+        api.send(POST, "/admin/questions", admin, create(second, Map.of("title", second, "inputLimits", "Up to 1000 numbers",
+                        "editorialUrl", "https://example.com/explained", "prerequisiteQuestionId", first)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.content.inputLimits").value("Up to 1000 numbers"))
+                .andExpect(jsonPath("$.content.editorialUrl").value("https://example.com/explained"))
+                .andExpect(jsonPath("$.content.prerequisiteQuestionId").value(first));
+        api.send(PUT, "/admin/questions/" + first, admin, question(Map.of("title", first, "prerequisiteQuestionId", second)))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("PREREQUISITE_CYCLE"));
+        api.send(PUT, "/admin/questions/" + first, admin, question(Map.of("title", first, "prerequisiteQuestionId", "nope")))
+                .andExpect(jsonPath("$.code").value("UNKNOWN_QUESTION"));
+        api.send(PUT, "/admin/questions/" + first, admin,
+                question(Map.of("title", first, "editorialUrl", "javascript:alert(1)"))).andExpect(status().isBadRequest());
+    }
 }

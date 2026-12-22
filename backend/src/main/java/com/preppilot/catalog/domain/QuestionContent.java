@@ -3,7 +3,7 @@ package com.preppilot.catalog.domain;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Everything an editor sets on a question. The first topic is the main one. */
+/** Everything an editor sets on a question. The first topic is the main one. The last three may be null. */
 public record QuestionContent(
         String title,
         String statement,
@@ -17,4 +17,7 @@ public record QuestionContent(
         String sourceUrl,
         String attribution,
         String licence,
-        LocalDate verifiedOn) {}
+        LocalDate verifiedOn,
+        String inputLimits,
+        String editorialUrl,
+        String prerequisiteQuestionId) {}

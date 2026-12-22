@@ -100,7 +100,7 @@ public class AiService {
         save(ai, userId, feature, status, reply.inputTokens(), reply.outputTokens(), started);
         return answer.orElseThrow(() -> status == Status.REFUSED
                 ? new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "AI_DECLINED", "The AI declined to answer this one.")
-                : unavailable("AI_BAD_ANSWER", "The AI’s answer was not usable. Try again."));
+                : badAnswer());
     }
 
     /** Empty unless the text is an object with exactly the expected fields, each holding some text. */
@@ -138,6 +138,11 @@ public class AiService {
         meters.counter("preppilot.ai.tokens", "kind", "output").increment(output);
         usage.save(new AiUsage(userId, feature, ai.name(), ai.model(), status, input, output,
                 settings.costMicros(input, output), (int) taken.toMillis(), clock.instant()));
+    }
+
+    /** For an answer that has the right fields but makes no sense in one of them. */
+    public static ApiException badAnswer() {
+        return unavailable("AI_BAD_ANSWER", "The AI’s answer was not usable. Try again.");
     }
 
     private static ApiException unavailable(String code, String message) {

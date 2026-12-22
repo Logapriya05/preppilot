@@ -58,7 +58,7 @@ class ScheduleValidatorTest {
 
     private List<PlannedTask> goodSchedule() {
         PlanningInput input = plans.input();
-        List<PlannedTask> tasks = new ArrayList<>(new Scheduler(Policy.V1).plan(input).tasks());
+        List<PlannedTask> tasks = new ArrayList<>(new Scheduler(Policy.CURRENT).plan(input).tasks());
         assertThat(ScheduleValidator.check(input, tasks)).isEmpty();
         return tasks;
     }

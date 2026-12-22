@@ -72,18 +72,21 @@ public class CatalogAdminController {
 
     @PostMapping("/topics")
     @ResponseStatus(HttpStatus.CREATED)
-    TopicResponse createTopic(@Valid @RequestBody CreateTopicRequest body) {
-        return TopicResponse.from(admin.createTopic(body.id(), body.topic().toDetails()));
+    TopicResponse createTopic(@AuthenticationPrincipal AccountPrincipal me,
+            @Valid @RequestBody CreateTopicRequest body) {
+        return TopicResponse.from(admin.createTopic(body.id(), body.topic().toDetails(), me.getId()));
     }
 
     @PutMapping("/topics/{id}")
-    TopicResponse updateTopic(@PathVariable String id, @Valid @RequestBody TopicRequest body) {
-        return TopicResponse.from(admin.updateTopic(id, body.toDetails()));
+    TopicResponse updateTopic(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String id,
+            @Valid @RequestBody TopicRequest body) {
+        return TopicResponse.from(admin.updateTopic(id, body.toDetails(), me.getId()));
     }
 
     @PutMapping("/topics/{id}/prerequisites")
-    TopicResponse setPrerequisites(@PathVariable String id, @Valid @RequestBody PrerequisitesRequest body) {
-        return TopicResponse.from(admin.setPrerequisites(id, body.topicIds()));
+    TopicResponse setPrerequisites(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String id,
+            @Valid @RequestBody PrerequisitesRequest body) {
+        return TopicResponse.from(admin.setPrerequisites(id, body.topicIds(), me.getId()));
     }
 
     @GetMapping("/questions")

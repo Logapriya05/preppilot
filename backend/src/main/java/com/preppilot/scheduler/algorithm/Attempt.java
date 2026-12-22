@@ -140,16 +140,10 @@ final class Attempt {
             return 1;
         }
         long time = input.from().datesUntil(input.to().plusDays(1)).mapToLong(this::usable).sum();
-        long demand = topics.wantedMinutes();
-        for (String id : topics.order()) {
-            for (QuestionInput question : topics.available(id)) {
-                demand += (long) question.reviewMinutes() * input.revisionGaps().size();
-            }
-        }
-        long days = ChronoUnit.DAYS.between(input.from(), input.to()) + 1;
-        demand += input.assessments() ? days / policy.testEveryDays() * policy.testMinutes() : 0;
+        TimeDemand demand = TimeDemand.of(input, topics, policy);
+        long wanted = demand.wanted() + demand.revision() + demand.tests();
         // Aim to finish with a tenth of the time left, which leaves space for the last revisions.
-        return time == 0 ? 1 : Math.min(1, demand / (time * 0.9));
+        return time == 0 ? 1 : Math.min(1, wanted / (time * 0.9));
     }
 
     private void startDay(LocalDate date) {

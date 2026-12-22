@@ -35,7 +35,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class SchedulerTest {
-    private final Scheduler scheduler = new Scheduler(Policy.V1);
+    private final Scheduler scheduler = new Scheduler(Policy.CURRENT);
 
     @ParameterizedTest
     @ValueSource(ints = {6, 30, 50})
@@ -60,12 +60,42 @@ class SchedulerTest {
     }
 
     @Test
+    void repairEvensOutTheDaysAndExplainsItself() {
+        PlanningInput input = Plans.chain().days(50).input();
+        Schedule before = new Scheduler(Policy.V1).plan(input);
+        Schedule after = scheduler.plan(input);
+        List<PlannedTask> moved = after.tasks().stream()
+                .filter(task -> task.reasons().contains(ReasonCode.EVENS_OUT_DAYS)).toList();
+        assertThat(moved).isNotEmpty().allMatch(task -> task.type() == TaskType.REVISION);
+        assertThat(unevenness(after)).isLessThan(unevenness(before));
+        assertThat(after.tasks()).hasSameSizeAs(before.tasks());
+        assertThat(ScheduleValidator.check(input, after.tasks())).isEmpty();
+    }
+
+    @Test
+    void timeForRevisionAndTestsIsEstimatedSeparately() {
+        Schedule schedule = scheduler.plan(Plans.chain().days(50).input());
+        assertThat(schedule.revisionMinutes()).isPositive();
+        assertThat(schedule.testMinutes()).isEqualTo(3 * Policy.CURRENT.testMinutes());
+        Plans without = Plans.chain().days(50);
+        without.assessments = false;
+        assertThat(scheduler.plan(without.input()).testMinutes()).isZero();
+    }
+
+    /** The sum of the squared minutes of each day, which is lowest when the same work is spread evenly. */
+    private static long unevenness(Schedule schedule) {
+        return schedule.tasks().stream()
+                .collect(Collectors.groupingBy(PlannedTask::date, Collectors.summingLong(PlannedTask::minutes)))
+                .values().stream().mapToLong(minutes -> minutes * minutes).sum();
+    }
+
+    @Test
     void sameInputInAnyOrderGivesTheSameSchedule() {
         Plans plans = Plans.chain();
         Schedule first = scheduler.plan(plans.input());
         Collections.shuffle(plans.topics, new Random(7));
         Collections.shuffle(plans.questions, new Random(7));
-        assertThat(new Scheduler(Policy.V1).plan(plans.input())).isEqualTo(first);
+        assertThat(new Scheduler(Policy.CURRENT).plan(plans.input())).isEqualTo(first);
     }
 
     @Test
@@ -120,7 +150,7 @@ class SchedulerTest {
                 .filter(task -> task.type() == TaskType.LEARN && task.topicId().equals("a"))
                 .toList();
         assertThat(learning).hasSizeGreaterThan(1).allSatisfy(task ->
-                assertThat(task.minutes()).isGreaterThanOrEqualTo(Policy.V1.minimumLearnMinutes()));
+                assertThat(task.minutes()).isGreaterThanOrEqualTo(Policy.CURRENT.minimumLearnMinutes()));
         assertThat(learning.stream().mapToInt(PlannedTask::minutes).sum()).isEqualTo(40);
     }
 

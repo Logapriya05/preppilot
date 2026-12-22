@@ -13,6 +13,7 @@ import com.preppilot.performance.domain.QuestionAttempt;
 import com.preppilot.planning.application.PlanService;
 import com.preppilot.planning.application.PlanningInputs;
 import com.preppilot.planning.application.StartingPoint;
+import com.preppilot.planning.domain.Basis;
 import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.planning.domain.ScheduledTask;
 import com.preppilot.planning.domain.TaskStatus;
@@ -108,8 +109,11 @@ class ReplanInputs implements StartingPoint {
         Map<String, Integer> practised = attempted.stream().map(questions::get)
                 .collect(Collectors.toMap(question -> question.topicIds().getFirst(), question -> 1, Integer::sum));
 
+        Map<String, Basis> basis = new HashMap<>(fresh.basis());
+        basis.replaceAll((topic, own) -> !estimates.containsKey(topic) ? own
+                : estimates.get(topic).confidence() == Confidence.PROVISIONAL ? Basis.RATING_AND_RESULTS : Basis.RESULTS);
         return new PlanSnapshot(fresh.targetRole(), fresh.targetCompany(), fresh.language(), fresh.timezone(),
-                fresh.preferencesVersion(), new PlanningInput(
+                fresh.preferencesVersion(), fresh.formatVersion(), basis, new PlanningInput(
                         today, base.to(), base.week(), exceptions,
                         base.topics().stream().map(topic -> adjust(topic, estimates.get(topic.id()),
                                 learned.getOrDefault(topic.id(), 0), practised.getOrDefault(topic.id(), 0))).toList(),
@@ -153,7 +157,7 @@ class ReplanInputs implements StartingPoint {
         LocalDate next = tasks.stream()
                 .filter(task -> task.getType() == TaskType.ASSESSMENT && task.getStatus() != TaskStatus.PENDING)
                 .map(ScheduledTask::getDate).max(LocalDate::compareTo)
-                .map(last -> last.plusDays(Policy.V1.testEveryDays()))
+                .map(last -> last.plusDays(Policy.CURRENT.testEveryDays()))
                 .or(() -> tasks.stream().filter(task -> task.getType() == TaskType.ASSESSMENT)
                         .map(ScheduledTask::getDate).min(LocalDate::compareTo))
                 .orElse(null);

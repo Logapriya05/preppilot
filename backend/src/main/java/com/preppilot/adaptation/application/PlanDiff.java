@@ -80,14 +80,14 @@ final class PlanDiff {
         }
         Reason reason = old.date().isBefore(input.from()) ? Reason.MISSED
                 : followsRecall(now) ? Reason.RECALL
-                : now.date().isBefore(old.date()) && weaker.contains(now.topicId()) ? Reason.NEEDS_WORK
+                : now.date().isBefore(old.date()) && has(weaker, now) ? Reason.NEEDS_WORK
                 : Reason.MADE_TO_FIT;
         return change(Kind.MOVED, now, old.date(), now.date(), reason);
     }
 
     private Change added(Item item) {
         Reason reason = followsRecall(item) ? Reason.RECALL
-                : weaker.contains(item.topicId()) ? Reason.NEEDS_WORK : Reason.MADE_TO_FIT;
+                : has(weaker, item) ? Reason.NEEDS_WORK : Reason.MADE_TO_FIT;
         return change(Kind.ADDED, item, null, item.date(), reason);
     }
 
@@ -95,13 +95,18 @@ final class PlanDiff {
         TopicInput topic = item.topicId() == null ? null : topics.get(item.topicId());
         Reason reason = followsRecall(item) ? Reason.RECALL
                 : topic != null && topic.completed() ? Reason.TOPIC_FINISHED
-                : stronger.contains(item.topicId()) ? Reason.GOING_WELL : Reason.MADE_TO_FIT;
+                : has(stronger, item) ? Reason.GOING_WELL : Reason.MADE_TO_FIT;
         return change(Kind.REMOVED, item, item.date(), null, reason);
     }
 
     /** Only a question that has been done has a recall to follow. Other revisions move with their question. */
     private boolean followsRecall(Item item) {
         return item.type() == TaskType.REVISION && input.usedQuestions().contains(item.questionId());
+    }
+
+    /** A test has no topic, and a fixed set refuses to look for null. */
+    private static boolean has(Set<String> topicIds, Item item) {
+        return item.topicId() != null && topicIds.contains(item.topicId());
     }
 
     private static Change change(Kind kind, Item item, LocalDate from, LocalDate to, Reason reason) {

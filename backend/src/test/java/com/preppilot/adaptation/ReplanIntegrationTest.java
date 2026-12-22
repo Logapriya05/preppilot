@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.preppilot.IntegrationTest;
 import com.preppilot.TestApi;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.Cookie;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -32,6 +33,7 @@ class ReplanIntegrationTest {
 
     @Autowired TestApi api;
     @Autowired JdbcTemplate jdbc;
+    @Autowired MeterRegistry meters;
     Cookie asha;
     String plan;
 
@@ -249,5 +251,44 @@ class ReplanIntegrationTest {
                 UPDATE scheduled_tasks SET date = date - ? WHERE plan_version_id IN
                     (SELECT id FROM plan_versions WHERE plan_id = ?::uuid)""", days, plan);
         jdbc.update("UPDATE plan_versions SET starts_on = starts_on - ? WHERE plan_id = ?::uuid", days, plan);
+    }
+
+    @Test
+    void moreHoursAndALaterDateAreUsed() throws Exception {
+        api.setUp(asha, 49, 240);
+        String preview = preview(1);
+        assertThat(JsonPath.<String>read(preview, "$.trigger")).isEqualTo("AVAILABILITY_CHANGED");
+        assertThat(JsonPath.<Integer>read(preview, "$.summary.weekMinutes")).isEqualTo(7 * 240);
+        accept(JsonPath.read(preview, "$.id")).andExpect(status().isOk());
+
+        api.setUp(asha, 70, 240);
+        String later = preview(2);
+        assertThat(JsonPath.<String>read(later, "$.trigger")).isEqualTo("DEADLINE_CHANGED");
+        assertThat(JsonPath.<String>read(later, "$.summary.deadline")).isEqualTo(TODAY.plusDays(70).toString());
+        accept(JsonPath.read(later, "$.id")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version.endsOn").value(TODAY.plusDays(70).toString()));
+    }
+
+    @Test
+    void aPinThatNoLongerFitsIsReportedAndNotDropped() throws Exception {
+        Map<String, Object> pinned = tasks("").stream().filter(task -> task.get("type").equals("PRACTICE"))
+                .skip(20).findFirst().orElseThrow();
+        api.send(POST, "/tasks/" + pinned.get("id") + "/pin", asha, Map.of("pinned", true));
+        api.send(POST, "/me/availability/exceptions", asha,
+                Map.of("date", pinned.get("date"), "availableMinutes", 0)).andExpect(status().isCreated());
+        String preview = preview(1);
+        assertThat(JsonPath.<String>read(preview, "$.feasibility")).isEqualTo("INFEASIBLE");
+        assertThat(JsonPath.<List<String>>read(preview, "$.findings[?(@.code == 'PINNED_OVER_CAPACITY')].subject"))
+                .containsExactly((String) pinned.get("date"));
+        assertThat(tasks("")).filteredOn(task -> task.get("pinned").equals(true)).hasSize(1);
+    }
+
+    @Test
+    void theTimeAnUpdateTakesIsMeasured() throws Exception {
+        accept(JsonPath.read(preview(1), "$.id")).andExpect(status().isOk());
+        for (String step : List.of("preview", "accept")) {
+            assertThat(meters.get("preppilot.replan").tag("step", step).timer().count()).isPositive();
+        }
+        assertThat(meters.get("spring.data.repository.invocations").timers()).isNotEmpty();
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /** Runs the scheduler with the current policy and measures how long it takes. */
 @Component
 public class PlanningEngine {
-    private final Scheduler scheduler = new Scheduler(Policy.V1);
+    private final Scheduler scheduler = new Scheduler(Policy.CURRENT);
     private final MeterRegistry meters;
 
     public PlanningEngine(MeterRegistry meters) {

@@ -34,6 +34,9 @@ public record QuestionRequest(
         @NotBlank(message = "Say what permission you have.") @Size(max = 200) String licence,
         @NotNull(message = "Enter when the source was checked.") @PastOrPresent(message = "Use a past date.")
         LocalDate verifiedOn,
+        @Size(max = 1000, message = "Use at most 1000 characters.") String inputLimits,
+        @Size(max = 500) @URL(protocol = "https", message = "Enter a full https address.") String editorialUrl,
+        @Size(max = 80) String prerequisiteQuestionId,
         @NotNull(message = "Choose a status.") QuestionStatus status) {
 
     @AssertTrue(message = "An external question needs its source address.")
@@ -43,7 +46,11 @@ public record QuestionRequest(
 
     QuestionContent toContent() {
         return new QuestionContent(title, statement, difficulty, topicIds, pattern, hints, estimatedMinutes,
-                reviewMinutes, sourceType, sourceUrl == null || sourceUrl.isBlank() ? null : sourceUrl.strip(),
-                attribution, licence, verifiedOn);
+                reviewMinutes, sourceType, given(sourceUrl),
+                attribution, licence, verifiedOn, given(inputLimits), given(editorialUrl), given(prerequisiteQuestionId));
+    }
+
+    private static String given(String text) {
+        return text == null || text.isBlank() ? null : text.strip();
     }
 }

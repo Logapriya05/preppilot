@@ -75,6 +75,15 @@ public class Question {
     @Column(name = "verified_on", nullable = false)
     private LocalDate verifiedOn;
 
+    @Column(name = "input_limits")
+    private String inputLimits;
+
+    @Column(name = "editorial_url")
+    private String editorialUrl;
+
+    @Column(name = "prerequisite_question_id")
+    private String prerequisiteQuestionId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private QuestionStatus status;
@@ -117,6 +126,9 @@ public class Question {
         attribution = content.attribution().strip();
         licence = content.licence().strip();
         verifiedOn = content.verifiedOn();
+        inputLimits = content.inputLimits();
+        editorialUrl = content.editorialUrl();
+        prerequisiteQuestionId = content.prerequisiteQuestionId();
         contentVersion++;
         touch(editor, now);
     }
@@ -142,7 +154,8 @@ public class Question {
 
     public QuestionContent content() {
         return new QuestionContent(title, statement, difficulty, List.copyOf(topicIds), pattern, List.copyOf(hints),
-                estimatedMinutes, reviewMinutes, sourceType, sourceUrl, attribution, licence, verifiedOn);
+                estimatedMinutes, reviewMinutes, sourceType, sourceUrl, attribution, licence, verifiedOn,
+                inputLimits, editorialUrl, prerequisiteQuestionId);
     }
 
     public QuestionStatus getStatus() {

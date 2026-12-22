@@ -2,6 +2,8 @@ package com.preppilot.identity.application;
 
 import com.preppilot.identity.domain.User;
 import com.preppilot.identity.infrastructure.UserRepository;
+import com.preppilot.shared.audit.AuditAction;
+import com.preppilot.shared.audit.AuditLog;
 import com.preppilot.shared.error.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -20,13 +22,15 @@ public class AccountService {
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final AccountSessions sessions;
+    private final AuditLog audit;
     private final Clock clock;
 
-    public AccountService(UserRepository users, PasswordEncoder passwords, AccountSessions sessions,
+    public AccountService(UserRepository users, PasswordEncoder passwords, AccountSessions sessions, AuditLog audit,
             Clock clock) {
         this.users = users;
         this.passwords = passwords;
         this.sessions = sessions;
+        this.audit = audit;
         this.clock = clock;
     }
 
@@ -36,7 +40,10 @@ public class AccountService {
             throw emailTaken();
         }
         try {
-            return users.saveAndFlush(User.register(email, displayName, passwords.encode(password), clock.instant()));
+            User user = users.saveAndFlush(
+                    User.register(email, displayName, passwords.encode(password), clock.instant()));
+            audit.record(user.getId(), AuditAction.ACCOUNT_CREATED, user.getId());
+            return user;
         } catch (DataIntegrityViolationException e) {
             // Two simultaneous registrations can both pass the check above; the unique constraint decides.
             if (users.existsByEmail(User.normalizeEmail(email))) {
@@ -68,6 +75,7 @@ public class AccountService {
         }
         users.delete(user);
         users.flush();
+        audit.record(null, AuditAction.ACCOUNT_DELETED, id);
         sessions.endAll(user);
     }
 

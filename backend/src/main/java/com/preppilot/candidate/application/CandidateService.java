@@ -169,9 +169,13 @@ public class CandidateService {
         return profile(userId).map(goal -> {
             LocalDate today = LocalDate.now(clock.withZone(goal.timezone()));
             LocalDate from = goal.startDate().isAfter(today) ? goal.startDate() : today;
+            PreferenceDetails preferences = preferences(userId);
             Map<LocalDate, Integer> changed = exceptions(userId).stream()
-                    .collect(Collectors.toMap(AvailabilityException::getDate, AvailabilityException::getAvailableMinutes));
-            return StudyTime.between(from, goal.targetDate(), week(userId), changed);
+                    .collect(Collectors.toMap(AvailabilityException::getDate,
+                            exception -> preferences.withoutBreaks(exception.getAvailableMinutes())));
+            Map<DayOfWeek, Integer> week = week(userId);
+            week.replaceAll((day, minutes) -> preferences.withoutBreaks(minutes));
+            return StudyTime.between(from, goal.targetDate(), week, changed);
         });
     }
 

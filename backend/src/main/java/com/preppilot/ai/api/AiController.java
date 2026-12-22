@@ -7,17 +7,25 @@ import com.preppilot.candidate.domain.ProfileDetails;
 import com.preppilot.catalog.application.CatalogService;
 import com.preppilot.catalog.domain.QuestionContent;
 import com.preppilot.identity.application.AccountPrincipal;
+import com.preppilot.performance.application.AnalyticsService;
+import com.preppilot.performance.domain.Mistake;
+import com.preppilot.planning.application.PlanService;
+import com.preppilot.shared.error.ApiException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -53,11 +61,25 @@ public class AiController {
 
     public record ComplexityResponse(String time, String space, String reason, String improvement) {}
 
+    public record MistakeRequest(
+            @NotBlank(message = "Write a note first.")
+            @Size(max = 1000, message = "Keep the note under 1,000 characters.") String note) {}
+
+    /** A suggestion. Nothing is saved until the candidate saves their result. */
+    public record MistakeResponse(Mistake mistake, String reason) {}
+
+    public record TextResponse(String text) {}
+
+    private final AnalyticsService analytics;
+    private final PlanService plans;
     private final AiService ai;
     private final CatalogService catalog;
     private final CandidateService candidates;
 
-    public AiController(AiService ai, CatalogService catalog, CandidateService candidates) {
+    public AiController(AiService ai, CatalogService catalog, CandidateService candidates,
+            AnalyticsService analytics, PlanService plans) {
+        this.analytics = analytics;
+        this.plans = plans;
         this.ai = ai;
         this.catalog = catalog;
         this.candidates = candidates;
@@ -97,6 +119,43 @@ public class AiController {
                 Map.of("question", describe(question(body.questionId())), "code", body.code()));
         return new ComplexityResponse(answer.get("time"), answer.get("space"), answer.get("reason"),
                 answer.get("improvement"));
+    }
+
+    @PostMapping("/mistake")
+    MistakeResponse mistake(@AuthenticationPrincipal AccountPrincipal me, @Valid @RequestBody MistakeRequest body) {
+        var answer = ai.ask(me.getId(), AiFeature.MISTAKE, Map.of("note", body.note()));
+        Mistake mistake = Arrays.stream(Mistake.values()).filter(known -> known.name().equals(answer.get("mistake")))
+                .findFirst().orElseThrow(AiService::badAnswer);
+        return new MistakeResponse(mistake, answer.get("reason"));
+    }
+
+    /** Words for the numbers that AnalyticsService worked out. */
+    @PostMapping("/progress-summary")
+    TextResponse progress(@AuthenticationPrincipal AccountPrincipal me) {
+        var results = analytics.overview(me.getId());
+        if (results.counts().attempts() == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "NO_RESULTS", "Record a result first.");
+        }
+        List<Map<String, Object>> topics = analytics.topics(me.getId()).stream()
+                .filter(topic -> topic.mastery() != null)
+                .map(topic -> Map.<String, Object>of("name", topic.name(), "score", topic.mastery().score(),
+                        "confidence", topic.mastery().confidence(), "questions", topic.mastery().sampleSize()))
+                .toList();
+        return new TextResponse(ai.ask(me.getId(), AiFeature.PROGRESS,
+                Map.of("results", results, "topics", topics)).get("text"));
+    }
+
+    /** Words for the reasons that the scheduler saved with a task. */
+    @PostMapping("/tasks/{id}/reasons")
+    TextResponse reasons(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        var found = plans.task(me.getId(), id);
+        var task = found.task();
+        Map<String, Object> about = new HashMap<>();
+        about.put("type", task.getType());
+        about.put("date", task.getDate());
+        about.put("topic", task.getTopicId() == null ? null : catalog.topicNames().get(task.getTopicId()));
+        return new TextResponse(ai.ask(me.getId(), AiFeature.REASONS,
+                Map.of("task", about, "reasons", found.decision().getReasonCodes())).get("text"));
     }
 
     private QuestionContent question(String id) {

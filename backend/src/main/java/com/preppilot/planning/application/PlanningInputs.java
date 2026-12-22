@@ -9,6 +9,7 @@ import com.preppilot.candidate.domain.TopicRating;
 import com.preppilot.catalog.application.CatalogService;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.Topic;
+import com.preppilot.planning.domain.Basis;
 import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.scheduler.model.Earlier;
 import com.preppilot.scheduler.model.Level;
@@ -18,7 +19,9 @@ import com.preppilot.scheduler.model.QuestionInput;
 import com.preppilot.scheduler.model.TopicInput;
 import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,13 +57,17 @@ public class PlanningInputs {
         }
         PreferenceDetails preferences = candidates.preferences(userId);
         Map<String, TopicRating> ratings = candidates.topicRatings(userId);
+        Map<DayOfWeek, Integer> week = new EnumMap<>(candidates.week(userId));
+        week.replaceAll((day, minutes) -> preferences.withoutBreaks(minutes));
+        List<Topic> topics = catalog.activeTopics();
         PlanningInput input = new PlanningInput(
                 from,
                 goal.targetDate(),
-                candidates.week(userId),
+                week,
                 candidates.exceptions(userId).stream().collect(Collectors.toMap(
-                        AvailabilityException::getDate, AvailabilityException::getAvailableMinutes)),
-                catalog.activeTopics().stream()
+                        AvailabilityException::getDate,
+                        exception -> preferences.withoutBreaks(exception.getAvailableMinutes()))),
+                topics.stream()
                         .map(topic -> topicInput(topic, ratings.get(topic.getId()), goal.selfRatedLevel()))
                         .toList(),
                 catalog.activeQuestions().stream().map(PlanningInputs::questionInput).toList(),
@@ -78,7 +85,8 @@ public class PlanningInputs {
                 preferences.includeAssessments(),
                 Earlier.NOTHING);
         return new PlanSnapshot(goal.targetRole(), goal.targetCompany(), goal.language(), goal.timezone().getId(),
-                PreferenceDetails.POLICY_VERSION, input);
+                PreferenceDetails.POLICY_VERSION, PlanSnapshot.FORMAT, topics.stream().collect(Collectors.toMap(Topic::getId,
+                        topic -> ratings.containsKey(topic.getId()) ? Basis.OWN_RATING : Basis.LEVEL)), input);
     }
 
     /** The manual baseline: with no attempts yet, the candidate's own rating stands in for evidence. */

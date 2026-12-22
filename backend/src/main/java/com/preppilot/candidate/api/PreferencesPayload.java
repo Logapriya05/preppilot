@@ -16,15 +16,18 @@ public record PreferencesPayload(
         Integer dailyQuestionTarget,
         @NotNull(message = "Enter a daily limit for hard questions.")
         @Min(value = 0, message = "Enter 0 or more.") @Max(value = 20, message = "Enter 20 or less.")
-        Integer maxHardPerDay) {
+        Integer maxHardPerDay,
+        @Min(value = 0, message = "Enter 0 or more.") @Max(value = 20, message = "Enter 20 or less.")
+        Integer breakMinutesPerHour) {
 
     PreferenceDetails toDetails() {
         return new PreferenceDetails(
-                difficultyPolicy, revisionPolicy, includeAssessments, dailyQuestionTarget, maxHardPerDay);
+                difficultyPolicy, revisionPolicy, includeAssessments, dailyQuestionTarget, maxHardPerDay,
+                breakMinutesPerHour == null ? 0 : breakMinutesPerHour);
     }
 
     static PreferencesPayload from(PreferenceDetails details) {
         return new PreferencesPayload(details.difficultyPolicy(), details.revisionPolicy(),
-                details.includeAssessments(), details.dailyQuestionTarget(), details.maxHardPerDay());
+                details.includeAssessments(), details.dailyQuestionTarget(), details.maxHardPerDay(), details.breakMinutesPerHour());
     }
 }

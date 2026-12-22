@@ -6,6 +6,7 @@ import com.preppilot.planning.domain.PlanStatus;
 import com.preppilot.planning.domain.PlanVersion;
 import com.preppilot.planning.domain.ScheduledTask;
 import com.preppilot.planning.domain.SchedulingDecision;
+import com.preppilot.planning.domain.SkipReason;
 import com.preppilot.planning.domain.TaskStatus;
 import com.preppilot.planning.domain.Trigger;
 import com.preppilot.planning.domain.VersionStatus;
@@ -17,6 +18,8 @@ import com.preppilot.scheduler.model.Feasibility;
 import com.preppilot.scheduler.model.PlannedTask;
 import com.preppilot.scheduler.model.Schedule;
 import com.preppilot.scheduler.model.TaskType;
+import com.preppilot.shared.audit.AuditAction;
+import com.preppilot.shared.audit.AuditLog;
 import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -45,15 +48,18 @@ public class PlanService {
     private final ScheduledTaskRepository tasks;
     private final SchedulingDecisionRepository decisions;
     private final PlanningEngine engine;
+    private final AuditLog audit;
     private final Clock clock;
 
     public PlanService(PlanRepository plans, PlanVersionRepository versions, ScheduledTaskRepository tasks,
-            SchedulingDecisionRepository decisions, PlanningEngine engine, Clock clock) {
+            SchedulingDecisionRepository decisions, PlanningEngine engine, AuditLog audit,
+            Clock clock) {
         this.plans = plans;
         this.versions = versions;
         this.tasks = tasks;
         this.decisions = decisions;
         this.engine = engine;
+        this.audit = audit;
         this.clock = clock;
     }
 
@@ -81,6 +87,7 @@ public class PlanService {
         PlanVersion version = versions.saveAndFlush(new PlanVersion(plan, null, Trigger.INITIAL, snapshot, schedule,
                 snapshot.input().from(), userId, clock.instant()));
         saveTasks(version, schedule.tasks(), Map.of());
+        audit.record(userId, AuditAction.PLAN_CREATED, version.getId());
         return new ActivePlan(plan, version);
     }
 
@@ -113,6 +120,7 @@ public class PlanService {
         tasks.saveAllAndFlush(copies);
         decisions.saveAll(reasons);
         saveTasks(version, schedule.tasks(), before);
+        audit.record(active.plan().getUserId(), AuditAction.PLAN_UPDATED, version.getId());
         return new ActivePlan(active.plan(), version);
     }
 
@@ -159,7 +167,7 @@ public class PlanService {
     }
 
     @Transactional
-    public TaskWithReasons setStatus(UUID userId, UUID taskId, TaskStatus status) {
+    public TaskWithReasons setStatus(UUID userId, UUID taskId, TaskStatus status, SkipReason reason) {
         plans.lockActive(userId);
         ScheduledTask task = requireEditable(userId, taskId);
         if (status == TaskStatus.DONE && task.getQuestionId() != null) {
@@ -169,7 +177,11 @@ public class PlanService {
             throw new ApiException(HttpStatus.CONFLICT, "RESULT_RECORDED",
                     "This task has a result. To correct it, record the question again.");
         }
+        if (reason != null && status != TaskStatus.SKIPPED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REASON_NOT_NEEDED", "Only a skipped task has a reason.");
+        }
         task.moveTo(status, clock.instant());
+        task.setSkipReason(reason);
         return withReasons(task);
     }
 
@@ -220,6 +232,11 @@ public class PlanService {
         }
         task.setPinned(pinned);
         return withReasons(task);
+    }
+
+    /** One task of the active plan. */
+    public TaskWithReasons task(UUID userId, UUID taskId) {
+        return withReasons(requireEditable(userId, taskId));
     }
 
     private TaskWithReasons withReasons(ScheduledTask task) {

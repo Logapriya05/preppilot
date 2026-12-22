@@ -45,11 +45,13 @@ public class AttemptController {
             @Min(0) @Max(20) int hintsUsed,
             @Min(1) @Max(5) Integer confidence,
             Mistake mistake,
-            @Size(max = 1000, message = "Keep the note under 1,000 characters.") String note) {}
+            @Size(max = 1000, message = "Keep the note under 1,000 characters.") String note,
+            Instant startedAt,
+            Boolean solutionSeen) {}
 
     public record AttemptResponse(UUID id, String questionId, String questionTitle, UUID taskId, Outcome outcome,
             Integer elapsedSeconds, int hintsUsed, Integer confidence, String language, Mistake mistake, String note,
-            Instant attemptedAt, boolean inTest) {}
+            Instant startedAt, Instant attemptedAt, boolean solutionSeen, boolean inTest) {}
 
     private final AttemptService attempts;
     private final CatalogService catalog;
@@ -65,7 +67,7 @@ public class AttemptController {
         String note = body.note() == null || body.note().isBlank() ? null : body.note().strip();
         return respond(List.of(attempts.record(me.getId(), body.requestId(), body.questionId(), body.taskId(),
                 new AttemptDetails(body.outcome(), body.elapsedSeconds(), body.hintsUsed(), body.confidence(),
-                        body.mistake(), note)))).getFirst();
+                        body.mistake(), note, body.startedAt(), Boolean.TRUE.equals(body.solutionSeen()))))).getFirst();
     }
 
     @GetMapping("/attempts")
@@ -89,7 +91,7 @@ public class AttemptController {
         return list.stream().map(attempt -> new AttemptResponse(attempt.getId(), attempt.getQuestionId(),
                 titles.get(attempt.getQuestionId()), attempt.getTaskId(), attempt.getOutcome(),
                 attempt.getElapsedSeconds(), attempt.getHintsUsed(), attempt.getConfidence(), attempt.getLanguage(),
-                attempt.getMistake(), attempt.getNote(), attempt.getAttemptedAt(),
-                attempt.getAssessmentId() != null)).toList();
+                attempt.getMistake(), attempt.getNote(), attempt.getStartedAt(),
+                attempt.getAttemptedAt(), attempt.isSolutionSeen(), attempt.getAssessmentId() != null)).toList();
     }
 }

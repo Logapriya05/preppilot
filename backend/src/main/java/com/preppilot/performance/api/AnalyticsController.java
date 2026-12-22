@@ -2,6 +2,7 @@ package com.preppilot.performance.api;
 
 import com.preppilot.identity.application.AccountPrincipal;
 import com.preppilot.performance.application.AnalyticsService;
+import com.preppilot.performance.application.AnalyticsService.Day;
 import com.preppilot.performance.application.AnalyticsService.Overview;
 import com.preppilot.performance.application.AnalyticsService.TopicProgress;
 import com.preppilot.performance.application.AnalyticsService.Week;
@@ -24,7 +25,7 @@ public class AnalyticsController {
     public record MasteryPoint(Instant at, int score, Confidence confidence, int sampleSize) {}
 
     /** mastery is empty unless a topic is asked for. */
-    public record TrendsResponse(List<Week> weeks, List<MasteryPoint> mastery) {}
+    public record TrendsResponse(List<Day> days, List<Week> weeks, List<MasteryPoint> mastery) {}
 
     private final AnalyticsService analytics;
     private final MasteryService mastery;
@@ -50,6 +51,6 @@ public class AnalyticsController {
                 .map(snapshot -> new MasteryPoint(snapshot.getCalculatedAt(), snapshot.getScore(),
                         snapshot.getConfidence(), snapshot.getSampleSize()))
                 .toList();
-        return new TrendsResponse(analytics.weeks(me.getId()), points);
+        return new TrendsResponse(analytics.days(me.getId()), analytics.weeks(me.getId()), points);
     }
 }

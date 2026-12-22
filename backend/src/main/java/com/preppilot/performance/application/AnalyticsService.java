@@ -35,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class AnalyticsService {
     private static final int WEEKS = 8;
+    private static final int DAYS = 14;
 
     /** Counts of attempts. Abandoned ones are not included. */
     public record Counts(int attempts, int independent, int withHints, int withSolution, int unsolved) {}
@@ -60,6 +61,9 @@ public class AnalyticsService {
             MasteryModel.Estimate mastery) {}
 
     public record Week(LocalDate from, Counts counts, int tasksDone, int tasksMissed) {}
+
+    /** solved includes questions solved with help. */
+    public record Day(LocalDate date, int attempts, int solved) {}
 
     private final AttemptService attempts;
     private final MasteryService mastery;
@@ -134,6 +138,19 @@ public class AnalyticsService {
             List<ScheduledTask> tasks = tasksByWeek.getOrDefault(week, List.of());
             return new Week(week, count(byWeek.getOrDefault(week, List.of())), with(tasks, TaskStatus.DONE),
                     with(before(tasks, today), TaskStatus.PENDING));
+        }).toList();
+    }
+
+    /** The last fourteen days, oldest first, including empty ones. */
+    public List<Day> days(UUID userId) {
+        ZoneId zone = candidates.zone(userId);
+        LocalDate today = LocalDate.now(clock.withZone(zone));
+        Map<LocalDate, List<QuestionAttempt>> byDay = countedAttempts(userId).stream().collect(
+                Collectors.groupingBy(attempt -> LocalDate.ofInstant(attempt.getAttemptedAt(), zone)));
+        return IntStream.rangeClosed(1, DAYS).mapToObj(n -> today.minusDays(DAYS - n)).map(day -> {
+            List<QuestionAttempt> list = byDay.getOrDefault(day, List.of());
+            return new Day(day, list.size(),
+                    (int) list.stream().filter(attempt -> attempt.getOutcome().solved()).count());
         }).toList();
     }
 

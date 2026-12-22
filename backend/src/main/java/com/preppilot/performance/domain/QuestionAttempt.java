@@ -53,6 +53,13 @@ public class QuestionAttempt {
 
     private String note;
 
+    /** When the candidate opened or started it, if known. */
+    @Column(name = "started_at")
+    private Instant startedAt;
+
+    @Column(name = "solution_seen", nullable = false)
+    private boolean solutionSeen;
+
     @Column(name = "attempted_at", nullable = false)
     private Instant attemptedAt;
 
@@ -73,6 +80,9 @@ public class QuestionAttempt {
         this.confidence = details.confidence();
         this.mistake = details.mistake();
         this.note = details.note();
+        // A device clock that runs ahead must not make an attempt start after its end.
+        this.startedAt = details.startedAt() != null && details.startedAt().isAfter(now) ? now : details.startedAt();
+        this.solutionSeen = details.solutionSeen();
         this.attemptedAt = now;
     }
 
@@ -118,6 +128,14 @@ public class QuestionAttempt {
 
     public String getNote() {
         return note;
+    }
+
+    public Instant getStartedAt() {
+        return startedAt;
+    }
+
+    public boolean isSolutionSeen() {
+        return solutionSeen;
     }
 
     public Instant getAttemptedAt() {

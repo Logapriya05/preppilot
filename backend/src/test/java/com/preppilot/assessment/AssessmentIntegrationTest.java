@@ -185,4 +185,16 @@ class AssessmentIntegrationTest {
             assertThat(tests).as("tests of %d minutes by number of questions", minutes).doesNotContainKeys(0, 1);
         }
     }
+
+    @Test
+    void howSureTheCandidateIsIsKeptWithTheResult() throws Exception {
+        String test = api.read(POST, "/assessments", asha, Map.of("requestId", UUID.randomUUID(), "minutes", 45), "$.id");
+        api.send(PUT, "/assessments/" + test + "/answers/1", asha,
+                        Map.of("solved", true, "elapsedSeconds", 60, "confidence", 4))
+                .andExpect(jsonPath("$.items[0].confidence").value(4));
+        api.send(PUT, "/assessments/" + test + "/answers/1", asha,
+                Map.of("solved", true, "elapsedSeconds", 60, "confidence", 6)).andExpect(status().isBadRequest());
+        api.send(POST, "/assessments/" + test + "/submit", asha, null).andExpect(status().isOk());
+        api.send(GET, "/attempts", asha, null).andExpect(jsonPath("$.items[0].confidence").value(4));
+    }
 }

@@ -9,8 +9,8 @@ import com.preppilot.performance.application.MasteryService;
 import com.preppilot.performance.domain.Confidence;
 import com.preppilot.performance.domain.MasteryModel.Estimate;
 import com.preppilot.planning.application.PlanService;
-import com.preppilot.planning.application.PlanningEngine;
 import com.preppilot.planning.application.PlanService.ActivePlan;
+import com.preppilot.planning.application.PlanningEngine;
 import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.planning.domain.PlanVersion;
 import com.preppilot.planning.domain.ScheduledTask;
@@ -22,6 +22,8 @@ import com.preppilot.scheduler.model.PlanningInput;
 import com.preppilot.scheduler.model.Schedule;
 import com.preppilot.scheduler.model.TopicInput;
 import com.preppilot.shared.error.ApiException;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -54,15 +56,17 @@ public class ReplanService {
     private final MasteryService mastery;
     private final ProposalRepository proposals;
     private final PlanningEngine engine;
+    private final MeterRegistry meters;
     private final Clock clock;
 
     public ReplanService(PlanService plans, ReplanInputs inputs, MasteryService mastery, ProposalRepository proposals,
-            PlanningEngine engine, Clock clock) {
+            PlanningEngine engine, MeterRegistry meters, Clock clock) {
         this.plans = plans;
         this.inputs = inputs;
         this.mastery = mastery;
         this.proposals = proposals;
         this.engine = engine;
+        this.meters = meters;
         this.clock = clock;
     }
 
@@ -87,6 +91,10 @@ public class ReplanService {
     /** Works out an update without touching the plan. The same request ID gives the same proposal. */
     @Transactional
     public Proposal preview(UUID userId, UUID planId, UUID requestId, int expectedVersion) {
+        return timer("preview").record(() -> propose(userId, planId, requestId, expectedVersion));
+    }
+
+    private Proposal propose(UUID userId, UUID planId, UUID requestId, int expectedVersion) {
         ActivePlan active = requireActive(userId, planId);
         Optional<Proposal> earlier = proposals.findByPlanIdAndRequestId(planId, requestId);
         if (earlier.isPresent()) {
@@ -113,6 +121,15 @@ public class ReplanService {
     /** Makes the proposed version the active one. Accepting the same proposal again changes nothing. */
     @Transactional
     public ActivePlan accept(UUID userId, UUID planId, UUID proposalId) {
+        return timer("accept").record(() -> apply(userId, planId, proposalId));
+    }
+
+    private Timer timer(String step) {
+        return Timer.builder("preppilot.replan").description("Time for one step of a plan update").tag("step", step)
+                .publishPercentiles(0.5, 0.95).register(meters);
+    }
+
+    private ActivePlan apply(UUID userId, UUID planId, UUID proposalId) {
         plans.lock(userId, planId);
         ActivePlan active = requireActive(userId, planId);
         Proposal proposal = requireProposal(userId, planId, proposalId);
@@ -133,7 +150,7 @@ public class ReplanService {
         // Anything that would change the answer, such as a task finished in another tab, makes the preview outdated.
         PlanSnapshot now = inputs.build(userId, plans.activeTasks(userId));
         if (!now.equals(proposal.getInputSnapshot())
-                || !Policy.V1.version().equals(proposal.getAlgorithmVersion())) {
+                || !Policy.CURRENT.version().equals(proposal.getAlgorithmVersion())) {
             throw new ApiException(HttpStatus.CONFLICT, "PREVIEW_OUTDATED",
                     "Something changed since this preview. Look at a new one before you accept.");
         }

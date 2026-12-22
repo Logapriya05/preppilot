@@ -34,6 +34,9 @@ public class CandidatePreferences {
     @Column(name = "max_hard_per_day", nullable = false)
     private int maxHardPerDay;
 
+    @Column(name = "break_minutes_per_hour", nullable = false)
+    private int breakMinutesPerHour;
+
     @Column(name = "policy_version", nullable = false)
     private String policyVersion;
 
@@ -56,12 +59,14 @@ public class CandidatePreferences {
         includeAssessments = details.includeAssessments();
         dailyQuestionTarget = details.dailyQuestionTarget();
         maxHardPerDay = details.maxHardPerDay();
+        breakMinutesPerHour = details.breakMinutesPerHour();
         policyVersion = PreferenceDetails.POLICY_VERSION;
         updatedAt = now;
     }
 
     public PreferenceDetails details() {
         return new PreferenceDetails(
-                difficultyPolicy, revisionPolicy, includeAssessments, dailyQuestionTarget, maxHardPerDay);
+                difficultyPolicy, revisionPolicy, includeAssessments, dailyQuestionTarget, maxHardPerDay,
+                breakMinutesPerHour);
     }
 }

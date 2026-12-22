@@ -50,11 +50,12 @@ public class AssessmentController {
 
     public record AnswerRequest(
             @NotNull(message = "Say whether you solved it.") Boolean solved,
-            @NotNull @Min(1) @Max(21_600) Integer elapsedSeconds) {}
+            @NotNull @Min(1) @Max(21_600) Integer elapsedSeconds,
+            @Min(1) @Max(5) Integer confidence) {}
 
     /** Shows no topic, pattern or hints, because they would give the approach away. */
     public record ItemResponse(int position, String questionId, String title, String statement, Difficulty difficulty,
-            int estimatedMinutes, Boolean solved, Integer elapsedSeconds) {}
+            int estimatedMinutes, Boolean solved, Integer elapsedSeconds, Integer confidence) {}
 
     /** secondsLeft comes from the server's clock, so a wrong clock on the device does not matter. */
     public record AssessmentResponse(UUID id, AssessmentType type, String topicName, AssessmentStatus status,
@@ -102,7 +103,8 @@ public class AssessmentController {
     @PutMapping("/{id}/answers/{position}")
     AssessmentResponse answer(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
             @PathVariable int position, @Valid @RequestBody AnswerRequest body) {
-        return respond(tests.answer(me.getId(), id, position, body.solved(), body.elapsedSeconds()));
+        return respond(tests.answer(me.getId(), id, position, body.solved(), body.elapsedSeconds(),
+                body.confidence()));
     }
 
     @PostMapping("/{id}/submit")
@@ -144,7 +146,7 @@ public class AssessmentController {
                     QuestionContent question = questions.get(item.getQuestionId());
                     return new ItemResponse(item.getPosition(), item.getQuestionId(), question.title(),
                             question.statement(), question.difficulty(), question.estimatedMinutes(), item.getSolved(),
-                            item.getElapsedSeconds());
+                            item.getElapsedSeconds(), item.getConfidence());
                 }).toList());
     }
 

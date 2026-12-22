@@ -22,7 +22,7 @@ import java.util.TreeMap;
  * Builds a schedule without Spring, a database or an LLM. docs/architecture/scheduler.md describes the method.
  *
  * <p>It tries three attempts in order and keeps the first that fits all required work: everything at an even pace,
- * then required work first, then required work first without spare time.
+ * then required work first, then required work first without spare time. A repair pass then evens out the days.
  */
 public final class Scheduler {
     private final Policy policy;
@@ -35,28 +35,27 @@ public final class Scheduler {
     public Schedule plan(PlanningInput input) {
         TopicIndex topics = new TopicIndex(input);
         List<Finding> pinConflicts = pinConflicts(input);
+        TimeDemand demand = TimeDemand.of(input, topics, policy);
         long available = input.from().datesUntil(input.to().plusDays(1)).mapToLong(input::minutesOn).sum();
-        long required = topics.requiredMinutes();
-        long wanted = topics.wantedMinutes();
         if (!pinConflicts.isEmpty()) {
-            return infeasible(pinConflicts, available, required, wanted);
+            return infeasible(pinConflicts, available, demand);
         }
         if (available == 0) {
-            return infeasible(List.of(new Finding(Code.NO_TIME, 0, null)), available, required, wanted);
+            return infeasible(List.of(new Finding(Code.NO_TIME, 0, null)), available, demand);
         }
         Attempt last = null;
         for (Attempt.Mode mode : Attempt.Mode.values()) {
             last = new Attempt(input, topics, policy, mode);
             last.run();
             if (last.coversEverythingRequired() && last.pinConflicts().isEmpty()) {
-                return finish(input, last, available, required, wanted);
+                return finish(input, last, available, demand);
             }
         }
-        return infeasible(last.failures(), available, required, wanted);
+        return infeasible(last.failures(), available, demand);
     }
 
-    private Schedule finish(PlanningInput input, Attempt attempt, long available, long required, long wanted) {
-        List<PlannedTask> tasks = attempt.tasks();
+    private Schedule finish(PlanningInput input, Attempt attempt, long available, TimeDemand demand) {
+        List<PlannedTask> tasks = Repair.evenOut(input, policy, attempt.tasks());
         List<ScheduleValidator.Violation> violations = ScheduleValidator.check(input, tasks);
         if (!violations.isEmpty()) {
             throw new IllegalStateException("The scheduler broke a hard constraint: " + violations);
@@ -64,13 +63,14 @@ public final class Scheduler {
         List<Finding> tradeoffs = attempt.tradeoffs();
         return new Schedule(policy.version(),
                 tradeoffs.isEmpty() ? Feasibility.FEASIBLE : Feasibility.FEASIBLE_WITH_TRADEOFFS,
-                tasks, tradeoffs, available, required, wanted,
+                tasks, tradeoffs, available, demand.required(), demand.wanted(), demand.revision(), demand.tests(),
                 tasks.stream().mapToLong(PlannedTask::minutes).sum());
     }
 
-    private Schedule infeasible(List<Finding> findings, long available, long required, long wanted) {
+    private Schedule infeasible(List<Finding> findings, long available, TimeDemand demand) {
         return new Schedule(
-                policy.version(), Feasibility.INFEASIBLE, List.of(), findings, available, required, wanted, 0);
+                policy.version(), Feasibility.INFEASIBLE, List.of(), findings, available,
+                demand.required(), demand.wanted(), demand.revision(), demand.tests(), 0);
     }
 
     /** Conflicts that no ordering of the other work could solve. */

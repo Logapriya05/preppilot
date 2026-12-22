@@ -39,7 +39,7 @@ class SchedulerBenchmark {
             plans.questionsFor("t" + i + "-", questionsPerTopic);
         }
         PlanningInput input = plans.input();
-        Scheduler scheduler = new Scheduler(Policy.V1);
+        Scheduler scheduler = new Scheduler(Policy.CURRENT);
         for (int i = 0; i < WARM_UP; i++) {
             scheduler.plan(input);
         }

@@ -24,6 +24,9 @@ public class AssessmentItem {
     @Column(name = "elapsed_seconds")
     private Integer elapsedSeconds;
 
+    /** How sure the candidate is of the answer, 1 to 5. Null if they did not say. */
+    private Integer confidence;
+
     protected AssessmentItem() {}
 
     AssessmentItem(int position, String questionId) {
@@ -32,7 +35,8 @@ public class AssessmentItem {
         this.questionId = questionId;
     }
 
-    public void answer(boolean solved, int elapsedSeconds) {
+    public void answer(boolean solved, int elapsedSeconds, Integer confidence) {
+        this.confidence = confidence;
         this.solved = solved;
         this.elapsedSeconds = elapsedSeconds;
     }
@@ -51,6 +55,10 @@ public class AssessmentItem {
 
     public Boolean getSolved() {
         return solved;
+    }
+
+    public Integer getConfidence() {
+        return confidence;
     }
 
     public Integer getElapsedSeconds() {

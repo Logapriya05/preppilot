@@ -48,6 +48,11 @@ public class ScheduledTask {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    /** Null unless the task was skipped with a reason. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "skip_reason")
+    private SkipReason skipReason;
+
     @Column(nullable = false)
     private boolean pinned;
 
@@ -84,6 +89,7 @@ public class ScheduledTask {
         copy.estimatedMinutes = estimatedMinutes;
         copy.status = status;
         copy.completedAt = completedAt;
+        copy.skipReason = skipReason;
         copy.pinned = pinned;
         return copy;
     }
@@ -92,7 +98,16 @@ public class ScheduledTask {
         if (newStatus != status) {
             status = newStatus;
             completedAt = newStatus == TaskStatus.DONE ? now : null;
+            skipReason = null;
         }
+    }
+
+    public void setSkipReason(SkipReason skipReason) {
+        this.skipReason = skipReason;
+    }
+
+    public SkipReason getSkipReason() {
+        return skipReason;
     }
 
     public void setPinned(boolean pinned) {

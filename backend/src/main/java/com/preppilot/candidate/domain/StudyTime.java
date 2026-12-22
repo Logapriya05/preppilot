@@ -4,7 +4,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.Map;
 
-/** The time a candidate has between two dates, both included. Breaks and spare time are not taken out here. */
+/** The time a candidate has between two dates, both included. Spare time is not taken out here. */
 public record StudyTime(int studyDays, long totalMinutes, int shortestStudyDayMinutes) {
 
     public static StudyTime between(

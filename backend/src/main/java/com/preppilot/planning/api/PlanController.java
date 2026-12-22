@@ -13,7 +13,9 @@ import com.preppilot.planning.application.PlanService.ActivePlan;
 import com.preppilot.planning.application.PlanService.TaskWithReasons;
 import com.preppilot.planning.application.PlanningEngine;
 import com.preppilot.planning.application.StartingPoint;
+import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.planning.domain.ScheduledTask;
+import com.preppilot.planning.domain.SkipReason;
 import com.preppilot.planning.domain.TaskStatus;
 import com.preppilot.shared.error.ApiException;
 import com.preppilot.shared.security.Limit;
@@ -45,7 +47,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PlanController {
     public record CreatePlanRequest(boolean acceptTradeoffs, boolean replaceCurrent) {}
 
-    public record StatusRequest(@NotNull(message = "Choose a status.") TaskStatus status) {}
+    public record StatusRequest(@NotNull(message = "Choose a status.") TaskStatus status, SkipReason reason) {}
 
     public record PinRequest(@NotNull(message = "Say whether to pin the task.") Boolean pinned) {}
 
@@ -69,7 +71,7 @@ public class PlanController {
     @PostMapping("/plans/feasibility")
     FeasibilityResponse feasibility(@AuthenticationPrincipal AccountPrincipal me) {
         limiter.check(Limit.PLANNING_BY_ACCOUNT, me.getId().toString());
-        return FeasibilityResponse.from(engine.plan(start.forNewPlan(me.getId()).input()));
+        return respond(start.forNewPlan(me.getId()));
     }
 
     @PostMapping("/plans")
@@ -100,13 +102,17 @@ public class PlanController {
     @PatchMapping("/tasks/{id}/status")
     TaskResponse setStatus(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
             @Valid @RequestBody StatusRequest body) {
-        return respond(List.of(plans.setStatus(me.getId(), id, body.status()))).getFirst();
+        return respond(List.of(plans.setStatus(me.getId(), id, body.status(), body.reason()))).getFirst();
     }
 
     @PostMapping("/tasks/{id}/pin")
     TaskResponse pin(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
             @Valid @RequestBody PinRequest body) {
         return respond(List.of(plans.setPinned(me.getId(), id, body.pinned()))).getFirst();
+    }
+
+    private FeasibilityResponse respond(PlanSnapshot snapshot) {
+        return FeasibilityResponse.from(snapshot, engine.plan(snapshot.input()));
     }
 
     public PlanResponse respond(ActivePlan active) {
@@ -127,7 +133,7 @@ public class PlanController {
                     task.getTopicId(), task.getTopicId() == null ? null : topics.get(task.getTopicId()),
                     task.getQuestionId(), question == null ? null : question.title(),
                     question == null ? null : question.difficulty(), task.getEstimatedMinutes(), task.getStatus(),
-                    task.isPinned(), entry.decision().getReasonCodes(), entry.decision().getScoreComponents());
+                    task.getSkipReason(), task.isPinned(), entry.decision().getReasonCodes(), entry.decision().getScoreComponents());
         }).toList();
     }
 }

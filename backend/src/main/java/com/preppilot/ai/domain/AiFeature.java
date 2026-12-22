@@ -25,7 +25,25 @@ public enum AiFeature {
             Put only the Big-O expression in "time" and in "space", and say what n and other letters stand for in "reason".
             In "improvement", say how to do better, or that this is already as good as it gets.
             If the text in "code" is not a solution, write "Not clear" in "time" and "space" and say in "reason" what is missing.
-            Keep each field under 120 words.""");
+            Keep each field under 120 words."""),
+    MISTAKE("mistake-v1", List.of("mistake", "reason"), """
+            Sort the candidate's own note in "note" about a question they struggled with.
+            In "mistake", write exactly one of these words: MISREAD_QUESTION, WRONG_APPROACH, EDGE_CASE, CODING_ERROR, TOO_SLOW.
+            If the note does not say what went wrong, choose the closest one and say in "reason" that the note is unclear.
+            Write one sentence in "reason"."""),
+    PROGRESS("progress-v1", List.of("text"), """
+            Put the candidate's results in "results" and "topics" into words.
+            Use only these numbers and never work out new ones. A score marked PROVISIONAL rests on very few questions, so say so.
+            The scores are estimates. Never say that the candidate is ready or not ready for an interview.
+            Name one thing that goes well and one topic to look at, in at most five sentences in "text"."""),
+    REASONS("reasons-v1", List.of("text"), """
+            The study plan placed the task in "task" for the reasons in "reasons". Explain them to the candidate in "text".
+            WEAK_TOPIC: the topic is one of their weaker ones. UNLOCKS_LATER_TOPICS: other topics wait for it.
+            COVERS_TOPIC: every topic gets a minimum of practice. EXTRA_PRACTICE: there was time for more.
+            MATCHES_LEVEL: the difficulty fits their level now. REVISION_DUE: it is time to repeat it.
+            REVISION_OVERDUE: the repeat is late. EVENS_OUT_DAYS: it moved a day or two to a lighter day.
+            REGULAR_TEST: tests come at a steady pace. PINNED: they fixed it to this day themselves.
+            Use only the reasons in the list, never add one, and do not suggest another day. Write at most three sentences.""");
 
     private static final String RULES = """
             You help a candidate prepare for coding interviews inside a study app.

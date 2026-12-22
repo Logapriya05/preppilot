@@ -1,7 +1,10 @@
 package com.preppilot.planning.api;
 
 import com.preppilot.catalog.domain.Difficulty;
+import com.preppilot.planning.domain.Basis;
+import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.planning.domain.PlanVersion;
+import com.preppilot.planning.domain.SkipReason;
 import com.preppilot.planning.domain.TaskStatus;
 import com.preppilot.planning.domain.Trigger;
 import com.preppilot.planning.domain.VersionStatus;
@@ -14,17 +17,25 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public final class PlanResponses {
     private PlanResponses() {}
 
-    public record FeasibilityResponse(Feasibility feasibility, List<Finding> findings, long availableMinutes,
-            long requiredMinutes, long wantedMinutes, long plannedMinutes, int questions, String algorithmVersion) {
-        static FeasibilityResponse from(Schedule schedule) {
+    /** basis counts the topics by what their starting level rests on. */
+    public record FeasibilityResponse(Feasibility feasibility, List<Finding> findings, LocalDate from, LocalDate to,
+            long availableMinutes, long requiredMinutes, long wantedMinutes, long revisionMinutes, long testMinutes,
+            long plannedMinutes, int questions, Map<Basis, Long> basis, String algorithmVersion) {
+        static FeasibilityResponse from(PlanSnapshot snapshot, Schedule schedule) {
             int questions = (int) schedule.tasks().stream().filter(task -> task.type() == TaskType.PRACTICE).count();
-            return new FeasibilityResponse(schedule.feasibility(), schedule.findings(), schedule.availableMinutes(),
-                    schedule.requiredMinutes(), schedule.wantedMinutes(), schedule.plannedMinutes(), questions,
+            return new FeasibilityResponse(schedule.feasibility(), schedule.findings(), snapshot.input().from(),
+                    snapshot.input().to(), schedule.availableMinutes(), schedule.requiredMinutes(),
+                    schedule.wantedMinutes(), schedule.revisionMinutes(), schedule.testMinutes(),
+                    schedule.plannedMinutes(), questions, snapshot.basis().values().stream()
+                            .collect(Collectors.groupingBy(Function.identity(), TreeMap::new, Collectors.counting())),
                     schedule.algorithmVersion());
         }
     }
@@ -45,5 +56,5 @@ public final class PlanResponses {
 
     public record TaskResponse(UUID id, LocalDate date, int sequence, TaskType type, String topicId, String topicName,
             String questionId, String questionTitle, Difficulty difficulty, int estimatedMinutes, TaskStatus status,
-            boolean pinned, List<ReasonCode> reasons, Map<String, Double> score) {}
+            SkipReason skipReason, boolean pinned, List<ReasonCode> reasons, Map<String, Double> score) {}
 }

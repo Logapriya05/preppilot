@@ -10,10 +10,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.preppilot.IntegrationTest;
 import com.preppilot.TestApi;
+import com.preppilot.assessment.domain.TestSelection;
+import com.preppilot.assessment.domain.TestSelection.Candidate;
+import com.preppilot.catalog.application.CatalogService;
 import jakarta.servlet.http.Cookie;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -27,6 +31,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class AssessmentIntegrationTest {
     @Autowired TestApi api;
     @Autowired JdbcTemplate jdbc;
+    @Autowired CatalogService catalog;
     Cookie asha;
 
     @BeforeEach
@@ -165,5 +170,19 @@ class AssessmentIntegrationTest {
                 "$[?(@.type == 'REVISION')].questionId");
         assertThat(practice).isNotEmpty().doesNotContain(solved);
         assertThat(revision).contains(solved);
+    }
+
+    @Test
+    void evenAShortTestOfTheRealCatalogueAsksMoreThanOneQuestion() {
+        List<Candidate> all = catalog.activeQuestions().stream().map(question -> new Candidate(question.getId(),
+                question.content().topicIds().getFirst(), question.content().difficulty(),
+                question.content().estimatedMinutes(), null)).toList();
+        for (int minutes : List.of(45, 60, 90)) {
+            Map<Integer, Integer> tests = new TreeMap<>();
+            for (int i = 0; i < 300; i++) {
+                tests.merge(TestSelection.pick(all, minutes, new UUID(0, i)).size(), 1, Integer::sum);
+            }
+            assertThat(tests).as("tests of %d minutes by number of questions", minutes).doesNotContainKeys(0, 1);
+        }
     }
 }

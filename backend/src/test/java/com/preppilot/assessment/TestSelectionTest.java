@@ -53,6 +53,16 @@ class TestSelectionTest {
     }
 
     @Test
+    void prefersTwoShortQuestionsToOneLongOne() {
+        Candidate hard = new Candidate("long", "graphs", Difficulty.HARD, 40, null);
+        List<Candidate> easy = List.of(new Candidate("tried", "graphs", Difficulty.EASY, 20, 30.0),
+                new Candidate("tried-too", "graphs", Difficulty.EASY, 20, 40.0));
+        assertThat(TestSelection.pick(List.of(hard, easy.get(0), easy.get(1)), 45, SEED))
+                .containsExactlyInAnyOrder("tried", "tried-too");
+        assertThat(TestSelection.pick(List.of(hard), 45, SEED)).containsExactly("long");
+    }
+
+    @Test
     void asksAtMostSixQuestions() {
         List<Candidate> many = new ArrayList<>();
         for (int i = 0; i < 20; i++) {

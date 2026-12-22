@@ -24,5 +24,5 @@ The app stores the name, email, goal, hours, results and notes of a candidate. D
 - Rate limits are counted in memory, so they hold for one running copy (decision 10).
 - Emails are not confirmed, so registration reveals whether an email is taken (decision 5).
 - Admins are set in the database. There is no second factor and no log of admin sign-ins.
-- `npm audit` found no known vulnerabilities on 22 December 2026. Java dependencies have not been scanned. Dependabot does that once the code is on GitHub.
+- `npm audit` found no known vulnerabilities on 22 December 2026. Java dependencies have not been scanned. Dependabot offers newer versions, but it warns of known flaws only when alerts are turned on in the repository settings.
 - No outside security test has been done.

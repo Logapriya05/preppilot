@@ -17,7 +17,7 @@ Started early, because the owner asked for the look first:
 - [x] Landing, register, sign-in and signed-in home pages (15.1)
 - [x] Route guards, typed API client, central error handling (15.2)
 - [x] Docker Compose for all three parts, checked with a browser run (19.1)
-- [ ] CI workflow (19.2): written, never run, because there is no repository yet
+- [x] CI workflow (19.2), first run on 22 December 2026
 
 ## Phase 2: identity and profile
 
@@ -104,12 +104,12 @@ Started early, because the owner asked for the look first:
 - [x] Automatic accessibility scan of the main pages, computer and phone (17.3)
 - [x] Critical scenario of section 18.3 as a browser test. The AI outage step runs as a server test instead.
 - [ ] Accessibility with a real screen reader: not tried
-- [ ] Scan of Java dependencies: needs the code on GitHub
+- [ ] Scan of Java dependencies: needs Dependabot alerts turned on in the GitHub settings
 
 ## Phase 11: deployment
 
 - [x] Production setup with HTTPS, limits and health checks, tried on a test machine (19)
 - [x] Backup and restore scripts, tried with real data (17.1)
 - [x] Deployment guide, demo script and database diagram (19.3, 23)
-- [ ] CI run and published images: need a GitHub repository
+- [x] CI run and published images (19.2)
 - [ ] Deployment to AWS: needs the owner's account, a domain and an email sender

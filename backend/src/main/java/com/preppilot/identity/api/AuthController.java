@@ -93,6 +93,10 @@ public class AuthController {
     @PostMapping("/password/forgot")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body, HttpServletRequest request) {
+        if (!resets.isOn()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "MAIL_OFF",
+                    "Password reset by email isn’t set up on this site yet.");
+        }
         limiter.check(Limit.RESET_BY_ADDRESS, request.getRemoteAddr());
         limiter.check(Limit.RESET_BY_EMAIL, User.normalizeEmail(body.email()));
         resets.request(body.email());

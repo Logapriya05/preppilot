@@ -1,0 +1,32 @@
+# One small container that also serves the pages, next to a database that sleeps when nobody uses it.
+# Used together with prod; see docs/free-hosting.md.
+spring:
+  datasource:
+    hikari: # No open connection when idle, because one would keep the database awake and use up its free hours.
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000 # Milliseconds, like the next one.
+      keepalive-time: 0
+      connection-timeout: 20000 # The database needs a moment to wake.
+  session:
+    jdbc:
+      cleanup-cron: "0 0 */6 * * *" # Every minute would also keep the database awake.
+  mail: # Without a host, password reset says that it is not set up.
+    host: ${PREPPILOT_MAIL_HOST:}
+    port: ${PREPPILOT_MAIL_PORT:2525}
+server:
+  # The host sets this header itself, so a visitor cannot fake an address to dodge the rate limits.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      remote-ip-header: CF-Connecting-IP
+      protocol-header: X-Forwarded-Proto
+    threads:
+      max: 20
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,image/svg+xml
+preppilot:
+  pages: ${PREPPILOT_PAGES:/app/web}
+  public-url: ${PREPPILOT_PUBLIC_URL:${RENDER_EXTERNAL_URL:}}
+  mail-from: ${PREPPILOT_MAIL_FROM:PrepPilot <no-reply@example.com>}

@@ -27,6 +27,7 @@
 30 | DONE | ReasonCode, Change.Reason | SchedulerTest, ReplanIntegrationTest
 31,32 | DONE | ReplanService | missedWorkMovesForwardAndFinishedWorkStays, aRejectedUpdateChangesNothingAndIsNotSuggestedAgain
 33 | DONE | ai package | AiIntegrationTest; decision 21
+29 | PARTIAL | MasteryService, TopicsPage | Results feed the estimate; the pages do not call ratings self-reported
 # 2. Foundation
 34 | DONE | backend/pom.xml, README.md | CI builds with Java 21
 35 | NOT APPLICABLE | decision 7 | The owner chose Spring Boot 4 on 22 December 2026; 4.2.1 is pinned

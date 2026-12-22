@@ -1,6 +1,6 @@
 # Putting PrepPilot online
 
-This is optional and costs money every month. PrepPilot runs in full on your own computer for free (see the README).
+This is optional and costs money every month. To put PrepPilot online without paying, see [free hosting](free-hosting.md).
 
 One server runs everything: Caddy for HTTPS, the web page, the app and PostgreSQL. This is the cheapest setup that is safe to use, and it suits the in-memory rate limits (decision 10). The files are in `deploy/`.
 

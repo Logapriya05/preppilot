@@ -1,0 +1,13 @@
+# Render reads this file to set up the free web service. See docs/free-hosting.md.
+services:
+  - type: web
+    name: preppilot
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/free/Dockerfile
+    healthCheckPath: /actuator/health/liveness # Does not touch the database, so the database can sleep.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL # The connection string from Neon. Render asks for it once.
+        sync: false

@@ -50,6 +50,10 @@ public class PasswordResetService {
         this.clock = clock;
     }
 
+    public boolean isOn() {
+        return mailer.isOn();
+    }
+
     /** Runs after the response is sent, so response time does not reveal whether the account exists. */
     @Async
     public void request(String email) {

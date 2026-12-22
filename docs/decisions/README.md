@@ -125,3 +125,7 @@ The editor sends the version it opened, and the server refuses the change if som
 ## 28. Nothing in the project costs money by default
 
 The owner does not want to pay for anything. The app runs on one computer with Docker, AI help is off without a key, and CI builds server images only when started by hand. Hosting and AI help stay possible, but each needs a deliberate step.
+
+## 29. Free hosting in one container
+
+The owner wants the app online without paying. Render's free plan runs one small container, so the app itself serves the pages there (`PagesConfig`), and Neon keeps the database, because Render's free database is deleted after 30 days. The code is still built and tested with Java 21. Only this container runs on Java 25, which can store loaded classes in a file; the start became four times faster. A native image would start faster still, but it needs a much larger build machine and its own testing. Database connections close when idle so that the database can sleep and its free hours last.

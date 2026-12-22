@@ -6,8 +6,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | Status | Items | Share |
 | --- | --- | --- |
-| DONE | 741 | 87.5% |
-| PARTIAL | 76 | 9.0% |
+| DONE | 740 | 87.4% |
+| PARTIAL | 77 | 9.1% |
 | MISSING | 16 | 1.9% |
 | BLOCKED | 8 | 0.9% |
 | NOT APPLICABLE | 6 | 0.7% |
@@ -16,7 +16,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | Section | DONE | PARTIAL | MISSING | BLOCKED | NOT APPLICABLE |
 | --- | --- | --- | --- | --- | --- |
 | 0. How Claude must use this checklist | 14 | 2 | 0 | 0 | 0 |
-| 1. Product definition and user experience | 17 | 0 | 0 | 0 | 0 |
+| 1. Product definition and user experience | 16 | 1 | 0 | 0 | 0 |
 | 2. Technology foundation and repository quality | 34 | 3 | 0 | 0 | 1 |
 | 3. Identity, authentication, and account lifecycle | 26 | 3 | 0 | 0 | 1 |
 | 4. Candidate onboarding, profile, and availability | 31 | 3 | 0 | 0 | 0 |
@@ -91,7 +91,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 27 | Feasibility is calculated before presenting a plan as achievable. | DONE | PlanService, Scheduler | goalIsNeededAndImpossiblePlansAreNotCreated, sameInputInAnyOrderGivesTheSameSchedule |
 | 28 | Identical normalized inputs and the same algorithm/policy version produce identical schedules. | DONE | PlanService, Scheduler | goalIsNeededAndImpossiblePlansAreNotCreated, sameInputInAnyOrderGivesTheSameSchedule |
-| 29 | Attempt evidence contributes to performance estimates; self-rating is clearly labelled as self-reported. | DONE | MasteryService, TopicsPage | PerformanceIntegrationTest; ratings are called your own |
+| 29 | Attempt evidence contributes to performance estimates; self-rating is clearly labelled as self-reported. | PARTIAL | MasteryService, TopicsPage | Results feed the estimate; the pages do not call ratings self-reported |
 | 30 | Material scheduling decisions have machine-readable reason codes and human-readable explanations. | DONE | ReasonCode, Change.Reason | SchedulerTest, ReplanIntegrationTest |
 | 31 | Completed tasks and historical plan versions are preserved. | DONE | ReplanService | missedWorkMovesForwardAndFinishedWorkStays, aRejectedUpdateChangesNothingAndIsNotSuggestedAgain |
 | 32 | Users can preview material changes and accept or reject them where required. | DONE | ReplanService | missedWorkMovesForwardAndFinishedWorkStays, aRejectedUpdateChangesNothingAndIsNotSuggestedAgain |

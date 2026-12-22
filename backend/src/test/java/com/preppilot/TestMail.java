@@ -13,6 +13,11 @@ public class TestMail implements ResetMailer {
     private final BlockingQueue<Sent> sent = new LinkedBlockingQueue<>();
 
     @Override
+    public boolean isOn() {
+        return true;
+    }
+
+    @Override
     public void send(String email, String token) {
         sent.add(new Sent(email, token));
     }

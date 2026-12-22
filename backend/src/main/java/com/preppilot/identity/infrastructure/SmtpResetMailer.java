@@ -2,6 +2,7 @@ package com.preppilot.identity.infrastructure;
 
 import com.preppilot.identity.application.ResetMailer;
 import com.preppilot.shared.config.PrepPilotProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
@@ -9,11 +10,18 @@ import org.springframework.stereotype.Component;
 @Component
 class SmtpResetMailer implements ResetMailer {
     private final JavaMailSender mail;
+    private final boolean on;
     private final PrepPilotProperties properties;
 
-    SmtpResetMailer(JavaMailSender mail, PrepPilotProperties properties) {
+    SmtpResetMailer(JavaMailSender mail, @Value("${spring.mail.host}") String host, PrepPilotProperties properties) {
         this.mail = mail;
+        this.on = !host.isBlank();
         this.properties = properties;
+    }
+
+    @Override
+    public boolean isOn() {
+        return on;
     }
 
     @Override

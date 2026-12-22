@@ -1,0 +1,10 @@
+# Deployed environments: structured JSON logs and no public API browser.
+logging:
+  structured:
+    format:
+      console: ecs
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

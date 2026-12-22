@@ -1,0 +1,9 @@
+# Local development: plain HTTP and the throwaway database from docker-compose.yml.
+spring:
+  datasource:
+    password: ${PREPPILOT_DB_PASSWORD:preppilot-local}
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

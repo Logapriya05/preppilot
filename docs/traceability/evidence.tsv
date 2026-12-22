@@ -1,0 +1,237 @@
+# ids | status | where | evidence or reason
+# 0. Rules for the work
+1-3 | DONE | repository | Specification, checklist, code and history were read before this audit
+4,5 | DONE | docs/traceability.md | This page covers all 847 items
+6 | DONE | docs/traceability.md | Items without a passing check are not marked DONE
+7 | DONE | docs/traceability.md | Each such item names the owner's decision or the unmet condition
+8 | DONE | git history, docs/requirements.md | One commit or more per phase
+9 | PARTIAL | docs/requirements.md | Phases 1 to 11 have scope and results, but no written report before each one
+10 | PARTIAL | README.md, .github/workflows/ci.yml | Commands are documented and CI keeps the results; no report per phase
+11 | DONE | docs/performance.md, docs/demo.md | Only measured numbers, with method and date
+12 | DONE | docs/requirements.md, docs/traceability.md | Open items are listed with a reason
+13 | DONE | decision 1 | One Spring Boot application, one database
+14 | DONE | scheduler package | SchedulerTest runs without Spring or a database
+15 | DONE | decision 21 | The AI module has no access to plans; AiIntegrationTest
+16 | DONE | docs/traceability.md | Open items stay visible in the counts
+# 1. Product
+17,18 | DONE | planning, adaptation | PlanIntegrationTest, ReplanIntegrationTest, e2e journey
+19 | DONE | scheduled_tasks and question_attempts | PerformanceIntegrationTest
+20,21 | DONE | ProgressPage, TestPage, Landing | Texts checked in the browser; no promise of success anywhere
+22 | DONE | scheduler, catalogue | SchedulerTest, PlanIntegrationTest
+23 | DONE | GoalPage, scheduler | tightTimeKeepsRequiredWorkAndSaysWhatWasLeftOut
+24 | DONE | scheduler | tooLittleTimeIsInfeasibleWithTheDeficitAndNoTasks
+25 | DONE | assessment, adaptation | aFirstPlanUsesTheResultsOfADiagnostic, ReplanIntegrationTest
+26 | DONE | TaskList, ChangeList | Reasons on tasks and on every change; e2e journey
+27,28 | DONE | PlanService, Scheduler | goalIsNeededAndImpossiblePlansAreNotCreated, sameInputInAnyOrderGivesTheSameSchedule
+29 | DONE | MasteryService, TopicsPage | PerformanceIntegrationTest; ratings are called your own
+30 | DONE | ReasonCode, Change.Reason | SchedulerTest, ReplanIntegrationTest
+31,32 | DONE | ReplanService | missedWorkMovesForwardAndFinishedWorkStays, aRejectedUpdateChangesNothingAndIsNotSuggestedAgain
+33 | DONE | ai package | AiIntegrationTest; decision 21
+# 2. Foundation
+34 | DONE | backend/pom.xml, README.md | CI builds with Java 21
+35 | NOT APPLICABLE | decision 7 | The owner chose Spring Boot 4 on 22 December 2026; 4.2.1 is pinned
+36,37 | DONE | backend/mvnw, pom.xml, package-lock.json | CI starts from a clean machine
+38,39,40 | DONE | all packages | No field injection; controllers return records only
+41 | DONE | api records, domain constructors | CandidateIntegrationTest, SchedulerTest
+42 | DONE | ApiError | FoundationIntegrationTest
+43 | PARTIAL | springdoc | Generated from the code at /swagger-ui.html locally, but no test keeps watch on it
+44 | DONE | PageResponse | filtersSearchesAndPages; attempts are paged too
+45 | DONE | decisions 6 and 12 | Instants in UTC, dates in the candidate's zone
+46 | PARTIAL | database | Plans, tasks and attempts yes; there is no audit table
+47-51 | DONE | db/migration | migratesAnEmptyDatabase, databaseAllowsOnlyOneActiveVersion
+52 | PARTIAL | V6__attempts_mastery_and_revision.sql | Nothing but account deletion removes attempts; audit records do not exist yet
+53-58 | DONE | frontend/src | tsc in strict mode and ESLint in CI; guards tested in App.test.tsx
+59,60 | DONE | components/Field.tsx, styles.css | axe and overflow checks in the e2e journey at two widths
+61 | DONE | components/Loaded.tsx | One component gives loading, error, try again and data; empty texts per page
+62 | DONE | AccountPage, UpdatePlanPage, NewPlanPage | e2e journey
+63 | DONE | frontend/src | The client only shows server answers
+64-67 | DONE | docs/architecture/overview.md | Package structure and Spring profiles
+68,69 | DONE | README.md, .gitignore | Followed on a clean machine by CI and on the owner's PC
+70,71 | DONE | git history | Searched for keys and passwords; only local test values
+# 3. Identity
+72-78 | DONE | identity | AuthIntegrationTest
+79 | DONE | AccountDetailsService | wrongPasswordAndUnknownEmailLookTheSame
+80 | DONE | Limit, RateLimiter | repeatedSignInAttemptsAreStoppedForThatAddressOnly
+81 | DONE | decision 2 | Written decision
+82 | DONE | decision 2, docs/security.md | Written comparison
+83 | DONE | application.yml | 14 days in the database, checked by Spring Session
+84 | NOT APPLICABLE | decision 2 | Cookies were selected, so there are no refresh tokens
+85-87 | DONE | SecurityConfig, application.yml | writesWithoutACsrfTokenAreRefused; no other origin is allowed
+88-91 | DONE | PasswordResetService | AccountSafetyIntegrationTest
+92 | DONE | MeController, CandidateController | oneCandidateCannotSeeOrRemoveAnothersData
+93 | DONE | decision 11, docs/security.md | deletionNeedsThePasswordThenErasesTheAccountAndItsData
+94 | PARTIAL | V8__ai_usage.sql | AI cost records stay without a name; there are no audit records to keep yet
+95 | DONE | SecurityConfig | onlyAdminsCanChangeTheCatalogue
+96,97 | DONE | SecurityConfig, services | everythingNeedsASession and an ownership test in every module
+98 | PARTIAL | controllers | No request has a user ID field; no test tries to send one
+99,100 | DONE | SecurityConfig | metricsAndAdminRoutesNeedTheAdminRole, logoutEndsTheSessionOnTheServer
+101 | PARTIAL | Limit | Tested for sign-in, reset and AI, not for planning
+# 4. Candidate
+102-107 | DONE | ProfilePayload | savesAndReadsBackTheGoal
+108 | DONE | TopicsPage, GoalPage | candidateRatesTopicsAndUnknownOnesAreRefused
+109 | DONE | PlanSnapshot | laterProfileEditsDoNotChangeASavedPlan
+110-114 | DONE | CandidateService | refusesReversedPassedAndVeryDistantDates
+115 | PARTIAL | decision 12 | Whole dates avoid clock changes; no test crosses one
+116-121 | DONE | HoursPage, CandidateService | weekNeedsAllSevenDaysWithinBounds, exceptionReplacesTheRuleInBothDirections
+122 | PARTIAL | Policy.spareShare | A tenth of each day is kept free; own break time cannot be set
+123 | DONE | ReplanInputs | fewerHoursAndACloserDateAreNamed
+124-129 | DONE | PreferencesPage | preferencesStartFromDefaultsAndKeepHardWithinTheTotal
+130 | DONE | PreferenceDetails.POLICY_VERSION | Kept with each plan
+131 | DONE | CandidateService, Scheduler | setupCountsTheTimeLeftAndWarnsAboutACrowdedDay
+132-134 | DONE | PlanSnapshot | fiftyDaysAtFourHoursGivesACompleteReproduciblePlan
+135 | PARTIAL | PlanSnapshot | Algorithm and policy versions are kept; the snapshot format has no version of its own
+# 5. Diagnostic
+136-139 | DONE | assessment | AssessmentIntegrationTest, TestSelectionTest
+140 | DONE | AssessmentController | Tests show no hints, so zero is recorded with each answer
+141 | MISSING | assessment | Tests do not ask how sure the candidate is
+142 | DONE | AssessmentStatus | aTestWhoseTimeIsUpClosesItselfAndKeepsItsAnswers
+143,144 | DONE | StartingPoint | aFirstPlanUsesTheResultsOfADiagnostic; the e2e plan can start without it
+145 | PARTIAL | decision 15 | The self-rating is used, but the plan review does not say so
+146 | DONE | TestPage, TestsPage | Text on the result page
+147 | PARTIAL | question_attempts.assessment_id | Results lead to the test, but a plan does not name what each baseline rests on
+# 6. Catalogue
+148-163 | DONE | V4__starter_catalogue.sql, Topic | starterCatalogueCoversEveryTopicAndHasNoCycle, prerequisiteCycleIsRefusedAndNothingChanges
+164-167 | DONE | Question, QuestionContent | CatalogIntegrationTest
+168 | PARTIAL | topic_prerequisites | Topics have prerequisites; questions cannot name another question
+169,170 | DONE | QuestionContent | CatalogIntegrationTest
+171 | PARTIAL | QuestionContent.pattern | Pattern yes; limits on the input have no field
+172 | PARTIAL | QuestionContent.hints | Hints yes; no field for a link to an explanation
+173-175 | DONE | Question | sourceRulesAreEnforced, draftIsHiddenAndArchivedStaysReadable
+176-185 | DONE | CatalogAdminService | CatalogIntegrationTest, e2e admin test
+# 7. Scheduler
+186-203 | DONE | scheduler package | SchedulerTest, TopicGraphTest, StudyTimeTest
+204 | PARTIAL | Policy.spareShare | As item 122
+205,206 | DONE | PlanningInput.minutesOn | StudyTimeTest
+207,208 | DONE | TopicIndex | tooLittleTimeIsInfeasibleWithTheDeficitAndNoTasks
+209,210 | PARTIAL | Attempt.budgetShare | Counted when pacing the plan, but not reported to the candidate
+211-219 | DONE | Policy, TopicGraph | SchedulerTest, TopicGraphTest
+220 | DONE | Attempt.candidates | failuresBringMorePracticeInThatTopic
+221-227 | PARTIAL | Attempt.candidate | Bounded from 0 to 1 in code; bounds are not written down
+228-231 | DONE | Policy, SchedulingDecision | weakTopicGoesBeforeAnEqualOneAndSaysWhy; docs/architecture/scheduler.md
+232-242 | DONE | Attempt | randomInputsNeverBreakAHardConstraint, dailyLimitsHoldEvenWithPlentyOfTime
+243,244 | MISSING | decision 14 | Three whole attempts are used instead of a repair pass
+245-254 | DONE | ScheduleValidator | ScheduleValidatorTest
+255-262 | DONE | Attempt, ScheduleValidator | 400 random plans checked by the validator
+263-269 | DONE | Attempt, Policy | SchedulerTest
+270-280 | DONE | Scheduler, NewPlanPage | SchedulerTest, tradeoffsMustBeAcceptedFirst
+281,282 | PARTIAL | docs/architecture/scheduler.md | Described, but one sentence about timing is out of date
+283-287 | DONE | SchedulerBenchmark, docs/performance.md | sameInputInAnyOrderGivesTheSameSchedule
+288 | MISSING | SchedulerTest | No 6-day case
+289 | PARTIAL | SchedulerBenchmark | Measured at 30 days, not asserted in a test
+290 | DONE | planning | fiftyDaysAtFourHoursGivesACompleteReproduciblePlan
+291,292 | DONE | SchedulerTest | weekendHoursAndDaysOffAreRespected
+293 | MISSING | decision 12 | No test near midnight or a clock change
+294-310 | DONE | SchedulerTest, ScheduleValidatorTest | One named test or more for each case
+# 8. Plans
+311-321 | DONE | planning | PlanIntegrationTest, e2e journey
+322 | PARTIAL | TaskStatus.SKIPPED | A task can be skipped, but no reason is kept
+323-327 | DONE | planning | tasksCanBeFinishedSkippedAndPinned, recordedSkippedAndPinnedWorkIsRespected
+328-337 | DONE | V5__plans.sql, PlanService | databaseAllowsOnlyOneActiveVersion, stalePreviewsAreRefused
+# 9. Replanning
+338-367 | DONE | adaptation | ReplanIntegrationTest; docs/architecture/replanning.md
+368 | PARTIAL | ReasonCode, Change.Reason | Stable codes with comments in code, no reference page
+369,370 | DONE | SchedulingDecision, Proposal | ReplanIntegrationTest
+371 | PARTIAL | ChangeList | Each reason is shown, but necessary changes are not set apart from adjustments
+372 | DONE | ai package | The AI never receives or changes a decision
+373-376,378,380-388 | DONE | ReplanIntegrationTest | One named test or more for each case
+377,379 | MISSING | ReplanIntegrationTest | More hours and a later date are not tested
+389 | PARTIAL | SchedulerTest | impossiblePinsAreReportedAsConflicts; not tested through an update
+# 10. Performance
+390,392-395,397-401 | DONE | AttemptService | PerformanceIntegrationTest; each try is its own record
+391 | PARTIAL | question_attempts | Finish time and duration are kept, not the start
+396 | PARTIAL | Outcome.EDITORIAL_ASSISTED | Known from the result only
+402-416 | DONE | MasteryModel, docs/architecture/mastery.md | MasteryModelTest
+417 | PARTIAL | AnalyticsService.weeks | By week, not by day
+418-431 | DONE | AnalyticsService, ProgressPage | theOverviewAddsUpAndUsesTheMiddleTime, anotherCandidateSeesNothingAndCannotFinishTheTask
+# 11-12
+432-447 | DONE | revision | RevisionIntegrationTest, SpacingTest
+448-463 | DONE | assessment | AssessmentIntegrationTest, TestSelectionTest
+# 13. AI
+464-467 | DONE | AiController | AiIntegrationTest with a stand-in provider
+468 | MISSING | ai | The candidate picks the mistake
+469 | MISSING | ai | The progress page uses fixed sentences
+470 | PARTIAL | plan/text.ts | Reason codes have fixed plain sentences; the AI does not word them
+471-497 | DONE | AiService, ClaudeProvider | AiIntegrationTest; decisions 20 to 23
+498 | PARTIAL | ClaudeProvider | Handled like an outage; no test sends that answer
+499-505 | DONE | AiService | AiIntegrationTest, AiOffIntegrationTest
+506 | PARTIAL | AiService | Nothing secret is written; no test reads the logs
+# 14. Database
+507-526 | DONE | db/migration V1 to V9 | migratesAnEmptyDatabase; Hibernate checks the tables at start
+527 | MISSING | database | No audit_events table
+528-534,536-554 | DONE | db/migration, repositories | IntegrationTest classes, QueryCountIntegrationTest
+535 | PARTIAL | db/migration | As item 52
+# 15. API
+555 | PARTIAL | CatalogController | In the generated API page, not described in words
+556-558 | DONE | GlobalExceptionHandler | FoundationIntegrationTest
+559 | PARTIAL | springdoc | As item 43
+560-580 | DONE | controllers | Integration tests of each module
+# 16. Screens
+581-590 | DONE | frontend pages | e2e journey
+591 | PARTIAL | NewPlanPage | Shows whether it fits, but not the answers it is based on
+592-595 | DONE | setup pages, Dashboard | e2e journey
+596,597 | MISSING | Dashboard | Only on the Revision and Progress pages
+598-604 | DONE | Roadmap, TaskList, QuestionPage | e2e journey
+605 | PARTIAL | ResultForm | Hints and notes yes; looking at a solution is known from the result only
+606-627 | DONE | frontend pages | e2e journey and admin test
+# 17. Security
+628,629 | DONE | SecurityConfig, application.yml | AuthIntegrationTest
+630 | BLOCKED | deploy/Caddyfile | Set up and tried on a test machine; needs a real address
+631-636,638-641 | DONE | docs/security.md | Integration tests; 1 MB request limit
+637 | PARTIAL | deploy/ | The app's database user owns the tables; no cloud accounts exist
+642 | PARTIAL | ci.yml | npm audit only; Java packages are not scanned
+643 | PARTIAL | ci.yml | ESLint and strict types; nothing for Java
+644 | DONE | docs/security.md | Reviewed for local and prod profiles
+# 18. Operations
+645-658,660 | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data
+659 | PARTIAL | PlanningEngine | The schedule is timed; the whole update is not
+661 | MISSING | application.yml | No measure of database time
+662-668,670-673 | DONE | docs/performance.md | Measured on 22 December 2026
+669 | BLOCKED | docs/performance.md | Needs a paid key, which the owner declined
+# 19. Tests
+674-676,678-709,711 | DONE | backend tests, e2e/journey.spec.ts | CI
+677 | PARTIAL | SchedulerTest | Allocation yes; there is no repair to test
+710 | PARTIAL | AiIntegrationTest | anOutageIsRetriedOnceAndLeavesTheRestWorking; not part of the browser test
+712-719,721 | DONE | docs/traceability.md, ci.yml | CI
+720 | PARTIAL | docs/security.md | Spread over several pages
+# 20. Delivery
+722,724-732,734-739,742 | DONE | docker-compose.yml, ci.yml | The journey job starts everything from nothing
+723 | NOT APPLICABLE | decision 8 | Redis is not used
+733 | PARTIAL | ci.yml | ESLint and types; no formatting check and nothing for Java
+740 | PARTIAL | ci.yml | As item 642
+741 | PARTIAL | ci.yml | Only from main and by hand; GitHub's free plan does not protect branches of private repositories
+743,744 | NOT APPLICABLE | decision 28 | The owner will not pay, so AWS is out (22 December 2026)
+745-749 | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up
+750,751 | PARTIAL | deploy/ | Prepared for a server of one's own, not for a free host
+752 | BLOCKED | docs/deployment.md | As item 745
+753 | DONE | docs/deployment.md | No such claim is made
+# 21. Documents
+754,756,757,759 | DONE | README.md, docs/architecture | Written
+755 | PARTIAL | docs/architecture/overview.md | In words, without a picture
+758 | PARTIAL | docs/architecture/database.md | Rules for changes, no list of the migrations
+760 | PARTIAL | docs/architecture/scheduler.md | As item 281
+761 | PARTIAL | docs/architecture/scheduler.md | Weights yes, reason codes no
+762 | DONE | docs/architecture/replanning.md | Written
+763 | PARTIAL | springdoc | As item 43
+764,766-768,770 | DONE | docs | Written
+765 | MISSING | docs | No page on the test approach
+769 | PARTIAL | docs/security.md | As item 720
+771 | MISSING | docs | No screenshots in the repository
+772-774,778,780,782,783 | DONE | decisions 1, 2, 3, 6, 12, 14, 17, 20 | Written
+775-777,779 | PARTIAL | docs/architecture | Explained there or in part, without a decision of their own
+781 | NOT APPLICABLE | decision 8 | Redis is not used
+# 23. Demonstration
+784-788,790-799 | DONE | e2e/journey.spec.ts | Runs in CI on every push
+789 | PARTIAL | docs/architecture/scheduler.md | There is no repair step to explain
+800 | PARTIAL | AiIntegrationTest | As item 710
+801 | DONE | docs/performance.md, CI | Written
+# 24. Release gate
+802-812,814-818 | DONE | see the sections above | See the sections above
+813 | PARTIAL | docs/architecture/scheduler.md | Applied, but not listed in one place
+819 | PARTIAL | SchedulerTest | See items 288, 289 and 293
+820-826 | DONE | see the sections above | See the sections above
+827,828 | PARTIAL | see items 43 and 52 | See items 43 and 52
+829-837,839 | DONE | CI, docs | Latest run on main passed
+838 | PARTIAL | docs | See section 21
+840,842,844 | PARTIAL | docs/traceability.md | True only when no item is open
+841,843,845,846 | DONE | docs | No known serious defect; journey passes; matrix complete
+847 | MISSING | docs | Comes at the end

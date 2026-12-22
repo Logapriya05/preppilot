@@ -1,0 +1,952 @@
+# PrepPilot — Complete Claude Implementation & 100% Acceptance Checklist
+## 0. How Claude must use this checklist
+1 Read the complete PrepPilot master specification and this checklist before changing code.
+2 Inspect the existing repository, current branch, working tree, build files, environment files, migrations, tests, and documentation.
+3 Do not overwrite working implementation merely to make the structure match a preferred template.
+4 Create a requirement traceability matrix mapping every checklist ID to implementation files, tests, and evidence.
+5 Classify every item as `DONE`, `PARTIAL`, `MISSING`, `BLOCKED`, or `NOT APPLICABLE`.
+6 `DONE` requires executable implementation plus passing verification. Code presence alone is insufficient.
+7 `NOT APPLICABLE` requires a written reason and approval; do not use it to avoid difficult requirements.
+8 Implement in phases. Do not generate the whole product in one pass.
+9 Before each phase, report scope, assumptions, files expected to change, schema/API changes, risks, and acceptance criteria.
+10 After each phase, run the relevant build, unit tests, integration tests, and static checks. Report exact commands and actual results.
+11 Never fabricate test results, performance numbers, security guarantees, user counts, AI quality, or company-specific interview data.
+12 Do not silently defer or omit a requirement. Record deferred items, reasons, impact, and a completion status that reflects the deferral.
+13 Prefer a modular monolith. Do not add microservices, Kafka, Kubernetes, service mesh, or extra databases for résumé decoration.
+14 Keep the scheduling engine framework-independent and deterministic. It must not depend on Spring, PostgreSQL, Redis, or an LLM to calculate a plan.
+15 Keep the LLM out of authoritative scheduling, mastery, authorization, and plan activation decisions.
+16 Do not mark the project 100% while mandatory acceptance criteria, tests, documentation, deployment verification, or demo scenarios remain incomplete.
+### Required progress report after every phase
+## 1. Product definition and user experience
+### 1.1 Product purpose
+17 The product helps a candidate build a realistic DSA preparation plan from goals, current ability, available time, learning preferences, and a target deadline.
+18 The product records actual practice outcomes and adapts the remaining plan when tasks are missed, performance changes, or availability changes.
+19 The product clearly distinguishes planned work from completed work and actual performance.
+20 The product communicates that mastery is an estimate, not a certification or guaranteed measure of interview readiness.
+21 The product never promises interview success or guaranteed placement.
+### 1.2 User personas and supported flows
+22 Fresher flow supports foundational topic sequencing, progressive difficulty, revision, and assessment.
+23 Experienced-candidate flow supports target-role preparation and prioritization under limited time.
+24 Time-constrained-candidate flow detects infeasibility and exposes trade-offs.
+25 Returning-learner flow re-baselines current performance and replans remaining work.
+26 The user can understand why the system selected, moved, reduced, or retained a task.
+### 1.3 Core product principles
+27 Feasibility is calculated before presenting a plan as achievable.
+28 Identical normalized inputs and the same algorithm/policy version produce identical schedules.
+29 Attempt evidence contributes to performance estimates; self-rating is clearly labelled as self-reported.
+30 Material scheduling decisions have machine-readable reason codes and human-readable explanations.
+31 Completed tasks and historical plan versions are preserved.
+32 Users can preview material changes and accept or reject them where required.
+33 AI is assistive and cannot override deterministic business rules.
+## 2. Technology foundation and repository quality
+### 2.1 Backend
+34 Java 21 is configured and documented.
+35 A compatible Spring Boot 3.x release is pinned.
+36 Maven Wrapper is committed and works on a clean environment.
+37 Dependencies are pinned through the build configuration; avoid unnecessary dependencies.
+38 Constructor injection is used; field injection is avoided.
+39 Controllers are thin and delegate business rules to application/domain services.
+40 API DTOs are used; JPA entities are never exposed directly.
+41 Bean Validation and domain-level invariant validation are both present.
+42 Error responses follow one documented schema.
+43 Public APIs have maintained OpenAPI documentation.
+44 Pagination is implemented for potentially large collections.
+45 UTC instants are used for persisted event timestamps; user timezone is explicit for calendar presentation.
+### 2.2 Database and migrations
+46 PostgreSQL is the primary source of truth for plans, tasks, attempts, and audit history.
+47 Flyway owns schema evolution.
+48 Production schema is not auto-updated by Hibernate.
+49 Migrations work from an empty database.
+50 Foreign keys, unique constraints, check constraints, and indexes support actual invariants and query patterns.
+51 Database constraints provide a final defence against invalid state, not just Java validation.
+52 Historical attempt and audit records cannot be accidentally cascade-deleted.
+### 2.3 Frontend
+53 React and TypeScript are configured with strict type checking.
+54 `any` is avoided except at justified external boundaries.
+55 A typed API client centralizes requests, authentication behaviour, and error handling.
+56 Server state is separated from transient UI state.
+57 Authenticated and admin routes are protected.
+58 Components are reusable where reuse is meaningful, without over-abstraction.
+59 Forms have labels, validation feedback, keyboard support, and focus management.
+60 Responsive layouts work on desktop and mobile.
+61 Every data-driven screen has loading, empty, error, retry, and success states.
+62 Destructive actions and material plan changes require confirmation.
+63 The browser does not calculate authoritative scheduling or mastery results.
+### 2.4 Repository structure and engineering hygiene
+64 Package-by-feature boundaries are clear: identity, candidate, catalog, planning, scheduler, performance, revision, assessment, adaptation, AI, admin, and shared concerns.
+65 Scheduler domain logic is isolated from framework and infrastructure dependencies.
+66 Ports/adapters are used only where external dependencies or testability justify them.
+67 Configuration is separated by environment without committing secrets.
+68 README provides exact local setup and run commands.
+69 `.gitignore` excludes build output, local secrets, IDE files where appropriate, and generated artifacts.
+70 No credentials, API keys, tokens, database passwords, or private user data are committed.
+71 Git history contains meaningful, reviewable changes; commits accurately describe work performed.
+## 3. Identity, authentication, and account lifecycle
+### 3.1 Registration and login
+72 Registration validates email format and password policy.
+73 Duplicate email registration is rejected consistently.
+74 Passwords are hashed using BCrypt or Argon2 with an appropriate work factor.
+75 Password hashes are never returned in API responses or logs.
+76 Login authenticates credentials and returns/establishes the selected secure authentication mechanism.
+77 Protected endpoints require authentication.
+78 Logout invalidates the session/refresh token according to the selected authentication design.
+79 Authentication failures do not disclose whether an account exists.
+80 Sensitive authentication endpoints are rate-limited.
+### 3.2 Session/token design
+81 Claude documents the decision between secure cookie session and JWT-based authentication.
+82 Threats and trade-offs are documented, including revocation, expiry, storage, CSRF, XSS, and refresh behaviour.
+83 Access/session expiry is enforced.
+84 Refresh-token rotation and revocation are implemented if JWT refresh is selected.
+85 Cookie flags are configured appropriately if cookies are selected.
+86 CSRF protection is enabled where the chosen authentication model requires it.
+87 CORS is narrowly configured for trusted frontend origins.
+### 3.3 Password reset and account management
+88 Password-reset request uses a generic response that does not reveal account existence.
+89 Reset tokens are random, securely stored/represented, expiring, and single-use.
+90 Expired, reused, malformed, and invalid reset tokens are rejected.
+91 Password reset invalidates relevant prior sessions/tokens where appropriate.
+92 Profile update is authorized to the authenticated owner.
+93 Account deletion has documented retention/anonymization behaviour.
+94 Account deletion does not accidentally destroy required audit or historical integrity records.
+95 Admin-only operations require explicit admin authority.
+### 3.4 Security tests
+96 Unauthenticated access to protected routes is denied.
+97 User A cannot read or mutate User B's profile, availability, plan, tasks, attempts, assessments, analytics, or AI usage records.
+98 Client-supplied `userId` cannot override the authenticated principal.
+99 Admin routes reject ordinary users.
+100 Expired/revoked authentication credentials are rejected.
+101 Rate limits are tested for login, reset, AI, and expensive planning operations.
+## 4. Candidate onboarding, profile, and availability
+### 4.1 Candidate profile
+102 Candidate type supports fresher/experienced.
+103 Years of experience are validated.
+104 Target role is selected from controlled values or validated custom input.
+105 Target company is stored as user-provided preparation context, not treated as verified hiring evidence.
+106 Preferred programming language is stored and validated.
+107 Self-rated DSA level is recorded as self-reported.
+108 Completed topics, strengths, weaknesses, and interview experience can be recorded.
+109 Profile updates do not silently rewrite the input snapshot of an existing historical plan.
+### 4.2 Deadline and timezone
+110 Start date is stored.
+111 Target date is stored.
+112 Target date cannot precede start date.
+113 User timezone is validated and persisted.
+114 Calendar dates are rendered in the user's timezone.
+115 Timezone boundary and daylight-saving behaviour is tested where applicable.
+### 4.3 Availability rules
+116 Weekday availability can be configured.
+117 Weekend availability can be configured independently.
+118 Day-specific availability can be configured.
+119 Unavailable dates can be recorded.
+120 Custom availability exceptions can override recurring rules.
+121 Daily available minutes are constrained to configurable valid bounds.
+122 Breaks and non-productive time are accounted for where configured.
+123 Availability changes trigger feasibility recalculation before a new plan is proposed.
+### 4.4 Workload and preferences
+124 Daily question target can be configured.
+125 Maximum daily minutes can be configured.
+126 Maximum daily hard-question count can be configured.
+127 Difficulty progression preference is stored.
+128 Revision frequency/policy preference is stored.
+129 Assessment preference is stored.
+130 Defaults are explicit and versioned.
+131 Requested workload that cannot fit available capacity produces a warning or infeasibility result rather than a misleading plan.
+### 4.5 Profile snapshot
+132 A versioned onboarding/profile snapshot is associated with each generated plan.
+133 Snapshot contains the normalized scheduling inputs needed to reproduce the plan.
+134 Editing the current profile does not mutate the historical snapshot.
+135 Snapshot schema/version is recorded and documented.
+## 5. Diagnostic assessment and baseline
+136 An optional diagnostic assessment is available.
+137 Diagnostic questions cover selected topics and difficulty levels.
+138 Correctness/outcome is recorded.
+139 Elapsed time is recorded.
+140 Hints used are recorded.
+141 Confidence is recorded where applicable.
+142 Completion/abandonment state is recorded.
+143 A provisional baseline is derived from observed evidence.
+144 A user can skip the diagnostic.
+145 Skipped diagnostics use a clearly labelled self-reported/manual baseline.
+146 UI explains that a short diagnostic is an estimate, not a definitive skill certification.
+147 Diagnostic evidence is traceable to the baseline/mastery calculation that used it.
+## 6. DSA topic catalogue and question bank
+### 6.1 Topic taxonomy
+148 Arrays and strings.
+149 Hashing.
+150 Two pointers.
+151 Sliding window.
+152 Binary search.
+153 Linked lists.
+154 Stacks and queues.
+155 Trees and BST.
+156 Heaps.
+157 Graphs.
+158 Greedy.
+159 Backtracking.
+160 Dynamic programming.
+161 Topics support subtopics and parent-child relationships.
+162 Topic prerequisites can be represented.
+163 Prerequisite graph rejects self-reference and detects cycles.
+### 6.2 Question model
+164 Each question has a stable ID.
+165 Title and concise description/reference are stored.
+166 Difficulty is restricted to EASY, MEDIUM, HARD unless a documented extension is justified.
+167 Questions can have multiple topic/subtopic tags.
+168 Prerequisite topic and optional question references are supported.
+169 Estimated solve duration is stored.
+170 Optional review duration is stored.
+171 Pattern tags and constraints are stored where useful.
+172 Hints and editorial/reference links are supported where licensing permits.
+173 Source and attribution are recorded.
+174 Content version and audit metadata are recorded.
+175 Lifecycle state supports DRAFT, ACTIVE, ARCHIVED.
+### 6.3 Content integrity and administration
+176 Admin-only create, update, archive, and import operations exist.
+177 Likely duplicates are detected using normalized title and source URL or additional identity signals.
+178 Duplicate detection does not rely only on title.
+179 URLs and source metadata are validated.
+180 External content is treated as untrusted.
+181 Licence/permission notes and verification date are stored.
+182 Seed data is original, clearly licensed, or otherwise permitted.
+183 The application does not scrape or reproduce copyrighted problem statements without authorization.
+184 Catalogue search/filter/pagination works.
+185 Inactive/archived questions are not accidentally scheduled as active content.
+## 7. Deterministic scheduling engine — primary engineering differentiator
+### 7.1 Architectural isolation
+186 Scheduler is a framework-independent Java domain component.
+187 Scheduler has explicit input and output models.
+188 Scheduler can be unit-tested without Spring, database, Redis, or LLM.
+189 Scheduler does not perform persistence or network calls.
+190 Algorithm and policy versions are explicit.
+191 All nondeterministic inputs (randomness, current time, unordered collection iteration) are eliminated or controlled.
+### 7.2 Input normalization
+192 Candidate profile is normalized.
+193 Availability rules and exceptions are normalized.
+194 Target topics and prerequisites are normalized.
+195 Question catalogue is normalized.
+196 Prior attempts and completed tasks are considered.
+197 Existing revisions and due dates are considered.
+198 User pins and daily caps are considered.
+199 Invalid or contradictory inputs produce structured validation errors.
+### 7.3 Capacity calculation
+200 Available minutes are calculated for every date in the plan range.
+201 Weekday and weekend rules are applied correctly.
+202 Unavailable dates are assigned zero capacity.
+203 Date-specific exceptions override recurring rules as specified.
+204 Breaks/non-productive time are subtracted when configured.
+205 Capacity calculations respect the user's timezone and date boundaries.
+206 Capacity output is inspectable and testable.
+### 7.4 Demand estimation
+207 New-learning demand is estimated.
+208 Practice demand is estimated.
+209 Revision demand is estimated.
+210 Assessment demand is estimated.
+211 Configured buffer is accounted for.
+212 Task estimates are configurable and documented.
+213 Uncertainty is represented rather than hidden.
+214 Required workload and available capacity are reported separately.
+### 7.5 Prerequisite ordering
+215 Topic dependency graph is constructed correctly.
+216 Topological ordering is deterministic.
+217 Cycles are detected and reported with useful details.
+218 Dependent topics are not scheduled before prerequisites unless explicitly classified as diagnostic/review.
+219 Prerequisite value contributes to candidate priority where appropriate.
+### 7.6 Candidate generation and priority scoring
+220 Eligible task candidates are generated from target coverage, mastery, attempts, prerequisites, and revision needs.
+221 Weakness score is bounded and documented.
+222 Revision urgency is bounded and documented.
+223 Role relevance is bounded and based only on supported inputs.
+224 Prerequisite value is bounded and documented.
+225 Deadline urgency is bounded and documented.
+226 Difficulty fit is bounded and documented.
+227 Unnecessary repetition penalty is bounded and documented.
+228 Weights are configurable and versioned.
+229 Score component values are retained for explanation/audit.
+230 Stable tie-breakers are used, such as topic ID then question ID.
+231 Weights are not described as scientifically validated unless actually evaluated.
+### 7.7 Allocation
+232 Highest-priority eligible tasks are allocated while respecting remaining daily capacity.
+233 No task exceeds available minutes for its date.
+234 Daily question cap is enforced.
+235 Daily hard-question cap is enforced.
+236 Difficulty distribution preference is applied as a soft constraint.
+237 High-effort tasks are distributed rather than unnecessarily clustered.
+238 Topic variety is balanced without violating prerequisites.
+239 Revision tasks are scheduled near configured due dates where feasible.
+240 Pinned tasks are preserved where feasible.
+241 Same question is not assigned twice unless the second assignment is explicitly a revision task.
+242 Tasks are not assigned outside the plan date range.
+### 7.8 Repair and independent validation
+243 Deterministic repair passes improve imbalance and address soft-constraint violations.
+244 Repair cannot violate hard constraints.
+245 A separate validator checks the final schedule independently of the allocator.
+246 Validator checks unavailable dates.
+247 Validator checks daily minutes.
+248 Validator checks prerequisite ordering.
+249 Validator checks duplicate question assignments.
+250 Validator checks date range.
+251 Validator checks daily question and hard-question caps.
+252 Validator checks pinned-task preservation/conflicts.
+253 Validator reports exact violations and affected tasks.
+254 Intentionally corrupted schedules are rejected by validator tests.
+### 7.9 Hard constraints — absolute requirements
+255 Never schedule work on unavailable dates.
+256 Never exceed a date's available minutes.
+257 Never schedule dependent topics before prerequisites except explicit diagnostic/review cases.
+258 Never duplicate a question in the same plan unless explicitly a revision task.
+259 Never schedule outside plan date range.
+260 Never delete or rewrite completed task history during replanning.
+261 Never silently drop pinned tasks; return a conflict if they cannot fit.
+262 Enforce configured maximum daily question and hard-question counts.
+### 7.10 Soft constraints
+263 Prioritize weak topics while preserving minimum topic breadth.
+264 Progress difficulty based on evidence and preference.
+265 Distribute high-effort tasks.
+266 Place revisions near due dates.
+267 Reduce excessive context switching.
+268 Reserve assessment/buffer time when requested.
+269 Balance daily load without forcing identical workloads.
+### 7.11 Feasibility analysis
+270 Result supports `FEASIBLE`.
+271 Result supports `FEASIBLE_WITH_TRADEOFFS`.
+272 Result supports `INFEASIBLE`.
+273 Feasibility compares estimated required workload with available capacity.
+274 Configurable uncertainty/buffer is included.
+275 `FEASIBLE` returns assumptions and a plan.
+276 `FEASIBLE_WITH_TRADEOFFS` identifies relaxed soft preferences or reduced optional scope.
+277 Material trade-offs are shown to the user for confirmation where required.
+278 `INFEASIBLE` does not create a misleading active plan.
+279 Infeasibility response reports deficits and actionable options.
+280 Feasibility is calculated by deterministic code, never delegated to the LLM.
+### 7.12 Complexity and reproducibility
+281 Actual algorithm stages and time/space complexity are documented.
+282 Complexity statements match the implemented code.
+283 Benchmark harness uses reproducible inputs.
+284 Scheduler runtime and memory are measured for defined task/date sizes.
+285 No production-scale claim is made from a small local test.
+286 Same normalized input and algorithm version produce byte-equivalent or semantically identical deterministic output.
+287 Determinism is tested across repeated runs and stable ordering conditions.
+### 7.13 Required scheduler test matrix
+288 6-day plan.
+289 30-day plan.
+290 50-day plan.
+291 Different weekday/weekend availability.
+292 Multiple unavailable dates.
+293 Timezone boundary cases.
+294 Zero availability.
+295 Very low availability.
+296 Deadline before start date.
+297 Demand greater than capacity.
+298 Valid prerequisite graph.
+299 Cyclic prerequisite graph.
+300 High weakness in a prerequisite topic.
+301 Previously attempted question.
+302 Completed question.
+303 Revision due before plan start.
+304 Revision due after plan start.
+305 Daily question cap.
+306 Daily hard-question cap.
+307 Pinned tasks that fit.
+308 Pinned tasks that make plan infeasible.
+309 Same input/version repeated for determinism.
+310 Independent validator catches deliberately corrupted output.
+## 8. Plan creation, task lifecycle, and versioning
+### 8.1 Initial plan creation
+311 User can request a feasibility preview before plan generation.
+312 User can inspect capacity, demand, assumptions, and warnings.
+313 Plan generation uses the deterministic scheduler.
+314 Plan records algorithm and policy version.
+315 Plan records the onboarding/profile snapshot reference.
+316 Plan tasks are persisted transactionally.
+317 Only a valid plan can be activated.
+318 Initial plan can be viewed in daily and weekly roadmap formats.
+### 8.2 Task lifecycle
+319 Task status transitions are explicitly defined.
+320 Invalid transitions are rejected server-side.
+321 Task completion is linked to actual attempt data where appropriate.
+322 Task can be marked missed/skipped with an appropriate reason/state.
+323 Task pin/unpin is supported.
+324 Task detail shows task type, question/topic, estimate, date, status, and reason.
+325 Ownership is checked at service boundaries.
+326 Completed tasks remain immutable during replan except for explicitly supported audited corrections.
+### 8.3 Plan versioning
+327 Each plan has a stable ID.
+328 Each plan version has a unique version number within its plan.
+329 Version stores source version, trigger, algorithm/policy version, feasibility, status, creator, and timestamp.
+330 Version stores the input snapshot reference.
+331 Version stores a summary and task-level diff.
+332 Prior versions remain readable.
+333 At most one active version exists per plan.
+334 Active-version consistency is enforced transactionally and with database constraints where practical.
+335 Plan creation/activation is atomic.
+336 Optimistic locking or equivalent protects mutable plan aggregates.
+337 Stale version acceptance is rejected with a clear conflict response.
+## 9. Adaptive replanning engine
+### 9.1 Trigger coverage
+338 `MISSED_TASKS` trigger.
+339 `LOW_PERFORMANCE` trigger.
+340 `HIGH_PERFORMANCE` trigger.
+341 `AVAILABILITY_CHANGED` trigger.
+342 `DEADLINE_CHANGED` trigger.
+343 `MANUAL_REPLAN` trigger.
+344 Each trigger has documented input and expected adaptation behaviour.
+### 9.2 Replanning workflow
+345 Request contains an idempotency key.
+346 Request contains expected plan version.
+347 System loads active plan, profile snapshot, completed tasks, attempts, and remaining tasks.
+348 System builds a new scheduling input using updated constraints.
+349 System calculates feasibility without mutating active plan.
+350 System generates a diff containing retained, moved, added, removed/deprioritized, and changed tasks.
+351 System generates deterministic reason codes.
+352 System generates a readable summary from authoritative reason data.
+353 Preview is shown before acceptance where required.
+354 Acceptance creates a new version and activates it atomically.
+355 Rejection leaves the active plan unchanged.
+356 Trigger, algorithm version, snapshot reference, diff, and actor are recorded.
+357 Stale acceptance is rejected if active version changed.
+### 9.3 Preservation and concurrency invariants
+358 Completed tasks are never silently removed or modified.
+359 Attempt history is append-only except explicitly supported audited corrections.
+360 Historical plan versions remain readable.
+361 Only one active version exists per plan.
+362 Same idempotency key and same source version do not create duplicate replans.
+363 Concurrent replans cannot overwrite each other.
+364 Optimistic locking or transaction-safe equivalent is tested.
+365 Pinned tasks are preserved when feasible; conflicts are reported otherwise.
+366 Replan preview has no side effects on active plan state.
+367 Acceptance is transactional.
+### 9.4 Replan explanations
+368 Reason codes are stable, documented, and versioned where necessary.
+369 Score components and relevant decision data are persisted.
+370 User-facing explanations are traceable to deterministic decisions.
+371 Explanations distinguish mandatory changes from soft-preference trade-offs.
+372 LLM may paraphrase reason codes but cannot alter the underlying decision or invent a reason.
+### 9.5 Replanning tests
+373 Missed-task replan.
+374 Low-performance replan.
+375 High-performance replan.
+376 Availability reduction.
+377 Availability increase.
+378 Earlier deadline.
+379 Later deadline.
+380 Manual replan.
+381 Preview does not mutate active plan.
+382 Reject leaves active version unchanged.
+383 Accept activates a new version.
+384 Completed tasks remain preserved.
+385 Old versions remain readable.
+386 Duplicate idempotency request is safe.
+387 Stale version acceptance returns conflict.
+388 Parallel replan requests preserve the one-active-version invariant.
+389 Pinned-task conflict is reported clearly.
+## 10. Performance tracking and mastery model
+### 10.1 Attempt recording
+390 Attempt records question ID and optional plan task ID.
+391 Started and submitted timestamps are recorded.
+392 Elapsed active time is recorded where available.
+393 Outcome supports `INDEPENDENT`, `HINT_ASSISTED`, `EDITORIAL_ASSISTED`, `UNSOLVED`, `ABANDONED`.
+394 Number of attempts is recorded.
+395 Hints used are recorded.
+396 Editorial viewed is recorded.
+397 Confidence self-rating is recorded where applicable.
+398 Programming language is recorded.
+399 Optional notes and mistake category are supported.
+400 Assessment context is recorded for timed assessment attempts.
+401 Attempts are append-only except explicitly supported audited corrections.
+### 10.2 Mastery estimation
+402 Mastery is represented as an estimate, not ground truth.
+403 Model considers recency.
+404 Model considers independent success.
+405 Model considers accuracy.
+406 Model considers hint dependency.
+407 Model considers revision recall.
+408 Model considers time efficiency.
+409 Model does not reward raw question volume alone.
+410 Model avoids treating many easy solves as proof of advanced topic mastery.
+411 Minimum evidence thresholds are defined.
+412 Low-sample estimates are labelled provisional.
+413 Confidence and sample size are exposed.
+414 Model version and calculation timestamp are stored.
+415 Model components and limitations are documented.
+416 Mastery calculation is deterministic backend logic, not an LLM decision.
+### 10.3 Analytics
+417 Questions attempted/completed by date.
+418 Questions attempted/completed by topic.
+419 Questions attempted/completed by difficulty.
+420 Independent solve rate.
+421 Hint dependency.
+422 Median and/or average solve time with outlier handling.
+423 Topic mastery trend.
+424 Confidence and sample size.
+425 Revision due/completed/overdue counts.
+426 Planned versus actual time.
+427 Plan completion trend.
+428 Missed-task trend.
+429 Assessment score and topic breakdown.
+430 Analytics are scoped to authenticated user.
+431 Empty/low-sample states are clear and do not imply false precision.
+## 11. Revision engine
+432 Revision items are created after eligible attempts according to policy.
+433 Revision item stores due date.
+434 Revision item stores interval.
+435 Revision item stores status.
+436 Revision item stores previous result.
+437 Revision item stores next interval.
+438 Revision policy is configurable and versioned.
+439 Recall outcomes support `AGAIN`, `HARD`, `GOOD`, `EASY` or an equally clear documented scale.
+440 Poor recall shortens the interval within configured bounds.
+441 Successful recall extends the interval within configured bounds.
+442 Duplicate active revision items for the same question/revision chain are prevented.
+443 Overdue revisions influence scheduler priority.
+444 User can reschedule a revision with a recorded reason.
+445 Revision history is preserved.
+446 Policy is not described as scientifically optimal without evaluation.
+447 Tests cover due dates, recall transitions, bounds, duplicate prevention, and replanning interaction.
+## 12. Assessment and mock preparation
+448 Topic-specific assessment can be created.
+449 Mixed-topic assessment can be created.
+450 Question selection considers topic coverage.
+451 Question selection considers difficulty.
+452 Prior exposure rules are applied.
+453 Timed sessions are supported.
+454 Submission and expiry behaviour are explicit.
+455 Answers/outcomes and time per question are recorded.
+456 Code execution sandbox is not required for MVP.
+457 Results show topic breakdown.
+458 Results show difficulty breakdown.
+459 Results show accuracy and time.
+460 Assessment evidence feeds mastery and replanning.
+461 Submitted assessment result cannot be changed through ordinary user APIs.
+462 Question selection is reproducible/auditable where practical.
+463 Tests cover timing, expiry, submission, authorization, and immutable results.
+## 13. AI integration using Spring AI
+### 13.1 Permitted use cases
+464 Explain a DSA concept at a selected level.
+465 Provide progressive hints.
+466 Withhold full solution unless explicitly requested.
+467 Explain time and space complexity for a user-provided or curated solution.
+468 Help categorize mistakes from user-provided notes.
+469 Summarize backend-calculated progress metrics.
+470 Translate scheduler reason codes into readable language without changing the decision.
+### 13.2 Prohibited authority
+471 LLM does not decide schedule feasibility.
+472 LLM does not write directly to plan/task tables.
+473 LLM does not override authorization or ownership.
+474 LLM does not invent company-specific interview evidence or question frequency.
+475 LLM does not calculate authoritative mastery.
+476 LLM does not alter hard constraints.
+477 LLM does not silently activate a plan.
+### 13.3 Provider abstraction and resilience
+478 Provider interface isolates vendor-specific implementation.
+479 Model/provider configuration is externalized.
+480 Connect and read timeouts are configured.
+481 Retries are bounded and used only for safe transient failures.
+482 Structured responses are validated against strict schemas.
+483 Malformed responses are rejected safely.
+484 Token/context limits are configured.
+485 Token usage and estimated cost are tracked.
+486 AI endpoints are rate-limited per user.
+487 Prompt template name/version and model identifier are recorded.
+488 Sensitive prompt content is not unnecessarily persisted.
+489 User input and retrieved content are treated as untrusted.
+490 Prompt-injection defences are implemented and tested.
+491 API keys remain backend-only and outside source control.
+492 Provider outage returns a graceful fallback.
+493 Core login, catalogue, plan viewing, attempt recording, and deterministic scheduling continue during AI outage.
+494 AI responses are labelled as AI-generated and not presented as guaranteed professional advice.
+### 13.4 AI tests
+495 Valid provider response.
+496 Malformed structured response.
+497 Provider timeout.
+498 Provider rate limit.
+499 Provider server error.
+500 Safe retry behaviour.
+501 Retry does not duplicate unsafe side effects.
+502 Token/context limit behaviour.
+503 Per-user rate limiting.
+504 Prompt-injection test cases.
+505 Provider outage does not break core product flows.
+506 Secrets are absent from logs and client responses.
+## 14. Database schema and integrity
+### 14.1 Required logical entities
+507 `users`
+508 `candidate_profiles`
+509 `candidate_preferences`
+510 `availability_rules`
+511 `availability_exceptions`
+512 `topics`
+513 `topic_prerequisites`
+514 `questions`
+515 `question_topic_tags`
+516 `plans`
+517 `plan_versions`
+518 `scheduled_tasks`
+519 `question_attempts`
+520 `topic_mastery_snapshots`
+521 `revision_items`
+522 `assessments`
+523 `assessment_items`
+524 `rescheduling_events`
+525 `scheduling_decisions`
+526 `ai_usage_records`
+527 `audit_events`
+### 14.2 Integrity rules
+528 Unique email.
+529 Unique plan version number per plan.
+530 At most one active plan version per plan.
+531 Unique idempotency key in its defined scope.
+532 No invalid task dates.
+533 No negative task durations.
+534 Foreign keys for owned relationships.
+535 No accidental cascade deletion of historical attempts/audit records.
+536 Optimistic locking for mutable plan aggregates.
+537 Plan version creation and activation are transactional.
+538 Flyway migrations are tested from a clean database.
+### 14.3 Indexes and query review
+539 Unique index on `users(email)`.
+540 Ownership foreign-key indexes.
+541 `scheduled_tasks(plan_version_id, date)` and relevant status/date indexes.
+542 `question_attempts(user_id, attempted_at)` index.
+543 `question_attempts(user_id, question_id)` index.
+544 `revision_items(user_id, status, due_at)` index.
+545 `questions(status, difficulty)` and tag join indexes.
+546 `rescheduling_events(plan_id, idempotency_key)` uniqueness.
+547 Indexes are justified by query patterns, not added indiscriminately.
+548 N+1 query risks are checked.
+549 Read projections are used where they improve query efficiency.
+550 Pagination is applied to large result sets.
+## 15. API contract and authorization
+### 15.1 API standards
+551 All APIs use `/api/v1`.
+552 Every endpoint has request/response DTOs.
+553 Every endpoint has validation rules.
+554 Every endpoint has authorization/ownership rules.
+555 Pagination/filter/sort behaviour is documented where applicable.
+556 Correct HTTP status codes are returned.
+557 Error response includes timestamp, status, code, safe message, path, and correlation ID.
+558 Stack traces, SQL details, provider secrets, and internal exception messages are never returned.
+559 OpenAPI is generated and kept current.
+### 15.2 Required endpoint groups
+560 Auth: register, login, logout, refresh if applicable, password forgot/reset.
+561 Profile: get current user, update profile, get/update preferences.
+562 Availability: get/update recurring availability and create/delete exceptions.
+563 Catalogue: list/get topics; list/filter/get questions.
+564 Plans: feasibility preview, create plan, get active plan, list versions.
+565 Tasks: list tasks, update task status, pin/unpin task.
+566 Attempts: create attempt, list attempts, list question attempts.
+567 Analytics: overview, topic analytics, trends.
+568 Revision: list due items, complete revision.
+569 Assessment: create, get, submit, get result.
+570 Adaptation: replan preview, accept, reject.
+571 AI: explain, hint, complexity review.
+572 Admin: topic/question CRUD, archive, import, source metadata management.
+### 15.3 API security
+573 All `/me` and user resources are scoped to authenticated principal.
+574 Client-supplied user IDs are not trusted for ownership decisions.
+575 Admin routes require admin authority.
+576 IDs and state transitions are validated server-side.
+577 CSRF is handled according to authentication model.
+578 Idempotency keys protect operations where retries could duplicate effects.
+579 Rate limits protect login, reset, AI, and expensive plan generation.
+580 IDOR tests cover all user-owned resource families.
+## 16. Frontend screens and interaction completeness
+### 16.1 Landing and identity
+581 Landing page explains the product and differentiator accurately.
+582 Registration screen.
+583 Login screen.
+584 Password reset request and reset screens.
+585 Form validation and safe error messages.
+### 16.2 Onboarding wizard
+586 Candidate information step.
+587 Goal/role/deadline step.
+588 Diagnostic or manual baseline step.
+589 Availability step.
+590 Workload/preferences step.
+591 Review/confirmation step.
+592 User can navigate back without losing valid input.
+593 Invalid/infeasible values are explained.
+### 16.3 Dashboard and roadmap
+594 Dashboard shows today's tasks.
+595 Dashboard shows deadline and progress.
+596 Dashboard shows revisions due.
+597 Dashboard shows topic weaknesses without overstating mastery confidence.
+598 Roadmap supports day and week views; calendar view if included in the agreed release scope.
+599 Task detail and status updates work.
+600 Pinned task behaviour is visible.
+601 Feasibility and trade-offs are understandable.
+### 16.4 Practice and revision
+602 Question detail page shows permitted description/reference and source link.
+603 Practice timer works and handles pause/finish semantics clearly.
+604 Attempt outcome can be recorded.
+605 Hints-used/editorial-viewed and notes can be recorded.
+606 Revision queue shows due items.
+607 Recall rating can be submitted.
+608 Revision completion/history is visible.
+### 16.5 Analytics and assessments
+609 Analytics screen shows mastery, confidence, trends, accuracy, time, and planned-versus-actual.
+610 Low-sample and empty states are explained.
+611 Assessment instructions and timer work.
+612 Question navigation works.
+613 Submission and result screens work.
+614 Results are read-only after submission.
+### 16.6 Replan preview and AI assistant
+615 Replan preview shows old/new schedule diff.
+616 Feasibility status and trade-offs are visible.
+617 Reasons for moved/added/removed/retained tasks are visible.
+618 Accept and reject actions work.
+619 Stale preview/conflict state is handled.
+620 AI assistant displays clear AI labelling.
+621 Hints are progressive and concept explanations respect selected level.
+622 AI failure state does not block non-AI product functions.
+### 16.7 Profile, settings, and admin
+623 Profile/preferences can be updated.
+624 Availability/timezone can be updated.
+625 Account controls are present.
+626 Admin topic/question management is protected and usable.
+627 Admin source verification metadata is visible.
+## 17. Security, privacy, and abuse resistance
+628 Password hashing is secure and configured appropriately.
+629 Secrets are injected through environment/secret management.
+630 Deployed traffic uses TLS.
+631 Input validation and request-size limits are applied.
+632 IDOR is prevented at service boundaries.
+633 SQL injection is prevented through parameterized persistence operations.
+634 Untrusted HTML is not rendered unsafely.
+635 CORS is narrow.
+636 Expensive/abuse-prone endpoints are rate-limited.
+637 Database and cloud credentials follow least privilege.
+638 Passwords, tokens, API keys, raw sensitive prompts, and unnecessary personal details are not logged.
+639 Retention and account-deletion behaviour is documented.
+640 Prompt-injection risk is addressed for user text and retrieved question content.
+641 AI keys are backend-only.
+642 Dependency scanning is present in CI.
+643 Basic static analysis is present in CI.
+644 Security-sensitive configuration is reviewed for local and deployed environments.
+## 18. Reliability, observability, and performance
+### 18.1 Reliability
+645 Database remains authoritative for plans and attempts.
+646 LLM outage does not block core product flows.
+647 Redis is optional and introduced only if justified; if used, outage degrades safely.
+648 Correctness does not depend on cache availability.
+649 Timeouts are bounded.
+650 Retries are bounded and only used where safe.
+651 Non-idempotent writes are not blindly retried.
+652 Constraint/optimistic-lock conflicts return clear 409 responses.
+653 Health and readiness checks exist.
+654 Backup and restore procedures are documented and tested to an appropriate level.
+### 18.2 Observability
+655 Structured JSON logs are used in deployed environments.
+656 Correlation/request ID is propagated across request processing.
+657 Actuator health and metrics endpoints are protected appropriately.
+658 Scheduler duration is measured.
+659 Replan duration is measured.
+660 API latency and error rate are measured.
+661 Database query latency is measured.
+662 AI latency, timeout rate, token usage, and estimated cost are measured.
+663 Sensitive health/metrics information is not publicly exposed.
+664 Logs provide useful context without leaking secrets or personal data.
+### 18.3 Performance validation
+665 A reproducible performance test environment is documented.
+666 Scheduler benchmarks record input size, task count, date count, runtime, memory, and constraint violations.
+667 API benchmarks record p50/p95 latency, throughput, and error rate.
+668 Database review records slow queries, query counts, N+1 checks, and index use.
+669 AI measurements record provider latency, timeout rate, tokens/request, and estimated cost.
+670 Frontend bundle size and loading performance are measured.
+671 Accessibility checks are performed.
+672 All reported numbers include environment, method, input, and date.
+673 No fabricated or unsupported production-scale claims appear in documentation or résumé material.
+## 19. Testing strategy
+### 19.1 Unit tests
+674 Scheduler capacity calculation.
+675 Prerequisite graph and cycle detection.
+676 Priority scoring and stable tie-breaking.
+677 Task allocation and repair.
+678 Independent hard-constraint validator.
+679 Feasibility classification.
+680 Determinism.
+681 Mastery model.
+682 Revision interval transitions.
+683 Plan/task domain state transitions.
+684 Replanning diff and reason-code generation.
+### 19.2 Slice and integration tests
+685 MVC validation and error handling.
+686 Spring Security configuration.
+687 Repository query behaviour.
+688 Flyway migrations.
+689 PostgreSQL constraints.
+690 Transaction rollback and commit behaviour.
+691 Testcontainers PostgreSQL is used for meaningful integration tests.
+692 API tests cover authentication, ownership, pagination, and error contracts.
+### 19.3 Concurrency tests
+693 Parallel replan preview/accept requests.
+694 Optimistic locking conflict.
+695 Idempotency under duplicate requests.
+696 One-active-version invariant under concurrent activation.
+697 Concurrent task updates where state conflicts are possible.
+698 No lost updates or duplicate version creation.
+### 19.4 End-to-end tests
+699 Register and authenticate.
+700 Complete onboarding.
+701 Complete or skip diagnostic.
+702 Request feasibility and inspect assumptions.
+703 Generate and activate initial plan.
+704 Complete questions with independent, hint-assisted, and unsolved outcomes.
+705 Observe analytics and revision updates.
+706 Miss multiple tasks and request replan preview.
+707 Verify capacity recalculation and reasoned diff.
+708 Accept replan and verify new active version.
+709 Verify completed tasks and old version remain intact.
+710 Simulate AI provider failure and verify core flows continue.
+711 Attempt cross-user access and verify denial.
+### 19.5 Definition of done for an individual feature
+712 Requirement is traceable to specification/checklist.
+713 Normal, boundary, and failure cases are tested.
+714 Authorization/ownership is tested.
+715 Migration works from a clean database if schema changed.
+716 API contract and README are updated.
+717 Logs and errors are meaningful.
+718 No secrets are committed.
+719 CI passes.
+720 Known limitations are documented.
+721 Feature works in the documented demo path.
+## 20. Docker, CI/CD, and AWS deployment
+### 20.1 Local environment
+722 Docker Compose provides backend, frontend, and PostgreSQL.
+723 Redis is included only if actually used in the release.
+724 Services have health checks.
+725 PostgreSQL uses a persistent volume.
+726 Configuration is environment-driven.
+727 Startup order/readiness is handled correctly.
+728 Clean startup instructions are documented.
+729 Fresh database migration works.
+730 Shutdown/restart does not corrupt data.
+### 20.2 GitHub Actions
+731 Workflow checks out source.
+732 Supported Java and Node versions are configured.
+733 Formatting/lint/static checks run.
+734 Backend unit tests run.
+735 Backend integration tests run.
+736 Frontend type-check runs.
+737 Frontend lint and tests run.
+738 Backend/frontend artifacts build.
+739 Docker images build.
+740 Dependency/security scanning runs.
+741 Deployment/publishing only occurs from protected branches and configured secrets.
+742 CI status is visible and reproducible.
+### 20.3 AWS deployment
+743 A modest, cost-conscious AWS deployment architecture is documented.
+744 Service selection is justified by actual project needs.
+745 Database hosting and backups are configured appropriately.
+746 Secrets use an appropriate secret-management mechanism.
+747 Network exposure is restricted.
+748 TLS is configured.
+749 Health checks and logs are available.
+750 Deployment configuration is reproducible.
+751 Cost assumptions and resource limits are documented.
+752 Deployment is verified from a clean environment.
+753 No claim of high availability or enterprise scale is made unless implemented and tested.
+## 21. Required documentation and portfolio evidence
+754 README: product overview, features, architecture, prerequisites, exact run instructions.
+755 Architecture diagram.
+756 Module responsibility map.
+757 Database ER diagram.
+758 Migration notes.
+759 Scheduler algorithm specification.
+760 Scheduler complexity analysis based on actual implementation.
+761 Scheduling policy and reason-code reference.
+762 Adaptive replanning lifecycle and versioning explanation.
+763 OpenAPI documentation.
+764 Threat/security notes.
+765 Test strategy.
+766 Reproducible benchmark instructions and actual results.
+767 Architecture Decision Records for major decisions.
+768 Demo script and sample user journey.
+769 Known limitations and deferred features.
+770 Setup guide for a fresh environment.
+771 Screenshots or short demo recording of real implemented flows, not mockups presented as functionality.
+### Required Architecture Decision Records
+772 Modular monolith versus microservices.
+773 Cookie session versus JWT.
+774 UUID versus numeric identifiers.
+775 Plan versioning and active-version consistency.
+776 Optimistic locking and idempotency strategy.
+777 Scheduler heuristic and scoring weights.
+778 Infeasibility and soft-constraint trade-off representation.
+779 Mastery model and confidence limitations.
+780 Revision interval policy and versioning.
+781 Redis inclusion/cache invalidation, if used.
+782 LLM provider abstraction and fallback behaviour.
+783 Timezone/date modelling.
+## 22. Phase gates — do not skip
+## 23. Critical end-to-end portfolio demonstration
+784 Register a new candidate.
+785 Complete onboarding with a 50-day deadline, four hours/day, Java preference, and SDE target role (or another clearly documented test profile).
+786 Complete or skip diagnostic assessment.
+787 Request feasibility analysis and show capacity/demand assumptions.
+788 Generate and activate the first plan version.
+789 Explain the scheduler pipeline: capacity, demand, prerequisites, candidates, scoring, allocation, repair, validation.
+790 Show why a weak topic receives priority.
+791 Record an independent attempt, a hint-assisted attempt, and an unsolved attempt.
+792 Show analytics/mastery and revision changes based on evidence.
+793 Miss multiple tasks or change availability.
+794 Request a replan preview.
+795 Show the old/new plan diff and deterministic reasons.
+796 Accept the new version.
+797 Show that the new version is active.
+798 Show that completed tasks and the old version remain intact.
+799 Demonstrate an ownership/security denial test.
+800 Simulate AI provider failure and show core planning still works.
+801 Show actual automated test results and measured scheduler benchmark results.
+## 24. Final 100% release acceptance gate
+### Product
+802 Registration/login and profile complete.
+803 Onboarding and availability complete.
+804 Topic/question catalogue works.
+805 Diagnostic or documented manual baseline works.
+806 Initial schedule and feasibility analysis work.
+807 Daily roadmap and task completion work.
+808 Attempt tracking and analytics work.
+809 Revision queue works.
+810 Adaptive replanning and plan history work.
+811 AI hints/explanations work with graceful failure.
+### Scheduling
+812 Hard constraints are formally documented and enforced.
+813 Soft constraints are documented and applied.
+814 Prerequisite graph cycle detection works.
+815 Output is deterministic.
+816 Infeasibility is handled correctly.
+817 Independent plan validator works.
+818 Reason codes and score components are persisted.
+819 Critical edge cases are tested.
+### Backend and data
+820 Modular monolith boundaries are clear.
+821 DTOs and validation are complete.
+822 Database migrations are complete and verified from empty database.
+823 Transactions and optimistic locking work.
+824 Replan operations are idempotent.
+825 Ownership and authorization are tested.
+826 Pagination and query review are complete.
+827 OpenAPI is current.
+828 No accidental historical data deletion is possible.
+### Quality and operations
+829 Unit tests pass.
+830 Integration tests pass.
+831 Concurrency tests pass.
+832 Security tests pass.
+833 Docker Compose works from a clean setup.
+834 CI pipeline passes.
+835 Structured logs and health checks work.
+836 Performance measurements are reproducible and documented.
+837 Backup/deployment notes are present.
+838 README and architecture documentation are complete.
+839 Demo script works from a fresh environment.
+### Final completion rule
+840 Every mandatory item above is `DONE` with implementation and verification evidence.
+841 Every post-MVP enhancement is clearly labelled as out of MVP scope, not falsely counted as a missing MVP requirement.
+842 No mandatory item is `PARTIAL`, `MISSING`, or `BLOCKED`.
+843 No unresolved critical/high-severity security or data-integrity defect remains.
+844 All phase gates have passed.
+845 The critical end-to-end demo has been performed successfully.
+846 The requirement traceability matrix is complete.
+847 Claude provides a final evidence-based completion report.
+## 25. Exact prompt to give Claude with this checklist

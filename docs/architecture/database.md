@@ -1,0 +1,58 @@
+# Database
+
+PostgreSQL, changed only by the Flyway scripts in `backend/src/main/resources/db/migration`. A script that has been published is never edited; a change is a new script. The app refuses to start when the tables do not match the code.
+
+Each line reads "one row on the left has any number of rows on the right". The label is the column that points back. A circle on the left means that the column may be empty.
+
+```mermaid
+erDiagram
+    users ||--o{ password_reset_tokens : "user_id"
+    users ||--o{ candidate_profiles : "user_id"
+    users ||--o{ candidate_preferences : "user_id"
+    users ||--o{ availability_rules : "user_id"
+    users ||--o{ availability_exceptions : "user_id"
+    users ||--o{ candidate_topic_ratings : "user_id"
+    users ||--o{ plans : "user_id"
+    users ||--o{ plan_versions : "created_by"
+    users ||--o{ question_attempts : "user_id"
+    users ||--o{ topic_mastery_snapshots : "user_id"
+    users ||--o{ revision_items : "user_id"
+    users ||--o{ rescheduling_events : "user_id"
+    users |o--o{ ai_usage_records : "user_id"
+    users ||--o{ assessments : "user_id"
+    topics |o--o{ topics : "parent_id"
+    topics ||--o{ topic_prerequisites : "topic_id"
+    topics ||--o{ topic_prerequisites : "prerequisite_topic_id"
+    topics ||--o{ question_topic_tags : "topic_id"
+    topics ||--o{ candidate_topic_ratings : "topic_id"
+    topics |o--o{ scheduled_tasks : "topic_id"
+    topics ||--o{ topic_mastery_snapshots : "topic_id"
+    topics |o--o{ assessments : "topic_id"
+    questions ||--o{ question_topic_tags : "question_id"
+    questions |o--o{ scheduled_tasks : "question_id"
+    questions ||--o{ question_attempts : "question_id"
+    questions ||--o{ revision_items : "question_id"
+    questions ||--o{ assessment_items : "question_id"
+    plans ||--o{ plan_versions : "plan_id"
+    plans ||--o{ rescheduling_events : "plan_id"
+    plan_versions |o--o{ plan_versions : "source_version_id"
+    plan_versions ||--o{ scheduled_tasks : "plan_version_id"
+    plan_versions ||--o{ rescheduling_events : "source_version_id"
+    plan_versions |o--o{ rescheduling_events : "result_version_id"
+    scheduled_tasks ||--o{ scheduling_decisions : "task_id"
+    scheduled_tasks |o--o{ question_attempts : "task_id"
+    scheduled_tasks |o--o{ assessments : "task_id"
+    question_attempts ||--o{ revision_items : "source_attempt_id"
+    revision_items ||--o{ revision_moves : "item_id"
+    assessments |o--o{ question_attempts : "assessment_id"
+    assessments ||--o{ assessment_items : "assessment_id"
+```
+
+The two session tables belong to Spring Session and are left out.
+
+## Rules the database enforces
+
+- One active plan per account, one active version per plan, one open review per question and one open test per account, with partial unique indexes.
+- One attempt, plan update and test per request ID, so a repeated request cannot count twice.
+- Known values for every status, and matching fields, such as a closing time exactly when a test is closed.
+- Deleting an account deletes all its rows, except AI cost records, which lose the link to it.

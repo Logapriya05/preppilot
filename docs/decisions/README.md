@@ -113,3 +113,7 @@ There is no background job that closes tests. The next request that touches a te
 ## 25. A new plan keeps earlier results
 
 Until phase 10, replacing a plan ignored recorded results, so solved questions came back. A new plan now starts from the same evidence as an update. Only open tasks and pinned days are left behind.
+
+## 26. One server for the first release
+
+One EC2 server runs all parts with Docker Compose. A managed database and a container service cost more each month and add setup, and nothing measured so far needs them. The cost is about 20 seconds of downtime per update, and backups that the owner must copy off the server. The database address is a setting, so it can move to RDS later without a code change.

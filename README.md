@@ -2,7 +2,7 @@
 
 PrepPilot builds a DSA study plan that fits the time a candidate really has, and replans it when they miss work or get stuck. The schedule comes from a deterministic engine. AI only explains and gives hints.
 
-**Current state: phase 10.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, take timed tests, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
+**Current state: phase 11, ready to deploy but not online yet.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, take timed tests, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
 
 ## Run it
 
@@ -53,6 +53,9 @@ cd e2e && npm ci && npx playwright install chromium && npm test    # needs the r
 - [Architecture](docs/architecture/overview.md)
 - [Scheduler](docs/architecture/scheduler.md)
 - [AI help](docs/architecture/ai.md)
+- [Database](docs/architecture/database.md)
+- [Putting it online](docs/deployment.md)
+- [Demo script](docs/demo.md)
 - [Security and privacy](docs/security.md)
 - [Performance](docs/performance.md)
 - [Decisions](docs/decisions/README.md)

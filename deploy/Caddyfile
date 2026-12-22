@@ -1,0 +1,5 @@
+# Gets and renews the certificate for SITE by itself, and sends http visitors to https.
+{$SITE} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy frontend:80
+}

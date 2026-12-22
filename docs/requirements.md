@@ -106,6 +106,10 @@ Started early, because the owner asked for the look first:
 - [ ] Accessibility with a real screen reader: not tried
 - [ ] Scan of Java dependencies: needs the code on GitHub
 
-## Later phases
+## Phase 11: deployment
 
-- [ ] 11. Deployment to AWS, demo (19)
+- [x] Production setup with HTTPS, limits and health checks, tried on a test machine (19)
+- [x] Backup and restore scripts, tried with real data (17.1)
+- [x] Deployment guide, demo script and database diagram (19.3, 23)
+- [ ] CI run and published images: need a GitHub repository
+- [ ] Deployment to AWS: needs the owner's account, a domain and an email sender

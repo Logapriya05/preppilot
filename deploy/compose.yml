@@ -1,0 +1,57 @@
+# One server: HTTPS, web page, app and database. Settings come from deploy/.env, see docs/deployment.md.
+name: preppilot-live
+services:
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE: ${SITE:?Set SITE in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [frontend]
+  frontend:
+    image: ${IMAGES:?Set IMAGES in deploy/.env}-frontend:${VERSION:-latest}
+    restart: unless-stopped
+    volumes: ["./behind-proxy.conf:/etc/nginx/conf.d/behind-proxy.conf:ro"]
+    depends_on:
+      backend: { condition: service_healthy }
+  backend:
+    image: ${IMAGES}-backend:${VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+      PREPPILOT_PUBLIC_URL: https://${SITE}
+      PREPPILOT_DB_URL: jdbc:postgresql://postgres:5432/preppilot
+      PREPPILOT_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+      PREPPILOT_MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST in deploy/.env}
+      PREPPILOT_MAIL_PORT: ${MAIL_PORT:-587}
+      PREPPILOT_MAIL_USER: ${MAIL_USER:-}
+      PREPPILOT_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      PREPPILOT_MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in deploy/.env}
+      PREPPILOT_AI_KEY: ${AI_KEY:-}
+      PREPPILOT_AI_DAILY_BUDGET_USD: ${AI_DAILY_BUDGET_USD:-2}
+    mem_limit: 900m
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080; printf 'GET /actuator/health/readiness HTTP/1.0\r\n\r\n' >&3; grep -q UP <&3"]
+      interval: 5s
+      retries: 40
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: preppilot
+      POSTGRES_USER: preppilot
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U preppilot"]
+      interval: 5s
+      retries: 10
+volumes:
+  database:
+  certificates:

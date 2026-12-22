@@ -38,3 +38,21 @@ jobs:
         working-directory: e2e
       - if: failure()
         run: docker compose logs backend
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [journey]
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix: { part: [backend, frontend] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push the image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PART: ${{ matrix.part }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-$PART"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image:latest" -t "$image:$GITHUB_SHA" "$PART"
+          docker push --all-tags "$image"

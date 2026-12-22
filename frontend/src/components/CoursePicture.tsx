@@ -30,7 +30,7 @@ export function CoursePicture() {
         stroke="var(--teal)" strokeOpacity={0.45} strokeWidth={3} strokeDasharray="3 10" strokeLinecap="round"
       />
       <path d="M285 296C350 288 410 240 470 172" fill="none" stroke="var(--rust)" strokeWidth={6} strokeLinecap="round" />
-      <circle cx={285} cy={296} r={9} fill="var(--cream)" stroke="var(--rust)" strokeWidth={5} />
+      <circle cx={285} cy={296} r={9} fill="var(--white)" stroke="var(--rust)" strokeWidth={5} />
       <Plane x={446} y={78} size={132} />
       <Star x={622} y={14} size={54} />
       <g className="course-label">

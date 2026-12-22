@@ -10,6 +10,8 @@ export function AppLayout() {
         <Logo to="/home" />
         <nav aria-label="Main">
           <NavLink to="/home">Home</NavLink>
+          <NavLink to="/plan">Plan</NavLink>
+          <NavLink to="/questions">Questions</NavLink>
           <NavLink to="/setup">Setup</NavLink>
           <NavLink to="/account">Account</NavLink>
           <button className="link" onClick={() => logout.mutate()} disabled={logout.isPending}>

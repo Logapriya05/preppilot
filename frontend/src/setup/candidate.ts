@@ -37,6 +37,10 @@ export interface Availability {
   exceptions: { id: string; date: string; availableMinutes: number; reason: string | null }[];
 }
 
+export type Rating = 'WEAK' | 'COMFORTABLE' | 'COMPLETED';
+/** Ratings by topic ID. A topic that is not listed is new to the candidate. */
+export type Ratings = Record<string, Rating>;
+
 export interface Setup {
   goalSet: boolean;
   targetDate: string | null;
@@ -66,6 +70,12 @@ export const usePreferences = () =>
 export const useAvailability = () =>
   useQuery({ queryKey: ['availability'], queryFn: () => api<Availability>('GET', '/me/availability') });
 
+export const useRatings = () =>
+  useQuery({
+    queryKey: ['ratings'],
+    queryFn: async () => (await api<{ ratings: Ratings }>('GET', '/me/topics')).ratings,
+  });
+
 export const useSetup = () => useQuery({ queryKey: ['setup'], queryFn: () => api<Setup>('GET', '/me/setup') });
 
 /** Runs a change, then refreshes what it affects. The setup summary depends on everything here. */
@@ -87,6 +97,8 @@ export const useSavePreferences = () =>
   useChange((body: Preferences) => api('PUT', '/me/preferences', body), 'preferences');
 export const useSaveWeek = () =>
   useChange((minutes: Week) => api('PUT', '/me/availability', { minutes }), 'availability');
+export const useSaveRatings = () =>
+  useChange((ratings: Ratings) => api('PUT', '/me/topics', { ratings }), 'ratings');
 export const useAddException = () =>
   useChange((body: NewException) => api('POST', '/me/availability/exceptions', body), 'availability');
 export const useRemoveException = () =>

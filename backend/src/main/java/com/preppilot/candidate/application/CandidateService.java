@@ -4,14 +4,19 @@ import com.preppilot.candidate.domain.AvailabilityException;
 import com.preppilot.candidate.domain.AvailabilityRule;
 import com.preppilot.candidate.domain.CandidatePreferences;
 import com.preppilot.candidate.domain.CandidateProfile;
+import com.preppilot.candidate.domain.CandidateTopicRating;
 import com.preppilot.candidate.domain.CandidateType;
 import com.preppilot.candidate.domain.PreferenceDetails;
 import com.preppilot.candidate.domain.ProfileDetails;
 import com.preppilot.candidate.domain.StudyTime;
+import com.preppilot.candidate.domain.TopicRating;
 import com.preppilot.candidate.infrastructure.AvailabilityExceptionRepository;
 import com.preppilot.candidate.infrastructure.AvailabilityRuleRepository;
 import com.preppilot.candidate.infrastructure.CandidatePreferencesRepository;
 import com.preppilot.candidate.infrastructure.CandidateProfileRepository;
+import com.preppilot.candidate.infrastructure.CandidateTopicRatingRepository;
+import com.preppilot.catalog.application.CatalogService;
+import com.preppilot.catalog.domain.Topic;
 import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -20,6 +25,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -39,14 +46,19 @@ public class CandidateService {
     private final CandidatePreferencesRepository preferences;
     private final AvailabilityRuleRepository rules;
     private final AvailabilityExceptionRepository exceptions;
+    private final CandidateTopicRatingRepository ratings;
+    private final CatalogService catalog;
     private final Clock clock;
 
     public CandidateService(CandidateProfileRepository profiles, CandidatePreferencesRepository preferences,
-            AvailabilityRuleRepository rules, AvailabilityExceptionRepository exceptions, Clock clock) {
+            AvailabilityRuleRepository rules, AvailabilityExceptionRepository exceptions,
+            CandidateTopicRatingRepository ratings, CatalogService catalog, Clock clock) {
         this.profiles = profiles;
         this.preferences = preferences;
         this.rules = rules;
         this.exceptions = exceptions;
+        this.ratings = ratings;
+        this.catalog = catalog;
         this.clock = clock;
     }
 
@@ -85,6 +97,24 @@ public class CandidateService {
         CandidatePreferences saved = preferences.findById(userId).orElseGet(() -> new CandidatePreferences(userId));
         saved.update(details, clock.instant());
         return preferences.save(saved).details();
+    }
+
+    public Map<String, TopicRating> topicRatings(UUID userId) {
+        return ratings.findByIdUserId(userId).stream().collect(Collectors.toMap(
+                CandidateTopicRating::getTopicId, CandidateTopicRating::getRating, (a, b) -> a, TreeMap::new));
+    }
+
+    @Transactional
+    public Map<String, TopicRating> saveTopicRatings(UUID userId, Map<String, TopicRating> chosen) {
+        Set<String> known = catalog.activeTopics().stream().map(Topic::getId).collect(Collectors.toSet());
+        if (!known.containsAll(chosen.keySet())) {
+            throw invalid("UNKNOWN_TOPIC", "One of these topics no longer exists. Reload the page and try again.");
+        }
+        ratings.deleteAllFor(userId);
+        ratings.saveAll(chosen.entrySet().stream()
+                .map(entry -> new CandidateTopicRating(userId, entry.getKey(), entry.getValue()))
+                .toList());
+        return new TreeMap<>(chosen);
     }
 
     /** All seven days, with zero for days that were never set. */

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useAccount } from '../auth/account';
 import { Loaded } from '../components/Loaded';
+import { Dashboard } from '../plan/Dashboard';
+import { usePlan } from '../plan/plan';
 import { type Setup, useSetup } from '../setup/candidate';
 import { hours, longDate } from '../setup/format';
 
@@ -45,7 +47,8 @@ function Summary({ setup }: { setup: Setup }) {
         </li>
         <li>
           <h2>First plan</h2>
-          <p>A day-by-day schedule that fits your hours. This step isn’t available yet.</p>
+          <p>A day-by-day schedule that fits your hours.</p>
+          {setup.goalSet && hoursSet && <Link to="/plan/new">See if it fits</Link>}
         </li>
       </ol>
     </>
@@ -55,10 +58,15 @@ function Summary({ setup }: { setup: Setup }) {
 export function Home() {
   const account = useAccount();
   const setup = useSetup();
+  const plan = usePlan();
   return (
     <>
       <h1>Welcome, {account.data?.displayName}</h1>
-      <Loaded query={setup}>{(data) => <Summary setup={data} />}</Loaded>
+      <Loaded query={plan}>
+        {(current) =>
+          current ? <Dashboard plan={current} /> : <Loaded query={setup}>{(data) => <Summary setup={data} />}</Loaded>
+        }
+      </Loaded>
     </>
   );
 }

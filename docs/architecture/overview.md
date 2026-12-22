@@ -11,15 +11,14 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 | `shared` | Errors, security setup, clock, request IDs | Built |
 | `identity` | Accounts and sessions | Built |
 | `candidate` | Profile, preferences, availability | Built |
-| `catalog` | Topics, prerequisites, questions | Phase 3 |
-| `scheduler` | Plain Java planning engine, no Spring or database | Phase 4 |
-| `planning` | Plans, versions, tasks | Phase 5 |
+| `catalog` | Topics, prerequisites, questions, content management | Built |
+| `scheduler` | Plain Java planning engine, no Spring or database | Built, see [scheduler](scheduler.md) |
+| `planning` | Plans, versions, tasks | Built |
 | `performance` | Attempts and mastery estimates | Phase 6 |
 | `revision` | Revision queue | Phase 7 |
-| `assessment` | Diagnostic and timed tests | Phase 5 onward |
+| `assessment` | Diagnostic and timed tests | After phase 7 |
 | `adaptation` | Replan preview, diff and acceptance | Phase 8 |
 | `ai` | Hints and explanations behind a provider interface | Phase 9 |
-| `admin` | Content management | Phase 3 |
 
 ## Planned domain model
 

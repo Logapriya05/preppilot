@@ -27,14 +27,34 @@ Started early, because the owner asked for the look first:
 - [x] Goal, preferences, weekly hours and dated exceptions, with bounds (4.2)
 - [x] Warning when the daily target does not fit (4.2)
 - [x] Ownership tests between two accounts (16)
-- [ ] Completed topics, strengths and weaknesses (4.2): need the topic catalogue, phase 3
-- [ ] Profile snapshot kept with each plan (4.2): phase 5
+- [x] Finished, comfortable and weak topics (4.2), as a rating the candidate sets
+- [x] Snapshot of all inputs kept with each plan version (4.2)
+
+## Phase 3: catalogue
+
+- [x] Topics with prerequisites, cycles refused (5)
+- [x] 65 original questions over 13 topics, with source, licence and progressive hints (5)
+- [x] Library with topic, difficulty and title filters and paging (5)
+- [x] Admin API to create, change, archive and import (5)
+- [ ] Admin screens: API only for now. Admins are set in the database.
+
+## Phase 4: scheduler
+
+- [x] Deterministic engine without Spring, database or AI (6)
+- [x] Separate validator for the hard constraints, run on every plan (6)
+- [x] Feasibility with reasons, and trade-offs the candidate must accept (6)
+- [x] Test matrix and 400 random plans checked by the validator (6)
+- [ ] Repair pass (6): not built, see decision 14
+
+## Phase 5: plans and screens
+
+- [x] Versioned plans, one active per account, enforced by the database (7)
+- [x] Setup, feasibility review, dashboard and roadmap (15.1)
+- [x] Mark done, skip, pin, and the reason for each task (7.4)
+- [ ] Diagnostic (4.3): the self-rating of topics stands in for it
 
 ## Later phases
 
-- [ ] 3. Topics, prerequisites, questions, admin tools, seed content (5)
-- [ ] 4. Scheduling engine with its validator, feasibility and test matrix (6)
-- [ ] 5. Plan versions, onboarding screens, dashboard, roadmap, diagnostic (4.3, 7.4, 15.1)
 - [ ] 6. Attempts, mastery estimates, analytics (8)
 - [ ] 7. Revision queue (9)
 - [ ] 8. Replan preview, diff, acceptance, concurrency (7)

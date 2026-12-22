@@ -1,0 +1,105 @@
+package com.preppilot.scheduler.algorithm;
+
+import com.preppilot.scheduler.model.Feasibility;
+import com.preppilot.scheduler.model.Finding;
+import com.preppilot.scheduler.model.Finding.Code;
+import com.preppilot.scheduler.model.PinnedTask;
+import com.preppilot.scheduler.model.PlannedTask;
+import com.preppilot.scheduler.model.PlanningInput;
+import com.preppilot.scheduler.model.QuestionInput;
+import com.preppilot.scheduler.model.Schedule;
+import com.preppilot.scheduler.model.TaskType;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * Builds a schedule without Spring, a database or an LLM. docs/architecture/scheduler.md describes the method.
+ *
+ * <p>It tries three attempts in order and keeps the first that fits all required work: everything at an even pace,
+ * then required work first, then required work first without spare time.
+ */
+public final class Scheduler {
+    private final Policy policy;
+
+    public Scheduler(Policy policy) {
+        this.policy = policy;
+    }
+
+    /** Throws {@link TopicGraph.CycleException} if topics depend on each other. */
+    public Schedule plan(PlanningInput input) {
+        TopicIndex topics = new TopicIndex(input);
+        List<Finding> pinConflicts = pinConflicts(input);
+        long available = input.from().datesUntil(input.to().plusDays(1)).mapToLong(input::minutesOn).sum();
+        long required = topics.requiredMinutes();
+        long wanted = topics.wantedMinutes();
+        if (!pinConflicts.isEmpty()) {
+            return infeasible(pinConflicts, available, required, wanted);
+        }
+        if (available == 0) {
+            return infeasible(List.of(new Finding(Code.NO_TIME, 0, null)), available, required, wanted);
+        }
+        Attempt last = null;
+        for (Attempt.Mode mode : Attempt.Mode.values()) {
+            last = new Attempt(input, topics, policy, mode);
+            last.run();
+            if (last.coversEverythingRequired() && last.pinConflicts().isEmpty()) {
+                return finish(input, last, available, required, wanted);
+            }
+        }
+        return infeasible(last.failures(), available, required, wanted);
+    }
+
+    private Schedule finish(PlanningInput input, Attempt attempt, long available, long required, long wanted) {
+        List<PlannedTask> tasks = attempt.tasks();
+        List<ScheduleValidator.Violation> violations = ScheduleValidator.check(input, tasks);
+        if (!violations.isEmpty()) {
+            throw new IllegalStateException("The scheduler broke a hard constraint: " + violations);
+        }
+        List<Finding> tradeoffs = attempt.tradeoffs();
+        return new Schedule(policy.version(),
+                tradeoffs.isEmpty() ? Feasibility.FEASIBLE : Feasibility.FEASIBLE_WITH_TRADEOFFS,
+                tasks, tradeoffs, available, required, wanted,
+                tasks.stream().mapToLong(PlannedTask::minutes).sum());
+    }
+
+    private Schedule infeasible(List<Finding> findings, long available, long required, long wanted) {
+        return new Schedule(
+                policy.version(), Feasibility.INFEASIBLE, List.of(), findings, available, required, wanted, 0);
+    }
+
+    /** Conflicts that no ordering of the other work could solve. */
+    private static List<Finding> pinConflicts(PlanningInput input) {
+        List<Finding> conflicts = new ArrayList<>();
+        Map<String, QuestionInput> questions = new HashMap<>();
+        input.questions().forEach(question -> questions.put(question.id(), question));
+        Set<String> seen = new HashSet<>(input.usedQuestions());
+        Map<LocalDate, List<PinnedTask>> byDate = new TreeMap<>();
+        for (PinnedTask pin : input.pinned()) {
+            if (pin.date().isBefore(input.from()) || pin.date().isAfter(input.to())) {
+                conflicts.add(new Finding(Code.PINNED_OUTSIDE_PLAN, 0, pin.date().toString()));
+                continue;
+            }
+            byDate.computeIfAbsent(pin.date(), date -> new ArrayList<>()).add(pin);
+            if (pin.type() == TaskType.PRACTICE && !seen.add(pin.questionId())) {
+                conflicts.add(new Finding(Code.PINNED_REPEATED, 0, pin.questionId()));
+            }
+        }
+        byDate.forEach((date, pins) -> {
+            if (pins.stream().mapToInt(PinnedTask::minutes).sum() > input.minutesOn(date)) {
+                conflicts.add(new Finding(Code.PINNED_OVER_CAPACITY, 0, date.toString()));
+            }
+            List<PinnedTask> practice = pins.stream().filter(pin -> pin.type() == TaskType.PRACTICE).toList();
+            long hard = practice.stream().filter(pin -> TopicIndex.isHard(questions.get(pin.questionId()))).count();
+            if (practice.size() > input.maxQuestions() || hard > input.maxHard()) {
+                conflicts.add(new Finding(Code.PINNED_OVER_QUESTION_LIMIT, 0, date.toString()));
+            }
+        });
+        return conflicts;
+    }
+}

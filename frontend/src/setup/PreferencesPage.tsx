@@ -20,14 +20,14 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       dailyQuestionTarget: Number(form.get('dailyQuestionTarget')),
       maxHardPerDay: Number(form.get('maxHardPerDay')),
     };
-    save.mutate(preferences, { onSuccess: () => void navigate('/home') });
+    save.mutate(preferences, { onSuccess: () => void navigate('/setup/topics') });
   }
 
   return (
     <form className="setup" onSubmit={submit}>
       {save.error && <p className="alert" role="alert">{save.error.message}</p>}
       <div className="pair">
-        <Field id="dailyQuestionTarget" label="Questions a day, at most" type="number" min={1} max={20} required defaultValue={saved.dailyQuestionTarget} error={fieldError(save.error, 'dailyQuestionTarget')} />
+        <Field id="dailyQuestionTarget" label="New questions a day, at most" type="number" min={1} max={20} required defaultValue={saved.dailyQuestionTarget} error={fieldError(save.error, 'dailyQuestionTarget')} />
         <Field id="maxHardPerDay" label="Hard questions a day, at most" type="number" min={0} max={20} required defaultValue={saved.maxHardPerDay} error={fieldError(save.error, 'maxHardPerDay')} />
       </div>
       <Choice
@@ -50,7 +50,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
         name="includeAssessments" legend="Include timed tests?" value={saved.includeAssessments ? 'yes' : 'no'}
         options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
       />
-      <button className="button" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
+      <button className="button" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save and rate topics'}</button>
     </form>
   );
 }

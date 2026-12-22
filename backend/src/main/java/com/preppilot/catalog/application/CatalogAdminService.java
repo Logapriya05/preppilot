@@ -1,0 +1,158 @@
+package com.preppilot.catalog.application;
+
+import com.preppilot.catalog.domain.Question;
+import com.preppilot.catalog.domain.QuestionContent;
+import com.preppilot.catalog.domain.QuestionStatus;
+import com.preppilot.catalog.domain.Topic;
+import com.preppilot.catalog.infrastructure.QuestionRepository;
+import com.preppilot.catalog.infrastructure.TopicRepository;
+import com.preppilot.scheduler.algorithm.TopicGraph;
+import com.preppilot.shared.error.ApiException;
+import java.time.Clock;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Changes the catalogue. The URL rules in SecurityConfig allow only admins to reach it. */
+@Service
+@Transactional
+public class CatalogAdminService {
+    public record NewQuestion(String id, QuestionContent content, QuestionStatus status) {}
+
+    public record TopicDetails(
+            String parentId, String name, String description, int learnMinutes, int position, boolean active) {}
+
+    private final TopicRepository topics;
+    private final QuestionRepository questions;
+    private final Clock clock;
+
+    public CatalogAdminService(TopicRepository topics, QuestionRepository questions, Clock clock) {
+        this.topics = topics;
+        this.questions = questions;
+        this.clock = clock;
+    }
+
+    public Topic createTopic(String id, TopicDetails details) {
+        if (topics.existsById(id)) {
+            throw conflict("ID_TAKEN", "A topic with this ID already exists.");
+        }
+        return describe(new Topic(id), details);
+    }
+
+    public Topic updateTopic(String id, TopicDetails details) {
+        return describe(requireTopic(id), details);
+    }
+
+    private Topic describe(Topic topic, TopicDetails details) {
+        if (details.parentId() != null) {
+            requireParentWithoutLoop(topic.getId(), details.parentId());
+        }
+        topic.describe(details.parentId(), details.name(), details.description(), details.learnMinutes(),
+                details.position(), details.active());
+        return topics.saveAndFlush(topic);
+    }
+
+    private void requireParentWithoutLoop(String topicId, String parentId) {
+        for (String id = parentId; id != null; id = requireTopic(id).getParentId()) {
+            if (id.equals(topicId)) {
+                throw invalid("PARENT_LOOP", "A topic cannot sit under itself.");
+            }
+        }
+    }
+
+    public Topic setPrerequisites(String id, Set<String> prerequisiteIds) {
+        List<Topic> all = topics.lockAll();
+        Map<String, Set<String>> graph = new HashMap<>();
+        all.forEach(topic -> graph.put(topic.getId(), topic.getPrerequisites()));
+        requireTopics(prerequisiteIds, graph.keySet());
+        Topic changed = all.stream().filter(topic -> topic.getId().equals(id)).findFirst()
+                .orElseThrow(CatalogAdminService::noTopic);
+        graph.put(id, prerequisiteIds);
+        try {
+            TopicGraph.order(graph);
+        } catch (TopicGraph.CycleException e) {
+            throw invalid("PREREQUISITE_CYCLE", "These topics would depend on each other: "
+                    + String.join(", ", e.topics()) + ".");
+        }
+        changed.replacePrerequisites(prerequisiteIds);
+        return changed;
+    }
+
+    public Question createQuestion(NewQuestion created, UUID editor) {
+        if (questions.existsById(created.id())) {
+            throw conflict("ID_TAKEN", "A question with the ID " + created.id() + " already exists.");
+        }
+        return save(new Question(created.id()), created.content(), created.status(), editor);
+    }
+
+    public Question updateQuestion(String id, QuestionContent content, QuestionStatus status, UUID editor) {
+        return save(requireQuestion(id), content, status, editor);
+    }
+
+    /** Adds every question or none of them. */
+    public int importQuestions(List<NewQuestion> batch, UUID editor) {
+        batch.forEach(created -> createQuestion(created, editor));
+        return batch.size();
+    }
+
+    /** Hides a question from new plans. It is never deleted, because plans and attempts refer to it. */
+    public Question archive(String id, UUID editor) {
+        Question question = requireQuestion(id);
+        question.moveTo(QuestionStatus.ARCHIVED, editor, clock.instant());
+        return question;
+    }
+
+    private Question save(Question question, QuestionContent content, QuestionStatus status, UUID editor) {
+        if (new HashSet<>(content.topicIds()).size() < content.topicIds().size()) {
+            throw invalid("TOPIC_REPEATED", "List each topic once.");
+        }
+        content.topicIds().forEach(this::requireTopic);
+        if (status != QuestionStatus.ARCHIVED) {
+            List<String> duplicates = questions.findDuplicates(
+                    question.getId(), Question.normalizeTitle(content.title()), content.sourceUrl());
+            if (!duplicates.isEmpty()) {
+                throw conflict("LIKELY_DUPLICATE",
+                        "This has the same title or source as " + String.join(", ", duplicates) + ".");
+            }
+        }
+        question.edit(content, editor, clock.instant());
+        question.moveTo(status, editor, clock.instant());
+        return questions.saveAndFlush(question);
+    }
+
+    private Topic requireTopic(String id) {
+        return topics.findById(id).orElseThrow(
+                () -> invalid("UNKNOWN_TOPIC", "There is no topic with the ID " + id + "."));
+    }
+
+    private static void requireTopics(Set<String> ids, Set<String> known) {
+        for (String id : ids) {
+            if (!known.contains(id)) {
+                throw invalid("UNKNOWN_TOPIC", "There is no topic with the ID " + id + ".");
+            }
+        }
+    }
+
+    private Question requireQuestion(String id) {
+        return questions.findById(id).orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "That question does not exist."));
+    }
+
+    private static ApiException noTopic() {
+        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "That topic does not exist.");
+    }
+
+    private static ApiException invalid(String code, String message) {
+        return new ApiException(HttpStatus.BAD_REQUEST, code, message);
+    }
+
+    private static ApiException conflict(String code, String message) {
+        return new ApiException(HttpStatus.CONFLICT, code, message);
+    }
+}

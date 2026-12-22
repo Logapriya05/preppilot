@@ -33,6 +33,7 @@ beforeEach(() => {
   fetchMock.mockClear();
   vi.stubGlobal('fetch', fetchMock);
   document.cookie = 'XSRF-TOKEN=token-1';
+  routes['GET /api/v1/plans/active'] = { status: 404, body: { code: 'NO_ACTIVE_PLAN', message: 'You have no plan yet.' } };
   routes['GET /api/v1/me/setup'] = { status: 200, body: EMPTY_SETUP };
 });
 
@@ -143,5 +144,62 @@ describe('password reset', () => {
     expect(await screen.findByRole('heading', { name: 'Password changed' })).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/password/reset'));
     expect(JSON.parse(String(call?.[1].body))).toMatchObject({ token: 'secret-token' });
+  });
+});
+
+describe('plan', () => {
+  const version = { number: 1, feasibility: 'FEASIBLE', findings: [], startsOn: '2026-03-02', endsOn: '2026-03-20', availableMinutes: 600, plannedMinutes: 60 };
+  const plan = { id: 'p1', targetRole: 'SDE-1', today: '2026-03-04', version };
+  const task = {
+    id: 't1', date: '2026-03-04', sequence: 0, type: 'PRACTICE', topicId: 'hashing', topicName: 'Hashing', questionId: 'q1',
+    questionTitle: 'Budget pair', difficulty: 'EASY', estimatedMinutes: 20, status: 'PENDING', pinned: false, reasons: ['WEAK_TOPIC'],
+  };
+
+  beforeEach(() => {
+    routes['GET /api/v1/me'] = { status: 200, body: ACCOUNT };
+  });
+
+  it('shows today’s work and what was missed, and marks a task done', async () => {
+    routes['GET /api/v1/plans/active'] = { status: 200, body: plan };
+    routes['GET /api/v1/plans/p1/tasks'] = {
+      status: 200, body: [{ ...task, id: 't0', date: '2026-03-03', questionTitle: 'Zero sum' }, task],
+    };
+    routes['PATCH /api/v1/tasks/t1/status'] = { status: 200, body: { ...task, status: 'DONE' } };
+    open('/home');
+    expect(await screen.findByRole('heading', { name: 'Missed on earlier days' })).toBeInTheDocument();
+    const box = screen.getByRole('checkbox', { name: 'Budget pair, done' });
+    await userEvent.click(box);
+    expect(await screen.findByRole('checkbox', { name: 'Budget pair, done', checked: true })).toBeInTheDocument();
+    expect(screen.getAllByText('You said this topic is weak.')).toHaveLength(2);
+  });
+
+  it('explains an impossible plan and does not offer to start it', async () => {
+    routes['POST /api/v1/plans/feasibility'] = {
+      status: 200,
+      body: {
+        feasibility: 'INFEASIBLE', findings: [{ code: 'REQUIRED_WORK_DOES_NOT_FIT', amount: 610, subject: null }],
+        availableMinutes: 180, requiredMinutes: 1200, wantedMinutes: 2500, plannedMinutes: 0, questions: 0,
+      },
+    };
+    open('/plan/new');
+    expect(await screen.findByText(/need about 11 more hours/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /plan/ })).not.toBeInTheDocument();
+  });
+
+  it('shows hints one at a time', async () => {
+    routes['GET /api/v1/questions/q1'] = {
+      status: 200,
+      body: {
+        id: 'q1', status: 'ACTIVE',
+        content: {
+          title: 'Budget pair', statement: 'Find two items.', difficulty: 'EASY', topicIds: ['hashing'], pattern: 'Lookup',
+          hints: ['First thought', 'Second thought'], estimatedMinutes: 20, sourceUrl: null, attribution: 'PrepPilot',
+        },
+      },
+    };
+    open('/questions/q1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Show the first hint' }));
+    expect(screen.getByText('First thought')).toBeInTheDocument();
+    expect(screen.queryByText('Second thought')).not.toBeInTheDocument();
   });
 });

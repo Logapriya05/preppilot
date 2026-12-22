@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Maps every failure to {@link ApiError}. Internal details go to the log, never to the client. */
@@ -80,6 +81,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .headers(headers)
                 .body(errors.create(
                         status, "VALIDATION_FAILED", "Check the highlighted fields.", path(request), fields));
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+            HandlerMethodValidationException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return ResponseEntity.status(status)
+                .headers(headers)
+                .body(errors.create(status, "VALIDATION_FAILED", "Part of the address is not valid.", path(request)));
     }
 
     /** Covers malformed JSON, unknown routes, wrong methods and the other standard Spring MVC failures. */

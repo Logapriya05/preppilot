@@ -81,6 +81,17 @@ public class CandidateController {
         candidates.removeException(me.getId(), id);
     }
 
+    @GetMapping("/topics")
+    TopicRatingsPayload topicRatings(@AuthenticationPrincipal AccountPrincipal me) {
+        return new TopicRatingsPayload(candidates.topicRatings(me.getId()));
+    }
+
+    @PutMapping("/topics")
+    TopicRatingsPayload saveTopicRatings(@AuthenticationPrincipal AccountPrincipal me,
+            @Valid @RequestBody TopicRatingsPayload body) {
+        return new TopicRatingsPayload(candidates.saveTopicRatings(me.getId(), body.ratings()));
+    }
+
     @GetMapping("/setup")
     SetupResponse setup(@AuthenticationPrincipal AccountPrincipal me) {
         ProfileDetails goal = candidates.profile(me.getId()).orElse(null);

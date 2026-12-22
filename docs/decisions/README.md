@@ -55,3 +55,15 @@ The account, goal, hours, preferences, reset links and sessions are removed at o
 ## 12. Goals, hours and dates
 
 The weekly hours are also the daily limit on study minutes, so there is no separate "max minutes" field. Time zones must be region names, because a fixed offset is wrong after a clock change. The warning about a crowded day assumes 30 minutes a question. That is a placeholder until each question has its own estimate.
+
+## 13. Topics and questions have readable IDs
+
+Topic and question IDs are short names such as `two-pointers`, not UUIDs. They are public content, so there is nothing to hide, and imports, links and scheduler tests are easier to read. The cost is that an ID cannot change once plans refer to it, even if the title does.
+
+## 14. Three attempts instead of a repair pass
+
+The specification describes building a schedule and then repairing it. This engine walks through the days once per attempt and tries up to three attempts, from the most comfortable to the tightest. Each attempt respects every hard constraint as it goes, so there is nothing to repair, and the result is easier to explain. The cost is that it can miss a schedule that a search would find in a very tight plan.
+
+## 15. A self-rating stands in for the diagnostic
+
+The candidate rates each topic instead of taking a diagnostic test. It is quick but subjective. Phase 6 lets recorded attempts outweigh it.

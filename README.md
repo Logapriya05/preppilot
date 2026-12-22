@@ -2,7 +2,7 @@
 
 PrepPilot builds a DSA study plan that fits the time a candidate really has, and replans it when they miss work or get stuck. The schedule comes from a deterministic engine. AI only explains and gives hints.
 
-**Current state: phase 2.** You can create an account, set your goal and weekly hours, and reset your password. Study plans are not built yet. See [the requirement checklist](docs/requirements.md).
+**Current state: phase 5.** You can set a goal, hours and topics, see whether the work fits, and follow a day-by-day plan. The plan does not yet change by itself when you fall behind. See [the requirement checklist](docs/requirements.md).
 
 ## Run it
 
@@ -47,6 +47,7 @@ cd frontend && npm run lint && npm test && npm run build
 ## Documents
 
 - [Architecture](docs/architecture/overview.md)
+- [Scheduler](docs/architecture/scheduler.md)
 - [Decisions](docs/decisions/README.md)
 - [Requirement checklist](docs/requirements.md)
 - [Brand colors](docs/brand.md)

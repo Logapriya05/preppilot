@@ -9,10 +9,15 @@ import { Login } from './pages/Login';
 import { NotFound } from './pages/NotFound';
 import { Register } from './pages/Register';
 import { ResetPassword } from './pages/ResetPassword';
+import { NewPlanPage } from './plan/NewPlanPage';
+import { PlanPage } from './plan/PlanPage';
+import { QuestionPage } from './questions/QuestionPage';
+import { QuestionsPage } from './questions/QuestionsPage';
 import { GoalPage } from './setup/GoalPage';
 import { HoursPage } from './setup/HoursPage';
 import { PreferencesPage } from './setup/PreferencesPage';
 import { SetupLayout } from './setup/SetupLayout';
+import { TopicsPage } from './setup/TopicsPage';
 
 export function App() {
   return (
@@ -27,12 +32,17 @@ export function App() {
       <Route element={<RequireAccount />}>
         <Route element={<AppLayout />}>
           <Route path="/home" element={<Home />} />
+          <Route path="/plan" element={<PlanPage />} />
+          <Route path="/plan/new" element={<NewPlanPage />} />
+          <Route path="/questions" element={<QuestionsPage />} />
+          <Route path="/questions/:id" element={<QuestionPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/setup" element={<SetupLayout />}>
             <Route index element={<Navigate to="goal" replace />} />
             <Route path="goal" element={<GoalPage />} />
             <Route path="hours" element={<HoursPage />} />
             <Route path="preferences" element={<PreferencesPage />} />
+            <Route path="topics" element={<TopicsPage />} />
           </Route>
         </Route>
       </Route>

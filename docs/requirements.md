@@ -4,7 +4,7 @@ Done means built and covered by a passing test. Section numbers refer to the spe
 
 ## Phase 1: foundation
 
-- [x] Spring Boot, Maven Wrapper, Java 21 (3)
+- [x] Spring Boot 4 (changed from 3, see decision 7), Maven Wrapper, Java 21 (3)
 - [x] PostgreSQL with Flyway, tested from an empty database (13.1)
 - [x] Standard error body with correlation ID (14.1)
 - [x] Health and readiness checks, with metrics for admins only (17.1, 17.2)

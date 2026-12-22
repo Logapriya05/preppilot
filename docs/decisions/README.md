@@ -30,9 +30,11 @@ The specification requires that password reset never reveals whether an email ex
 
 Code asks an injected `Clock`, so tests can fix the time. Calendar dates will be computed in the user's own time zone.
 
-## 7. Spring Boot 3.5.16 for now
+## 7. Spring Boot 4 instead of 3
 
-The specification asks for Spring Boot 3 and for a supported release. 3.5 is the last 3.x line, 3.5.16 is its latest release, and its free support ended in June 2026. Staying on 3 follows the named choice but gets no further free security fixes. Moving to 4 is waiting on the owner's decision.
+The specification asks for Spring Boot 3 and for a supported release, but free support for 3.5, the last 3.x line, ended in June 2026. The owner chose Spring Boot 4 on 22 December 2026, so this replaces the "Spring Boot 3.x" requirement in section 3. Java stays at 21. The version is pinned in `backend/pom.xml`.
+
+Two effects matter for later work. JSON uses Jackson 3 (`tools.jackson`), and Spring AI must be a release line that supports Spring Boot 4. Integration tests start a real server port, because in the mock environment Spring Boot 4 ignores our session cookie settings.
 
 ## 8. No Redis
 

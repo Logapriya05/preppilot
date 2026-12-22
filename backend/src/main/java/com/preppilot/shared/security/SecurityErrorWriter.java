@@ -1,6 +1,6 @@
 package com.preppilot.shared.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.preppilot.shared.error.ApiErrorFactory;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,9 +18,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class SecurityErrorWriter implements AuthenticationEntryPoint, AccessDeniedHandler {
     private final ApiErrorFactory errors;
-    private final ObjectMapper json;
+    private final JsonMapper json;
 
-    public SecurityErrorWriter(ApiErrorFactory errors, ObjectMapper json) {
+    public SecurityErrorWriter(ApiErrorFactory errors, JsonMapper json) {
         this.errors = errors;
         this.json = json;
     }

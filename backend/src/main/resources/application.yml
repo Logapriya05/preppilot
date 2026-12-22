@@ -53,6 +53,17 @@ server:
 preppilot:
   public-url: ${PREPPILOT_PUBLIC_URL}
   mail-from: ${PREPPILOT_MAIL_FROM}
+  ai:
+    key: ${PREPPILOT_AI_KEY:} # Without a key the AI help is off and everything else works.
+    base-url: ${PREPPILOT_AI_URL:https://api.anthropic.com}
+    model: ${PREPPILOT_AI_MODEL:claude-opus-5-6}
+    timeout: 40s # For one try; a failed call is tried once more. nginx.conf waits longer than both.
+    max-output-tokens: 4000
+    calls-at-once: 10
+    daily-budget-usd: ${PREPPILOT_AI_DAILY_BUDGET_USD:2}
+    # US dollars per million tokens for the model above. Change them together with the model.
+    input-price: ${PREPPILOT_AI_INPUT_PRICE:4}
+    output-price: ${PREPPILOT_AI_OUTPUT_PRICE:20}
 
 management:
   health:

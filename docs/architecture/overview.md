@@ -18,7 +18,7 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 | `revision` | Revision queue | Built |
 | `assessment` | Diagnostic and timed tests | After phase 7 |
 | `adaptation` | [Replan](replanning.md) preview, diff and acceptance | Built |
-| `ai` | Hints and explanations behind a provider interface | Phase 9 |
+| `ai` | [Hints and explanations](ai.md) behind a provider interface | Built |
 
 ## Planned domain model
 

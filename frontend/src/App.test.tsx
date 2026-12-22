@@ -209,6 +209,41 @@ describe('plan', () => {
     expect(screen.queryByRole('radio', { name: 'On my own' })).not.toBeInTheDocument();
   });
 
+  it('labels AI help, keeps working when it fails, and counts what it gave away', async () => {
+    routes['GET /api/v1/questions/q1/attempts'] = { status: 200, body: [] };
+    routes['GET /api/v1/ai/status'] = { status: 200, body: { available: true } };
+    routes['GET /api/v1/questions/q1'] = {
+      status: 200,
+      body: {
+        id: 'q1', status: 'ACTIVE',
+        content: {
+          title: 'Budget pair', statement: 'Find two items.', difficulty: 'EASY', topicIds: ['hashing'], pattern: 'Lookup',
+          hints: [], estimatedMinutes: 20, sourceUrl: null, attribution: 'PrepPilot',
+        },
+      },
+    };
+    routes['POST /api/v1/ai/hint'] = {
+      status: 503, body: { code: 'AI_UNAVAILABLE', message: 'AI help is not available right now. Everything else still works.' },
+    };
+    open('/questions/q1');
+    expect(await screen.findByText(/they can be wrong/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Give me a hint' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Everything else still works');
+    expect(screen.getByRole('radio', { name: 'On my own' })).toBeInTheDocument();
+
+    routes['POST /api/v1/ai/hint'] = { status: 200, body: { text: 'What did you already see?' } };
+    await userEvent.click(screen.getByRole('button', { name: 'Give me a hint' }));
+    expect(await screen.findByText('What did you already see?')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'On my own' })).not.toBeInTheDocument();
+
+    routes['POST /api/v1/ai/hint'] = { status: 200, body: { text: 'Keep a set.' } };
+    await userEvent.click(screen.getByRole('button', { name: 'Show the full solution' }));
+    expect(await screen.findByText('Keep a set.')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'With hints' })).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'With the solution' })).toBeInTheDocument();
+  });
+
   it('asks for recall only on revisions that are due', async () => {
     const review = {
       id: 'r1', questionId: 'q1', questionTitle: 'Budget pair', difficulty: 'EASY', reviewMinutes: 8, dueOn: '2026-03-03',

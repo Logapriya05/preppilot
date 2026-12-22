@@ -21,6 +21,7 @@ services:
       SPRING_PROFILES_ACTIVE: local
       PREPPILOT_DB_URL: jdbc:postgresql://postgres:5432/preppilot
       PREPPILOT_MAIL_HOST: mail
+      PREPPILOT_AI_KEY: ${PREPPILOT_AI_KEY:-}
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       postgres: { condition: service_healthy }

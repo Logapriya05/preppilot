@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
+import { AiHelp } from './AiHelp';
 import { ResultForm } from './ResultForm';
 import { MISTAKES, outcomeLabel, useQuestionAttempts } from './results';
 import { clock } from './timer';
 import { DIFFICULTY, type QuestionDetail, useQuestion } from './catalog';
+
+/** The most the server records for one attempt. */
+const MOST_HINTS = 20;
 
 function Hints({ hints, shown, onShow }: { hints: string[]; shown: number; onShow: () => void }) {
   if (hints.length === 0) return null;
@@ -53,6 +57,8 @@ function Attempts({ questionId }: { questionId: string }) {
 function Question({ question }: { question: QuestionDetail }) {
   const { content } = question;
   const [hints, setHints] = useState(0);
+  const [aiHints, setAiHints] = useState(0);
+  const [solutionSeen, setSolutionSeen] = useState(false);
   return (
     <article className="question">
       <h1>{content.title}</h1>
@@ -66,7 +72,11 @@ function Question({ question }: { question: QuestionDetail }) {
         <p><a href={content.sourceUrl} target="_blank" rel="noreferrer">Open the original question</a></p>
       )}
       <Hints hints={content.hints} shown={hints} onShow={() => setHints(hints + 1)} />
-      <ResultForm questionId={question.id} hintsUsed={hints} />
+      <AiHelp
+        questionId={question.id} pattern={content.pattern} hintsSeen={hints}
+        onHint={() => setAiHints((count) => count + 1)} onSolution={() => setSolutionSeen(true)}
+      />
+      <ResultForm questionId={question.id} hintsUsed={Math.min(hints + aiHints, MOST_HINTS)} solutionSeen={solutionSeen} />
       <Attempts questionId={question.id} />
       <small>{content.attribution}</small>
     </article>

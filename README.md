@@ -2,7 +2,7 @@
 
 PrepPilot builds a DSA study plan that fits the time a candidate really has, and replans it when they miss work or get stuck. The schedule comes from a deterministic engine. AI only explains and gives hints.
 
-**Current state: phase 8.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. See [the requirement checklist](docs/requirements.md).
+**Current state: phase 9.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
 
 ## Run it
 
@@ -12,7 +12,7 @@ You need Docker.
 docker compose up --build
 ```
 
-Open http://localhost:3000. Emails sent by the app appear at http://localhost:8025. The database keeps its data between runs; `docker compose down -v` erases it.
+Open http://localhost:3000. To try the AI help, set `PREPPILOT_AI_KEY` first. Emails sent by the app appear at http://localhost:8025. The database keeps its data between runs; `docker compose down -v` erases it.
 
 ## Develop
 
@@ -41,6 +41,9 @@ cd frontend && npm run lint && npm test && npm run build
 | `PREPPILOT_DB_PASSWORD` | Deployed | No default outside the `local` profile, so a missing one stops startup |
 | `PREPPILOT_PUBLIC_URL` | Deployed | Address people open, used in emails |
 | `PREPPILOT_MAIL_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | Deployed | SMTP server for password reset |
+| `PREPPILOT_AI_KEY` | No | Anthropic API key. Without it the AI help is hidden and everything else works |
+| `PREPPILOT_AI_MODEL`, `_INPUT_PRICE`, `_OUTPUT_PRICE` | No | Model, and its price in US dollars per million tokens. Change them together |
+| `PREPPILOT_AI_DAILY_BUDGET_USD` | No | AI help stops for the day at this estimated cost, 2 by default |
 | `PREPPILOT_SECURE_COOKIES` | No | `true` by default; cookies then need HTTPS |
 | `SPRING_PROFILES_ACTIVE` | Yes | `local`, or `prod` for JSON logs and no API browser |
 
@@ -48,6 +51,7 @@ cd frontend && npm run lint && npm test && npm run build
 
 - [Architecture](docs/architecture/overview.md)
 - [Scheduler](docs/architecture/scheduler.md)
+- [AI help](docs/architecture/ai.md)
 - [Decisions](docs/decisions/README.md)
 - [Requirement checklist](docs/requirements.md)
 - [Brand colors](docs/brand.md)

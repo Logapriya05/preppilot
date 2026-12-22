@@ -83,3 +83,23 @@ PrepPilot suggests an update when it sees a reason, but only the candidate's acc
 ## 19. A lock on the plan row
 
 Accepting an update and changing a task both lock the plan first. Without it, a task finished while an update is saved could stay open in the new version. One candidate rarely does two things at once, so waiting costs little.
+
+## 20. Our own AI interface with Spring AI behind it
+
+The app talks to `AiProvider`, which has one method and no vendor types. The only implementation uses Spring AI and Claude. It is created by hand instead of with the Spring AI starter, so that the app starts without a key. Another vendor needs one new class.
+
+The model is Claude Opus 5.6 at low effort, set in configuration. Anthropic keeps requests to this model for 30 days. A cheaper model costs less per answer, and the change is one variable plus its two prices.
+
+## 21. The AI has no tools and its answers are only shown
+
+The AI cannot call our code, and no code reads its answers except to check their shape. A successful prompt injection can therefore only produce a bad text for the person who wrote it. This also keeps it away from plans, tasks and mastery, as the specification demands.
+
+## 22. AI spending is capped twice
+
+Each account gets 20 calls an hour, and all accounts together share a daily budget in dollars. Registration is open, so a limit per account alone would not protect the owner's bill. The cost is that heavy use by some can end the AI help for everyone until midnight UTC. Failed calls count as free because the provider reports no tokens for them, and a few calls that run at the same time can overshoot the budget slightly.
+
+Usage records stay after an account is erased, but without the account, so that erasing an account does not reset the budget. This settles the open point in decision 11 for AI records.
+
+## 23. A refused question is not sent to another model
+
+Claude can decline a request, and Anthropic offers an automatic retry on another model. Spring AI does not offer that option, and questions about algorithms are rarely declined, so the candidate simply sees that the AI declined.

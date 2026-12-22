@@ -3,12 +3,24 @@ import { Choice } from '../components/Choice';
 import { type Mistake, MISTAKES, type Outcome, OUTCOMES, useRecordAttempt } from './results';
 import { clock, useTimer } from './timer';
 
-export function ResultForm({ questionId, hintsUsed }: { questionId: string; hintsUsed: number }) {
+interface Props {
+  questionId: string;
+  hintsUsed: number;
+  solutionSeen: boolean;
+}
+
+/** Help that was used rules out the outcomes that claim less help. */
+function possible(outcome: Outcome, hintsUsed: number, solutionSeen: boolean) {
+  if (outcome === 'INDEPENDENT') return hintsUsed === 0 && !solutionSeen;
+  return outcome !== 'HINT_ASSISTED' || !solutionSeen;
+}
+
+export function ResultForm({ questionId, hintsUsed, solutionSeen }: Props) {
   const timer = useTimer(questionId);
   const record = useRecordAttempt();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [chosen, setChosen] = useState<Outcome | ''>('');
-  const options = OUTCOMES.filter((option) => hintsUsed === 0 || option.value !== 'INDEPENDENT');
+  const options = OUTCOMES.filter((option) => possible(option.value, hintsUsed, solutionSeen));
   const outcome = options.some((option) => option.value === chosen) ? chosen : '';
 
   function submit(event: FormEvent<HTMLFormElement>) {

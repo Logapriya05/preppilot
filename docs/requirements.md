@@ -78,9 +78,20 @@ Started early, because the owner asked for the look first:
 - [x] Trigger, algorithm version, input, changes and reasons are kept for each update (7.4)
 - [ ] A page to browse the tasks of an old version: the API has it, the page lists only the changes
 
+## Phase 9: AI
+
+- [x] Hint, full solution on request, explanation at three levels, complexity review (11.1, 14)
+- [x] Provider interface, timeout, one retry for passing faults, a limit on calls at once (11.3)
+- [x] Answers checked against a strict schema, malformed ones rejected (11.3)
+- [x] Limits on tokens, calls per account and cost per day, with usage records that hold no text (11.3)
+- [x] User text kept apart from the instructions, no tools, no way to change plans or estimates (11.2, 11.3)
+- [x] Outage, timeout, refusal, wrong key and missing key tested; attempts and setup keep working (11.3)
+- [x] AI answers labelled as such, and AI hints counted in the result (11.3)
+- [ ] A run against the real service: tested only against a stand-in server, because no key is available yet
+- [ ] Sorting mistakes from notes and summarising progress (11.1): allowed by the specification, not built. The candidate picks the mistake, and the progress page and reasons already use plain words.
+
 ## Later phases
 
-- [ ] 9. AI hints and explanations (11)
 - [ ] 10. Hardening: performance measurements, accessibility review, security notes (16, 17)
 - [ ] 11. Deployment to AWS, demo (19)
 - [ ] Assessments beyond the diagnostic (10): not assigned to a phase in the specification; planned after phase 7

@@ -10,7 +10,8 @@ public enum Limit {
     RESET_BY_EMAIL(5, Duration.ofHours(1)),
     RESET_BY_ADDRESS(20, Duration.ofHours(1)),
     DELETE_BY_ACCOUNT(10, Duration.ofMinutes(15)),
-    PLANNING_BY_ACCOUNT(30, Duration.ofMinutes(10));
+    PLANNING_BY_ACCOUNT(30, Duration.ofMinutes(10)),
+    AI_BY_ACCOUNT(20, Duration.ofHours(1));
 
     final int attempts;
     final Duration window;

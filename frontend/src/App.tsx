@@ -21,6 +21,8 @@ import { HoursPage } from './setup/HoursPage';
 import { PreferencesPage } from './setup/PreferencesPage';
 import { SetupLayout } from './setup/SetupLayout';
 import { TopicsPage } from './setup/TopicsPage';
+import { TestPage } from './tests/TestPage';
+import { TestsPage } from './tests/TestsPage';
 
 export function App() {
   return (
@@ -41,6 +43,8 @@ export function App() {
           <Route path="/questions/:id" element={<QuestionPage />} />
           <Route path="/plan/update" element={<UpdatePlanPage />} />
           <Route path="/revision" element={<RevisionPage />} />
+          <Route path="/tests" element={<TestsPage />} />
+          <Route path="/tests/:id" element={<TestPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/setup" element={<SetupLayout />}>

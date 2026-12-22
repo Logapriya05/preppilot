@@ -27,6 +27,10 @@ public class QuestionAttempt {
     @Column(name = "task_id")
     private UUID taskId;
 
+    /** Null outside a timed test. */
+    @Column(name = "assessment_id")
+    private UUID assessmentId;
+
     @Column(name = "request_id", nullable = false)
     private UUID requestId;
 
@@ -54,12 +58,13 @@ public class QuestionAttempt {
 
     protected QuestionAttempt() {}
 
-    public QuestionAttempt(UUID userId, String questionId, UUID taskId, UUID requestId, String language,
-            AttemptDetails details, Instant now) {
+    public QuestionAttempt(UUID userId, String questionId, UUID taskId, UUID assessmentId, UUID requestId,
+            String language, AttemptDetails details, Instant now) {
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.questionId = questionId;
         this.taskId = taskId;
+        this.assessmentId = assessmentId;
         this.requestId = requestId;
         this.language = language;
         this.outcome = details.outcome();
@@ -81,6 +86,10 @@ public class QuestionAttempt {
 
     public UUID getTaskId() {
         return taskId;
+    }
+
+    public UUID getAssessmentId() {
+        return assessmentId;
     }
 
     public Outcome getOutcome() {

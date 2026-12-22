@@ -10,7 +10,9 @@ import com.preppilot.performance.domain.Confidence;
 import com.preppilot.performance.domain.MasteryModel.Estimate;
 import com.preppilot.performance.domain.Outcome;
 import com.preppilot.performance.domain.QuestionAttempt;
+import com.preppilot.planning.application.PlanService;
 import com.preppilot.planning.application.PlanningInputs;
+import com.preppilot.planning.application.StartingPoint;
 import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.planning.domain.ScheduledTask;
 import com.preppilot.planning.domain.TaskStatus;
@@ -36,25 +38,34 @@ import org.springframework.stereotype.Component;
 
 /** Builds the scheduler input for the rest of a plan: today's settings and results, without what is already done. */
 @Component
-class ReplanInputs {
+class ReplanInputs implements StartingPoint {
     /** Below this score a topic gets extra questions; from the other one on, no more are required. */
     static final int WEAK_SCORE = 40;
     static final int STRONG_SCORE = 75;
     private static final int EXTRA_QUESTIONS = 2;
 
     private final PlanningInputs inputs;
+    private final PlanService plans;
     private final AttemptService attempts;
     private final MasteryService mastery;
     private final RevisionService revisions;
     private final CatalogService catalog;
 
-    ReplanInputs(PlanningInputs inputs, AttemptService attempts, MasteryService mastery, RevisionService revisions,
-            CatalogService catalog) {
+    ReplanInputs(PlanningInputs inputs, PlanService plans, AttemptService attempts, MasteryService mastery,
+            RevisionService revisions, CatalogService catalog) {
         this.inputs = inputs;
+        this.plans = plans;
         this.attempts = attempts;
         this.mastery = mastery;
         this.revisions = revisions;
         this.catalog = catalog;
+    }
+
+    /** Keeps what is finished in the current plan, if there is one, but none of its open tasks or pins. */
+    @Override
+    public PlanSnapshot forNewPlan(UUID userId) {
+        return build(userId, plans.activeTasks(userId).stream()
+                .filter(task -> task.getStatus() != TaskStatus.PENDING).toList());
     }
 
     PlanSnapshot build(UUID userId, List<ScheduledTask> tasks) {

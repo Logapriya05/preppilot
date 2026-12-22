@@ -9,6 +9,7 @@ import com.preppilot.performance.application.MasteryService;
 import com.preppilot.performance.domain.Confidence;
 import com.preppilot.performance.domain.MasteryModel.Estimate;
 import com.preppilot.planning.application.PlanService;
+import com.preppilot.planning.application.PlanningEngine;
 import com.preppilot.planning.application.PlanService.ActivePlan;
 import com.preppilot.planning.domain.PlanSnapshot;
 import com.preppilot.planning.domain.PlanVersion;
@@ -16,7 +17,6 @@ import com.preppilot.planning.domain.ScheduledTask;
 import com.preppilot.planning.domain.TaskStatus;
 import com.preppilot.planning.domain.Trigger;
 import com.preppilot.scheduler.algorithm.Policy;
-import com.preppilot.scheduler.algorithm.Scheduler;
 import com.preppilot.scheduler.model.Feasibility;
 import com.preppilot.scheduler.model.PlanningInput;
 import com.preppilot.scheduler.model.Schedule;
@@ -53,15 +53,16 @@ public class ReplanService {
     private final ReplanInputs inputs;
     private final MasteryService mastery;
     private final ProposalRepository proposals;
+    private final PlanningEngine engine;
     private final Clock clock;
-    private final Scheduler scheduler = new Scheduler(Policy.V1);
 
     public ReplanService(PlanService plans, ReplanInputs inputs, MasteryService mastery, ProposalRepository proposals,
-            Clock clock) {
+            PlanningEngine engine, Clock clock) {
         this.plans = plans;
         this.inputs = inputs;
         this.mastery = mastery;
         this.proposals = proposals;
+        this.engine = engine;
         this.clock = clock;
     }
 
@@ -98,7 +99,7 @@ public class ReplanService {
         List<ScheduledTask> tasks = plans.activeTasks(userId);
         PlanSnapshot snapshot = inputs.build(userId, tasks);
         PlanningInput input = snapshot.input();
-        Schedule schedule = scheduler.plan(input);
+        Schedule schedule = engine.plan(input);
         Map<String, Estimate> estimates = mastery.estimates(userId);
         List<String> weaker = weaker(current, input, estimates);
         List<String> stronger = stronger(current, input, estimates);
@@ -136,7 +137,7 @@ public class ReplanService {
             throw new ApiException(HttpStatus.CONFLICT, "PREVIEW_OUTDATED",
                     "Something changed since this preview. Look at a new one before you accept.");
         }
-        ActivePlan updated = plans.activateUpdate(active, proposal.getTrigger(), now, scheduler.plan(now.input()));
+        ActivePlan updated = plans.activateUpdate(active, proposal.getTrigger(), now, engine.plan(now.input()));
         proposal.accept(updated.version().getId(), clock.instant());
         return updated;
     }

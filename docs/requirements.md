@@ -51,14 +51,12 @@ Started early, because the owner asked for the look first:
 - [x] Versioned plans, one active per account, enforced by the database (7)
 - [x] Setup, feasibility review, dashboard and roadmap (15.1)
 - [x] Mark done, skip, pin, and the reason for each task (7.4)
-- [ ] Diagnostic (4.3): the self-rating of topics stands in for it
 
 ## Phase 6: performance
 
 - [x] Attempts with outcome, time, hints, confidence, mistake, note and language, never changed after saving (8.1)
 - [x] Mastery estimate with its parts, sample size and a provisional label, and a saved trend (8.2)
 - [x] Overview, topics and weekly trend (8.3)
-- [ ] Assessment scores (8.3): need assessments
 - [ ] Mastery trend per topic on the page: the API has it, the page shows only the current value
 
 ## Phase 7: revision
@@ -90,8 +88,24 @@ Started early, because the owner asked for the look first:
 - [ ] A run against the real service: tested only against a stand-in server, because no key is available yet
 - [ ] Sorting mistakes from notes and summarising progress (11.1): allowed by the specification, not built. The candidate picks the mistake, and the progress page and reasons already use plain words.
 
+## Timed tests
+
+- [x] Tests of one topic or mixed, with topic and difficulty coverage and new questions first (10)
+- [x] Same input, same questions; the rule version is kept with each test (10)
+- [x] Time kept by the server, submission, expiry and results that cannot change (10)
+- [x] Score by topic and difficulty with time, and answers that feed mastery and planning (8.3, 10)
+- [x] Optional first test before a plan (4.3), without the confidence question
+
+## Phase 10: hardening
+
+- [x] Scheduler, API, query counts and page size measured (17.3), see [performance](performance.md)
+- [x] Metrics for scheduler, API and AI times and AI tokens, for admins only (17.2)
+- [x] Security review and notes (16), see [security](security.md)
+- [x] Automatic accessibility scan of the main pages, computer and phone (17.3)
+- [x] Critical scenario of section 18.3 as a browser test. The AI outage step runs as a server test instead.
+- [ ] Accessibility with a real screen reader: not tried
+- [ ] Scan of Java dependencies: needs the code on GitHub
+
 ## Later phases
 
-- [ ] 10. Hardening: performance measurements, accessibility review, security notes (16, 17)
 - [ ] 11. Deployment to AWS, demo (19)
-- [ ] Assessments beyond the diagnostic (10): not assigned to a phase in the specification; planned after phase 7

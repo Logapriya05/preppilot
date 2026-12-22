@@ -13,6 +13,7 @@ export function AppLayout() {
           <NavLink to="/plan">Plan</NavLink>
           <NavLink to="/revision">Revision</NavLink>
           <NavLink to="/questions">Questions</NavLink>
+          <NavLink to="/tests">Tests</NavLink>
           <NavLink to="/progress">Progress</NavLink>
           <NavLink to="/setup">Setup</NavLink>
           <NavLink to="/account">Account</NavLink>

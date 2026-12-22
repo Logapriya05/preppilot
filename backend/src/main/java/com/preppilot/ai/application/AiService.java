@@ -12,7 +12,10 @@ import com.preppilot.ai.infrastructure.AiUsageRepository;
 import com.preppilot.shared.error.ApiException;
 import com.preppilot.shared.security.Limit;
 import com.preppilot.shared.security.RateLimiter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
@@ -41,16 +44,18 @@ public class AiService {
     private final AiUsageRepository usage;
     private final RateLimiter limits;
     private final JsonMapper json;
+    private final MeterRegistry meters;
     private final Clock clock;
     private final Semaphore slots;
 
     public AiService(Optional<AiProvider> provider, AiProperties settings, AiUsageRepository usage, RateLimiter limits,
-            JsonMapper json, Clock clock) {
+            JsonMapper json, MeterRegistry meters, Clock clock) {
         this.provider = provider;
         this.settings = settings;
         this.usage = usage;
         this.limits = limits;
         this.json = json;
+        this.meters = meters;
         this.clock = clock;
         this.slots = new Semaphore(settings.callsAtOnce());
     }
@@ -125,8 +130,14 @@ public class AiService {
     }
 
     private void save(AiProvider ai, UUID userId, AiFeature feature, Status status, int input, int output, long started) {
+        Duration taken = Duration.ofNanos(System.nanoTime() - started);
+        Timer.builder("preppilot.ai").description("Time for one AI answer, with its retry")
+                .tags("feature", feature.name(), "status", status.name()).publishPercentiles(0.5, 0.95)
+                .register(meters).record(taken);
+        meters.counter("preppilot.ai.tokens", "kind", "input").increment(input);
+        meters.counter("preppilot.ai.tokens", "kind", "output").increment(output);
         usage.save(new AiUsage(userId, feature, ai.name(), ai.model(), status, input, output,
-                settings.costMicros(input, output), (int) ((System.nanoTime() - started) / 1_000_000), clock.instant()));
+                settings.costMicros(input, output), (int) taken.toMillis(), clock.instant()));
     }
 
     private static ApiException unavailable(String code, String message) {

@@ -244,6 +244,35 @@ describe('plan', () => {
     expect(screen.getByRole('radio', { name: 'With the solution' })).toBeInTheDocument();
   });
 
+  it('runs a timed test and asks before it ends with open questions', async () => {
+    const item = { questionId: 'q1', title: 'Budget pair', statement: 'Find two.', difficulty: 'EASY', estimatedMinutes: 20, solved: null, elapsedSeconds: null };
+    const test = {
+      id: 't1', type: 'MIXED', topicName: null, status: 'OPEN', minutes: 45, startedAt: '2026-03-04T10:00:00Z', secondsLeft: 2700,
+      items: [{ ...item, position: 1 }, { ...item, position: 2, questionId: 'q2', title: 'Zero sum' }],
+    };
+    const answered = { ...test, items: [{ ...test.items[0], solved: true, elapsedSeconds: 60 }, test.items[1]] };
+    routes['GET /api/v1/assessments/t1'] = { status: 200, body: test };
+    routes['PUT /api/v1/assessments/t1/answers/1'] = { status: 200, body: answered };
+    routes['POST /api/v1/assessments/t1/submit'] = { status: 200, body: { ...answered, status: 'SUBMITTED', secondsLeft: 0 } };
+    routes['GET /api/v1/assessments/t1/result'] = {
+      status: 200,
+      body: {
+        solved: 1, answered: 1, questions: 2, elapsedSeconds: 60, byTopic: [{ name: 'Hashing', solved: 1, questions: 2 }],
+        byDifficulty: [{ difficulty: 'EASY', solved: 1, questions: 2 }],
+      },
+    };
+    open('/tests/t1');
+    expect(await screen.findByRole('timer')).toHaveTextContent('45:00');
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, solved' }));
+    expect(await screen.findByRole('heading', { name: 'Zero sum' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Question 1, solved' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Finish the test' }));
+    expect(screen.getByText(/One question has no answer yet/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Finish anyway' }));
+    expect(await screen.findByText('Hashing')).toBeInTheDocument();
+    expect(screen.getByText('Not answered')).toBeInTheDocument();
+  });
+
   it('asks for recall only on revisions that are due', async () => {
     const review = {
       id: 'r1', questionId: 'q1', questionTitle: 'Budget pair', difficulty: 'EASY', reviewMinutes: 8, dueOn: '2026-03-03',

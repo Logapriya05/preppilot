@@ -48,6 +48,18 @@ public class AttemptService {
     /** Sending the same request ID again returns the first attempt, so a retry never counts twice. */
     @Transactional
     public QuestionAttempt record(UUID userId, UUID requestId, String questionId, UUID taskId, AttemptDetails details) {
+        return record(userId, requestId, questionId, taskId, null, details);
+    }
+
+    /** Records one question of a timed test. */
+    @Transactional
+    public QuestionAttempt recordInTest(UUID userId, UUID requestId, String questionId, UUID assessmentId,
+            AttemptDetails details) {
+        return record(userId, requestId, questionId, null, assessmentId, details);
+    }
+
+    private QuestionAttempt record(UUID userId, UUID requestId, String questionId, UUID taskId, UUID assessmentId,
+            AttemptDetails details) {
         Optional<QuestionAttempt> earlier = attempts.findByUserIdAndRequestId(userId, requestId);
         if (earlier.isPresent()) {
             return earlier.get();
@@ -60,7 +72,7 @@ public class AttemptService {
         // An abandoned question still has to be done, so its task stays open.
         UUID task = details.outcome() == Outcome.ABANDONED
                 ? null : plans.finish(userId, taskId, TaskType.PRACTICE, questionId).orElse(null);
-        QuestionAttempt attempt = attempts.saveAndFlush(new QuestionAttempt(userId, questionId, task, requestId,
+        QuestionAttempt attempt = attempts.saveAndFlush(new QuestionAttempt(userId, questionId, task, assessmentId, requestId,
                 candidates.profile(userId).map(ProfileDetails::language).orElse(null), details, clock.instant()));
         if (details.outcome() != Outcome.ABANDONED) {
             revisions.start(userId, questionId, attempt.getId(), switch (details.outcome()) {

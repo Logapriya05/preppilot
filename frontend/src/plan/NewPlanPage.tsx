@@ -85,8 +85,8 @@ export function NewPlanPage() {
         <>
           {current && (
             <p className="alert">
-              You already have a plan. Starting a new one puts it aside and plans every topic from the start. To keep
-              what you finished, <Link to="/plan/update">update it</Link> instead.
+              You already have a plan. Starting a new one puts it aside, with its history and pinned days. Your
+              results still count. Usually it is better to <Link to="/plan/update">update it</Link> instead.
             </p>
           )}
           <Loaded query={preview}>{(data) => <Review preview={data} replacing={current !== null} />}</Loaded>

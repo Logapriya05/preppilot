@@ -66,6 +66,10 @@ preppilot:
     output-price: ${PREPPILOT_AI_OUTPUT_PRICE:20}
 
 management:
+  metrics:
+    distribution:
+      percentiles:
+        http.server.requests: 0.5, 0.95
   health:
     mail:
       enabled: false # Only password reset needs mail, so a mail outage must not mark the app as down.

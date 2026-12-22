@@ -11,6 +11,8 @@ import com.preppilot.planning.api.PlanResponses.VersionResponse;
 import com.preppilot.planning.application.PlanService;
 import com.preppilot.planning.application.PlanService.ActivePlan;
 import com.preppilot.planning.application.PlanService.TaskWithReasons;
+import com.preppilot.planning.application.PlanningEngine;
+import com.preppilot.planning.application.StartingPoint;
 import com.preppilot.planning.domain.ScheduledTask;
 import com.preppilot.planning.domain.TaskStatus;
 import com.preppilot.shared.error.ApiException;
@@ -48,12 +50,17 @@ public class PlanController {
     public record PinRequest(@NotNull(message = "Say whether to pin the task.") Boolean pinned) {}
 
     private final PlanService plans;
+    private final StartingPoint start;
+    private final PlanningEngine engine;
     private final CatalogService catalog;
     private final RateLimiter limiter;
     private final Clock clock;
 
-    public PlanController(PlanService plans, CatalogService catalog, RateLimiter limiter, Clock clock) {
+    public PlanController(PlanService plans, StartingPoint start, PlanningEngine engine, CatalogService catalog,
+            RateLimiter limiter, Clock clock) {
         this.plans = plans;
+        this.start = start;
+        this.engine = engine;
         this.catalog = catalog;
         this.limiter = limiter;
         this.clock = clock;
@@ -62,14 +69,15 @@ public class PlanController {
     @PostMapping("/plans/feasibility")
     FeasibilityResponse feasibility(@AuthenticationPrincipal AccountPrincipal me) {
         limiter.check(Limit.PLANNING_BY_ACCOUNT, me.getId().toString());
-        return FeasibilityResponse.from(plans.preview(me.getId()));
+        return FeasibilityResponse.from(engine.plan(start.forNewPlan(me.getId()).input()));
     }
 
     @PostMapping("/plans")
     @ResponseStatus(HttpStatus.CREATED)
     PlanResponse create(@AuthenticationPrincipal AccountPrincipal me, @Valid @RequestBody CreatePlanRequest body) {
         limiter.check(Limit.PLANNING_BY_ACCOUNT, me.getId().toString());
-        return respond(plans.create(me.getId(), body.acceptTradeoffs(), body.replaceCurrent()));
+        return respond(plans.create(me.getId(), start.forNewPlan(me.getId()), body.acceptTradeoffs(),
+                body.replaceCurrent()));
     }
 
     @GetMapping("/plans/active")

@@ -49,7 +49,7 @@ public class AttemptController {
 
     public record AttemptResponse(UUID id, String questionId, String questionTitle, UUID taskId, Outcome outcome,
             Integer elapsedSeconds, int hintsUsed, Integer confidence, String language, Mistake mistake, String note,
-            Instant attemptedAt) {}
+            Instant attemptedAt, boolean inTest) {}
 
     private final AttemptService attempts;
     private final CatalogService catalog;
@@ -89,6 +89,7 @@ public class AttemptController {
         return list.stream().map(attempt -> new AttemptResponse(attempt.getId(), attempt.getQuestionId(),
                 titles.get(attempt.getQuestionId()), attempt.getTaskId(), attempt.getOutcome(),
                 attempt.getElapsedSeconds(), attempt.getHintsUsed(), attempt.getConfidence(), attempt.getLanguage(),
-                attempt.getMistake(), attempt.getNote(), attempt.getAttemptedAt())).toList();
+                attempt.getMistake(), attempt.getNote(), attempt.getAttemptedAt(),
+                attempt.getAssessmentId() != null)).toList();
     }
 }

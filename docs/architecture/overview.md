@@ -16,7 +16,7 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 | `planning` | Plans, versions, tasks | Built |
 | `performance` | Attempts, analytics and [mastery estimates](mastery.md) | Built |
 | `revision` | Revision queue | Built |
-| `assessment` | Diagnostic and timed tests | After phase 7 |
+| `assessment` | Timed tests, also as a first check before a plan | Built |
 | `adaptation` | [Replan](replanning.md) preview, diff and acceptance | Built |
 | `ai` | [Hints and explanations](ai.md) behind a provider interface | Built |
 

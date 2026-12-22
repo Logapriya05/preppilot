@@ -16,6 +16,8 @@ function TaskRow({ planId, task }: { planId: string; task: Task }) {
   const [requestId] = useState(() => crypto.randomUUID());
   const title = taskTitle(task);
   const done = task.status === 'DONE';
+  const link = task.questionId ? `/questions/${task.questionId}`
+    : task.type === 'ASSESSMENT' && task.status === 'PENDING' ? `/tests?task=${task.id}` : null;
   const busy = change.isPending || attempt.isPending || recall.isPending;
   const error = change.error ?? attempt.error ?? recall.error;
 
@@ -32,7 +34,7 @@ function TaskRow({ planId, task }: { planId: string; task: Task }) {
         aria-label={`${title}, done`} onChange={tick}
       />
       <div>
-        <h3>{task.questionId ? <Link to={`/questions/${task.questionId}`}>{title}</Link> : title}</h3>
+        <h3>{link ? <Link to={link}>{title}</Link> : title}</h3>
         <p>
           {KIND[task.type]}
           {task.type !== 'LEARN' && task.topicName && `, ${task.topicName.toLowerCase()}`}

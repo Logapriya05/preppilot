@@ -64,9 +64,9 @@ Topic and question IDs are short names such as `two-pointers`, not UUIDs. They a
 
 The specification describes building a schedule and then repairing it. This engine walks through the days once per attempt and tries up to three attempts, from the most comfortable to the tightest. Each attempt respects every hard constraint as it goes, so there is nothing to repair, and the result is easier to explain. The cost is that it can miss a schedule that a search would find in a very tight plan.
 
-## 15. A self-rating stands in for the diagnostic
+## 15. A self-rating is the baseline, and a first test is optional
 
-The candidate rates each topic instead of taking a diagnostic test. It is quick but subjective. Phase 6 lets recorded attempts outweigh it.
+The candidate rates each topic, which is quick but subjective. A timed test before the first plan is optional, and its results outweigh the rating, as all recorded attempts do. It asks for no confidence, unlike the specification.
 
 ## 16. Question tasks finish with a result
 
@@ -103,3 +103,13 @@ Usage records stay after an account is erased, but without the account, so that 
 ## 23. A refused question is not sent to another model
 
 Claude can decline a request, and Anthropic offers an automatic retry on another model. Spring AI does not offer that option, and questions about algorithms are rarely declined, so the candidate simply sees that the AI declined.
+
+## 24. Tests rely on the candidate's word
+
+No code is run, so the candidate says what they solved. A test differs from normal practice in three ways: the server keeps the time, the questions are chosen for the candidate, and the answers cannot change after it closes. Questions without an answer lower the score but are not evidence about a topic.
+
+There is no background job that closes tests. The next request that touches a test whose time is up closes it, so an abandoned test counts only when the candidate comes back.
+
+## 25. A new plan keeps earlier results
+
+Until phase 10, replacing a plan ignored recorded results, so solved questions came back. A new plan now starts from the same evidence as an update. Only open tasks and pinned days are left behind.

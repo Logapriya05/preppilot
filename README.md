@@ -2,7 +2,7 @@
 
 PrepPilot builds a DSA study plan that fits the time a candidate really has, and replans it when they miss work or get stuck. The schedule comes from a deterministic engine. AI only explains and gives hints.
 
-**Current state: phase 9.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
+**Current state: phase 10.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, take timed tests, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
 
 ## Run it
 
@@ -31,6 +31,7 @@ The page is at http://localhost:5173 and the API browser is at http://localhost:
 ```
 cd backend && ./mvnw verify                          # starts its own PostgreSQL in Docker
 cd frontend && npm run lint && npm test && npm run build
+cd e2e && npm ci && npx playwright install chromium && npm test    # needs the running app from "Run it"
 ```
 
 ## Configuration
@@ -52,6 +53,8 @@ cd frontend && npm run lint && npm test && npm run build
 - [Architecture](docs/architecture/overview.md)
 - [Scheduler](docs/architecture/scheduler.md)
 - [AI help](docs/architecture/ai.md)
+- [Security and privacy](docs/security.md)
+- [Performance](docs/performance.md)
 - [Decisions](docs/decisions/README.md)
 - [Requirement checklist](docs/requirements.md)
 - [Brand colors](docs/brand.md)

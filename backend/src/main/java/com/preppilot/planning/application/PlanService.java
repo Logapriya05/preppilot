@@ -13,8 +13,6 @@ import com.preppilot.planning.infrastructure.PlanRepository;
 import com.preppilot.planning.infrastructure.PlanVersionRepository;
 import com.preppilot.planning.infrastructure.ScheduledTaskRepository;
 import com.preppilot.planning.infrastructure.SchedulingDecisionRepository;
-import com.preppilot.scheduler.algorithm.Policy;
-import com.preppilot.scheduler.algorithm.Scheduler;
 import com.preppilot.scheduler.model.Feasibility;
 import com.preppilot.scheduler.model.PlannedTask;
 import com.preppilot.scheduler.model.Schedule;
@@ -46,27 +44,21 @@ public class PlanService {
     private final PlanVersionRepository versions;
     private final ScheduledTaskRepository tasks;
     private final SchedulingDecisionRepository decisions;
-    private final PlanningInputs inputs;
+    private final PlanningEngine engine;
     private final Clock clock;
-    private final Scheduler scheduler = new Scheduler(Policy.V1);
 
     public PlanService(PlanRepository plans, PlanVersionRepository versions, ScheduledTaskRepository tasks,
-            SchedulingDecisionRepository decisions, PlanningInputs inputs, Clock clock) {
+            SchedulingDecisionRepository decisions, PlanningEngine engine, Clock clock) {
         this.plans = plans;
         this.versions = versions;
         this.tasks = tasks;
         this.decisions = decisions;
-        this.inputs = inputs;
+        this.engine = engine;
         this.clock = clock;
     }
 
-    /** Works out a plan without saving anything. */
-    public Schedule preview(UUID userId) {
-        return scheduler.plan(inputs.forNewPlan(userId).input());
-    }
-
     @Transactional
-    public ActivePlan create(UUID userId, boolean acceptTradeoffs, boolean replaceCurrent) {
+    public ActivePlan create(UUID userId, PlanSnapshot snapshot, boolean acceptTradeoffs, boolean replaceCurrent) {
         Optional<Plan> current = plans.findByUserIdAndStatus(userId, PlanStatus.ACTIVE);
         if (current.isPresent()) {
             if (!replaceCurrent) {
@@ -76,8 +68,7 @@ public class PlanService {
             // Written now, so the database never sees two active plans.
             plans.flush();
         }
-        PlanSnapshot snapshot = inputs.forNewPlan(userId);
-        Schedule schedule = scheduler.plan(snapshot.input());
+        Schedule schedule = engine.plan(snapshot.input());
         if (schedule.feasibility() == Feasibility.INFEASIBLE) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "PLAN_INFEASIBLE",
                     "The required work does not fit your time. Add hours, move the date or mark topics as done.");
@@ -203,6 +194,14 @@ public class PlanService {
         }
         task.ifPresent(found -> found.moveTo(TaskStatus.DONE, clock.instant()));
         return task.map(ScheduledTask::getId);
+    }
+
+    /** Finishes a planned test if it is still open in the current plan. An update may have moved or dropped it. */
+    @Transactional
+    public void finishTest(UUID userId, UUID taskId) {
+        plans.lockActive(userId);
+        tasks.findEditable(taskId, userId).filter(task -> task.getStatus() == TaskStatus.PENDING)
+                .ifPresent(task -> task.moveTo(TaskStatus.DONE, clock.instant()));
     }
 
     /** The tasks of the active plan in date order, or none without a plan. */

@@ -1,0 +1,140 @@
+import { execFileSync } from 'node:child_process';
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+/** Changes the local database directly, only to make days pass. */
+function sql(statement: string): string {
+  return execFileSync(
+    'docker', ['compose', 'exec', '-T', 'postgres', 'psql', '-tA', '-U', 'preppilot', 'preppilot', '-c', statement],
+    { cwd: '..', encoding: 'utf8' },
+  ).trim();
+}
+
+async function expectAccessible(page: Page) {
+  await page.waitForLoadState('networkidle');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => `${page.url()} ${id}: ${nodes[0]?.html}`)).toEqual([]);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(0);
+}
+
+async function register(page: Page): Promise<string> {
+  const email = `e2e-${crypto.randomUUID()}@example.com`;
+  await page.goto('/register');
+  await page.getByLabel('Name').fill('Asha');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('correct-horse-9');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome, Asha' })).toBeVisible();
+  return email;
+}
+
+/** The critical scenario of section 18.3 of the specification. */
+test('a candidate goes from sign-up to an updated plan', async ({ page, browser }) => {
+  const email = await register(page);
+
+  await test.step('sets 50 days, four hours a day, Java and SDE-1', async () => {
+    await page.getByRole('link', { name: 'Set your goal' }).click();
+    await page.getByLabel('Role you want').fill('SDE-1');
+    await page.getByLabel('Language').fill('Java');
+    const target = new Date(Date.now() + 49 * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    await page.getByLabel('Interview date').fill(target);
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Save and set hours' }).click();
+    for (const day of ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']) {
+      await page.locator(`#${day}`).fill('240');
+    }
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Save and set preferences' }).click();
+    await page.getByRole('button', { name: 'Save and rate topics' }).click();
+    await expect(page.getByRole('button', { name: 'Save topics' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Save topics' }).click();
+    await expect(page).toHaveURL(/plan\/new/);
+  });
+
+  await test.step('takes the optional first test', async () => {
+    await page.getByRole('link', { name: 'Tests' }).click();
+    await page.getByRole('button', { name: 'Start the test' }).click();
+    await expect(page.getByRole('heading', { name: 'First check' })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Yes, solved' }).click();
+    await expect(page.getByRole('button', { name: 'Question 1, solved' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Question 1, solved' })).toBeVisible();
+    await page.getByRole('button', { name: 'Finish the test' }).click();
+    await page.getByRole('button', { name: 'Finish anyway' }).click();
+    await expect(page.getByRole('heading', { name: 'By topic' })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  await test.step('reviews whether it fits and starts the plan', async () => {
+    await page.goto('/plan/new');
+    await expect(page.getByText(/Your plan uses/)).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Start this plan' }).click();
+    await expect(page.getByRole('heading', { name: /^Today/ })).toBeVisible();
+  });
+
+  await test.step('records questions with different outcomes', async () => {
+    const untried = sql(`select id from questions where status = 'ACTIVE' and id not in (select question_id
+      from question_attempts a join users u on u.id = a.user_id where u.email = '${email}') order by id limit 3`);
+    const outcomes = ['On my own', 'With hints', 'Not solved'];
+    for (const [index, id] of untried.split('\n').entries()) {
+      const outcome = outcomes[index] ?? '';
+      await page.goto(`/questions/${id}`);
+      if (outcome === 'With hints') await page.getByRole('button', { name: 'Show the first hint' }).click();
+      await page.getByText(outcome, { exact: true }).click();
+      await expectAccessible(page);
+      await page.getByRole('button', { name: 'Save result' }).click();
+      await expect(page.getByText(/Saved\. Its next revision/)).toBeVisible();
+    }
+    await page.goto('/progress');
+    await expect(page.getByText('questions tried')).toContainText('4');
+    await expectAccessible(page);
+    await page.goto('/revision');
+    await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  await test.step('misses work and accepts an updated plan', async () => {
+    sql(`update scheduled_tasks set date = date - 4 where plan_version_id in (select v.id from plan_versions v
+      join plans p on p.id = v.plan_id join users u on u.id = p.user_id where u.email = '${email}')`);
+    await page.goto('/home');
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'See an updated plan' }).click();
+    await expect(page.getByRole('button', { name: 'Use this plan' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Use this plan' }).click();
+    await expect(page.getByRole('heading', { name: 'Earlier updates' })).toBeVisible();
+    await expectAccessible(page);
+    const versions = sql(`select string_agg(v.status, ',' order by v.version_number) from plan_versions v
+      join plans p on p.id = v.plan_id join users u on u.id = p.user_id where u.email = '${email}'`);
+    expect(versions).toBe('SUPERSEDED,ACTIVE');
+  });
+
+  await test.step('keeps the plan from everyone else', async () => {
+    const plan = (await (await page.request.get('/api/v1/plans/active')).json()) as { id: string };
+    const stranger = await browser.newContext();
+    const other = await stranger.newPage();
+    await register(other);
+    expect((await other.request.get(`/api/v1/plans/${plan.id}/tasks`)).status()).toBe(404);
+    await stranger.close();
+  });
+
+  await test.step('works on a phone', async () => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const path of ['/home', '/plan', '/revision', '/questions', '/tests', '/progress', '/account']) {
+      await page.goto(path);
+      await expectAccessible(page);
+    }
+  });
+});
+
+test('the pages before sign-in are accessible', async ({ page }) => {
+  for (const path of ['/', '/login', '/register', '/forgot-password']) {
+    await page.goto(path);
+    await expectAccessible(page);
+  }
+});

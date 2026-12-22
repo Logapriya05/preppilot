@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
 import { usePlan } from '../plan/plan';
 import { type Topic, useTopics } from '../questions/catalog';
@@ -64,6 +64,7 @@ export function TopicsPage() {
         Weak topics get more practice, comfortable ones get less, and finished ones are left out. This is only a
         starting point.
       </p>
+      <p className="hint-line">Not sure? Save this, then <Link to="/tests">take a short test</Link> before you make your plan.</p>
       <Loaded query={topics}>
         {(list) => <Loaded query={ratings}>{(saved) => <RatingsForm topics={list} saved={saved} />}</Loaded>}
       </Loaded>

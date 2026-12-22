@@ -16,7 +16,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
-/** Cookie sessions with CSRF protection. See docs/decisions/0002-cookie-sessions.md. */
+/** Cookie sessions with CSRF protection. See decision 2 in docs/decisions. */
 @Configuration
 public class SecurityConfig {
 

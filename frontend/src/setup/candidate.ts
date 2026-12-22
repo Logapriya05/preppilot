@@ -24,6 +24,7 @@ export interface Preferences {
   includeAssessments: boolean;
   dailyQuestionTarget: number;
   maxHardPerDay: number;
+  breakMinutesPerHour: number;
 }
 
 export interface NewException {

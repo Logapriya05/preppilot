@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
-import { type Preview, useCreatePlan, usePlan, usePreview } from './plan';
+import { type Profile, useProfile } from '../setup/candidate';
+import { longDate } from '../setup/format';
+import { type Basis, type Preview, useCreatePlan, usePlan, usePreview } from './plan';
 import { findingText } from './text';
 
 const TITLES = {
@@ -23,8 +25,44 @@ function Bar({ label, minutes, longest, kind }: { label: string; minutes: number
   );
 }
 
+const BASIS: Record<Basis, string> = {
+  LEVEL: 'your overall level, because you said nothing else about them',
+  OWN_RATING: 'your own rating, which no result confirms yet',
+  RATING_AND_RESULTS: 'your rating and your results together',
+  RESULTS: 'your results',
+};
+const LEVEL = { BEGINNER: 'beginner', INTERMEDIATE: 'intermediate', ADVANCED: 'advanced' };
+
+/** Shows the answers behind the plan, so a wrong one is noticed before the plan is used. */
+function Behind({ preview, profile }: { preview: Preview; profile: Profile | null | undefined }) {
+  return (
+    <section className="day">
+      <h2>What this is based on</h2>
+      <ul className="findings">
+        {profile && (
+          <li>
+            {profile.targetRole} interviews in {profile.language}. You call yourself {LEVEL[profile.selfRatedLevel]} overall.{' '}
+            <Link to="/setup/goal">Change</Link>
+          </li>
+        )}
+        <li>{longDate(preview.from)} to {longDate(preview.to)}, with your interview on the last day.</li>
+        {(Object.entries(preview.basis) as [Basis, number][]).map(([basis, topics]) => (
+          <li key={basis}>
+            {topics === 1 ? 'One topic starts' : `${topics} topics start`} from {BASIS[basis]}.
+          </li>
+        ))}
+        <li>
+          About {inHours(preview.revisionMinutes)} of revision
+          {preview.testMinutes > 0 && ` and ${inHours(preview.testMinutes)} of timed tests`} come on top of the topics.
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 function Review({ preview, replacing }: { preview: Preview; replacing: boolean }) {
   const create = useCreatePlan();
+  const profile = useProfile();
   const navigate = useNavigate();
   const longest = Math.max(preview.availableMinutes, preview.requiredMinutes, preview.wantedMinutes);
   const possible = preview.feasibility !== 'INFEASIBLE';
@@ -46,6 +84,7 @@ function Review({ preview, replacing }: { preview: Preview; replacing: boolean }
           {preview.findings.map((finding) => <li key={finding.code + finding.subject}>{findingText(finding)}</li>)}
         </ul>
       )}
+      <Behind preview={preview} profile={profile.data} />
       <p className="small-print">
         Learning and solving times are estimates. The plan keeps a tenth of each day free unless it says otherwise.
       </p>

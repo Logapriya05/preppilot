@@ -33,6 +33,10 @@ jobs:
   journey:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
+    env: # The AI is on but its address leads nowhere, to test that everything else keeps working.
+      PREPPILOT_AI_KEY: not-a-key
+      PREPPILOT_AI_URL: http://localhost:9
+      AI_DOWN: 1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

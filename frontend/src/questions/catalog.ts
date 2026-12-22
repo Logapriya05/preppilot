@@ -34,6 +34,9 @@ export interface QuestionDetail {
     estimatedMinutes: number;
     sourceUrl: string | null;
     attribution: string;
+    inputLimits: string | null;
+    editorialUrl: string | null;
+    prerequisiteQuestionId: string | null;
   };
 }
 

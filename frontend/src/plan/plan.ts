@@ -5,6 +5,10 @@ import type { Difficulty } from '../questions/catalog';
 export type TaskStatus = 'PENDING' | 'DONE' | 'SKIPPED';
 export type Feasibility = 'FEASIBLE' | 'FEASIBLE_WITH_TRADEOFFS' | 'INFEASIBLE';
 
+export type SkipReason = 'NO_TIME' | 'TOO_HARD' | 'KNOWN_ALREADY' | 'OTHER';
+/** What the starting level of a topic rests on. */
+export type Basis = 'LEVEL' | 'OWN_RATING' | 'RATING_AND_RESULTS' | 'RESULTS';
+
 export interface Finding {
   code: string;
   amount: number;
@@ -14,11 +18,17 @@ export interface Finding {
 export interface Preview {
   feasibility: Feasibility;
   findings: Finding[];
+  from: string;
+  to: string;
   availableMinutes: number;
   requiredMinutes: number;
   wantedMinutes: number;
+  revisionMinutes: number;
+  testMinutes: number;
   plannedMinutes: number;
   questions: number;
+  /** Number of topics by what their starting level rests on. */
+  basis: Partial<Record<Basis, number>>;
 }
 
 export interface Version {
@@ -51,6 +61,7 @@ export interface Task {
   difficulty: Difficulty | null;
   estimatedMinutes: number;
   status: TaskStatus;
+  skipReason: SkipReason | null;
   pinned: boolean;
   reasons: string[];
 }
@@ -101,11 +112,13 @@ export function useCreatePlan() {
   });
 }
 
+type TaskChange = { status: TaskStatus; reason?: SkipReason } | { pinned: boolean };
+
 /** Changes one task and puts the server's answer straight into the list. */
 export function useTaskChange(planId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, change }: { id: string; change: { status: TaskStatus } | { pinned: boolean } }) =>
+    mutationFn: ({ id, change }: { id: string; change: TaskChange }) =>
       'status' in change
         ? api<Task>('PATCH', `/tasks/${id}/status`, change)
         : api<Task>('POST', `/tasks/${id}/pin`, change),

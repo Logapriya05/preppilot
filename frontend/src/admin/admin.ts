@@ -88,3 +88,29 @@ export const useSaveQuestion = (saved?: AdminQuestion) =>
 
 export const useImportQuestions = () =>
   useCatalogueChange((questions: unknown[]) => api<{ imported: number }>('POST', '/admin/questions/import', { questions }));
+
+export const ACTIONS = {
+  ACCOUNT_CREATED: 'Account created',
+  ACCOUNT_DELETED: 'Account deleted',
+  PASSWORD_RESET: 'Password reset',
+  PLAN_CREATED: 'Plan started',
+  PLAN_UPDATED: 'Plan updated',
+  TOPIC_SAVED: 'Topic saved',
+  QUESTION_SAVED: 'Question saved',
+  QUESTION_ARCHIVED: 'Question archived',
+};
+
+export interface AuditEvent {
+  at: string;
+  action: keyof typeof ACTIONS;
+  subject: string;
+  /** Missing once that account is deleted. */
+  actorId: string | null;
+}
+
+export const useHistory = (page: number) =>
+  useQuery({
+    queryKey: ['admin', 'history', page],
+    queryFn: () => api<Page<AuditEvent>>('GET', `/admin/audit?page=${page}&size=50`),
+    placeholderData: keepPreviousData,
+  });

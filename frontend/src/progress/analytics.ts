@@ -47,6 +47,13 @@ export interface Week {
   tasksMissed: number;
 }
 
+/** One of the last 14 days. */
+export interface Day {
+  date: string;
+  attempts: number;
+  solved: number;
+}
+
 export const useOverview = () =>
   useQuery({ queryKey: ['analytics', 'overview'], queryFn: () => api<Overview>('GET', '/analytics/overview') });
 
@@ -56,10 +63,10 @@ export const useTopicProgress = () =>
     queryFn: async () => (await api<{ topics: TopicProgress[] }>('GET', '/analytics/topics')).topics,
   });
 
-export const useWeeks = () =>
+export const useTrends = () =>
   useQuery({
     queryKey: ['analytics', 'trends'],
-    queryFn: async () => (await api<{ weeks: Week[] }>('GET', '/analytics/trends')).weeks,
+    queryFn: () => api<{ weeks: Week[]; days: Day[] }>('GET', '/analytics/trends'),
   });
 
 export const useTopicHistory = (topicId: string) =>

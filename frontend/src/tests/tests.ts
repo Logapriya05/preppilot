@@ -14,6 +14,7 @@ export interface TestItem {
   estimatedMinutes: number;
   solved: boolean | null;
   elapsedSeconds: number | null;
+  confidence: number | null;
 }
 
 export interface Test {
@@ -104,7 +105,7 @@ function useTestChange<T>(id: string, send: (value: T) => Promise<Test>) {
 }
 
 export const useAnswerTest = (id: string) =>
-  useTestChange(id, ({ position, ...body }: { position: number; solved: boolean; elapsedSeconds: number }) =>
+  useTestChange(id, ({ position, ...body }: { position: number; solved: boolean; elapsedSeconds: number; confidence?: number }) =>
     api<Test>('PUT', `/assessments/${id}/answers/${position}`, body),
   );
 

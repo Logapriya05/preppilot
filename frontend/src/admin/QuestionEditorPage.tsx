@@ -44,6 +44,9 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
           attribution: text('attribution'),
           licence: text('licence'),
           verifiedOn,
+          inputLimits: text('inputLimits') || null,
+          editorialUrl: text('editorialUrl') || null,
+          prerequisiteQuestionId: text('prerequisiteQuestionId') || null,
           status,
         },
       },
@@ -62,6 +65,7 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
         <NameAndId name="title" label="Title" maxLength={120} maxIdLength={80} error={save.error} />
       )}
       <TextArea id="statement" label="Statement" required maxLength={4000} rows={8} defaultValue={content?.statement} error={error('statement')} />
+      <TextArea id="inputLimits" label="Limits of the input (optional)" maxLength={1000} rows={2} defaultValue={content?.inputLimits ?? ''} error={error('inputLimits')} />
       <Choice
         name="difficulty" legend="Difficulty" value={content?.difficulty ?? 'EASY'}
         options={[{ value: 'EASY', label: 'Easy' }, { value: 'MEDIUM', label: 'Medium' }, { value: 'HARD', label: 'Hard' }]}
@@ -107,6 +111,16 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
       <div className="pair">
         <Field id="attribution" label="Made by" required maxLength={200} defaultValue={content?.attribution ?? 'PrepPilot'} error={error('attribution')} />
         <Field id="licence" label="Permission to use it" required maxLength={200} defaultValue={content?.licence} hint="For example, “Own work” or “Link only”." error={error('licence')} />
+      </div>
+      <div className="pair">
+        <Field
+          id="editorialUrl" label="Address of an explanation (optional)" type="url" pattern="https://.*" title="An address that starts with https://"
+          maxLength={500} placeholder="https://" defaultValue={content?.editorialUrl ?? ''} error={error('editorialUrl')}
+        />
+        <Field
+          id="prerequisiteQuestionId" label="Question to do first (optional)" maxLength={80} defaultValue={content?.prerequisiteQuestionId ?? ''}
+          hint="Its ID, which is the last part of its address." error={error('prerequisiteQuestionId')}
+        />
       </div>
       <div className="source-check">
         <Field

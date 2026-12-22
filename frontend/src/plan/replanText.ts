@@ -36,7 +36,20 @@ export function changeTitle(change: Change): string {
   return change.type === 'ASSESSMENT' ? 'Timed test' : (change.questionTitle ?? '');
 }
 
-export function facts({ summary }: Proposal): string[] {
+/** Changes with a cause of their own, and those that only make room for them. */
+function split({ changes }: Proposal): string[] {
+  const changed = changes.filter((change) => change.kind !== 'KEPT');
+  const toFit = changed.filter((change) => change.reason === 'MADE_TO_FIT').length;
+  const caused = changed.length - toFit;
+  if (caused === 0 || toFit === 0) return [];
+  return [
+    `${caused} ${caused === 1 ? 'change follows' : 'changes follow'} from what happened. ` +
+      `${toFit === 1 ? 'The other one makes' : `The other ${toFit} make`} the rest fit around ${caused === 1 ? 'it' : 'them'}.`,
+  ];
+}
+
+export function facts(proposal: Proposal): string[] {
+  const { summary } = proposal;
   const list: string[] = [];
   if (summary.deadlineBefore) {
     list.push(`Your interview moved from ${longDate(summary.deadlineBefore)} to ${longDate(summary.deadline)}.`);
@@ -49,5 +62,5 @@ export function facts({ summary }: Proposal): string[] {
   }
   if (summary.weakerTopics.length > 0) list.push(`Needs more work: ${summary.weakerTopics.join(', ')}.`);
   if (summary.strongerTopics.length > 0) list.push(`Going well: ${summary.strongerTopics.join(', ')}.`);
-  return list;
+  return [...list, ...split(proposal)];
 }

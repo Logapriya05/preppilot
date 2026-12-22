@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { Choice } from '../components/Choice';
+import { ConfidenceOptions } from '../components/ConfidenceOptions';
+import { useAiMistake, useAiStatus } from './ai';
 import { type Mistake, MISTAKES, type Outcome, OUTCOMES, useRecordAttempt } from './results';
 import { clock, useTimer } from './timer';
 
@@ -19,6 +21,10 @@ export function ResultForm({ questionId, hintsUsed, solutionSeen }: Props) {
   const timer = useTimer(questionId);
   const record = useRecordAttempt();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const aiOn = useAiStatus().data?.available;
+  const sort = useAiMistake();
+  const [mistake, setMistake] = useState('');
+  const [note, setNote] = useState('');
   const [chosen, setChosen] = useState<Outcome | ''>('');
   const options = OUTCOMES.filter((option) => possible(option.value, hintsUsed, solutionSeen));
   const outcome = options.some((option) => option.value === chosen) ? chosen : '';
@@ -30,16 +36,20 @@ export function ResultForm({ questionId, hintsUsed, solutionSeen }: Props) {
     const text = (name: string) => (form.get(name) as string | null)?.trim() || undefined;
     record.mutate(
       {
-        requestId, questionId, outcome, hintsUsed,
+        requestId, questionId, outcome, hintsUsed, solutionSeen,
+        startedAt: timer.firstStarted,
         elapsedSeconds: timer.seconds || undefined,
         confidence: Number(text('confidence')) || undefined,
-        mistake: text('mistake') as Mistake | undefined,
-        note: text('note'),
+        mistake: (mistake as Mistake) || undefined,
+        note: note.trim() || undefined,
       },
       {
         onSuccess: () => {
           setRequestId(crypto.randomUUID());
           setChosen('');
+          setMistake('');
+          setNote('');
+          sort.reset();
           timer.reset();
         },
       },
@@ -68,16 +78,12 @@ export function ResultForm({ questionId, hintsUsed, solutionSeen }: Props) {
                 <label htmlFor="confidence">How sure do you feel? (optional)</label>
                 <select id="confidence" name="confidence" defaultValue="">
                   <option value="">No answer</option>
-                  <option value="1">1, guessing</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5, could teach it</option>
+                  <ConfidenceOptions />
                 </select>
               </div>
               <div className="field">
                 <label htmlFor="mistake">What went wrong? (optional)</label>
-                <select id="mistake" name="mistake" defaultValue="">
+                <select id="mistake" value={mistake} onChange={(event) => setMistake(event.target.value)}>
                   <option value="">Nothing</option>
                   {Object.entries(MISTAKES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
@@ -85,7 +91,21 @@ export function ResultForm({ questionId, hintsUsed, solutionSeen }: Props) {
             </div>
             <div className="field">
               <label htmlFor="note">Note to yourself (optional)</label>
-              <textarea id="note" name="note" rows={3} maxLength={1000} />
+              <textarea id="note" rows={3} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
+              {aiOn && note.trim() && (
+                <button
+                  type="button" className="link" disabled={sort.isPending}
+                  onClick={() => sort.mutate(note.trim(), { onSuccess: (answer) => setMistake(answer.mistake) })}
+                >
+                  {sort.isPending ? 'Thinking…' : 'Let the AI pick what went wrong'}
+                </button>
+              )}
+              {sort.error && <p className="alert" role="alert">{sort.error.message}</p>}
+              {sort.data && (
+                <p role="status">
+                  The AI picked “{MISTAKES[sort.data.mistake]}”: {sort.data.reason} Change it above if that’s wrong.
+                </p>
+              )}
             </div>
           </>
         )}

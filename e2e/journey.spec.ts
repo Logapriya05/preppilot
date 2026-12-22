@@ -59,6 +59,7 @@ test('a candidate goes from sign-up to an updated plan', async ({ page, browser 
     await expect(page.getByRole('heading', { name: 'First check' })).toBeVisible();
     await page.waitForTimeout(1500);
     await expectAccessible(page);
+    await page.getByLabel('How sure do you feel? (optional)').selectOption('4');
     await page.getByRole('button', { name: 'Yes, solved' }).click();
     await expect(page.getByRole('button', { name: 'Question 1, solved' })).toBeVisible();
     await page.reload();
@@ -101,6 +102,23 @@ test('a candidate goes from sign-up to an updated plan', async ({ page, browser 
     await expectAccessible(page);
     await page.goto('/revision');
     await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  await test.step('gets on without the AI when it cannot be reached', async () => {
+    // Needs a server whose AI address leads nowhere, as in CI.
+    if (!process.env.AI_DOWN) return;
+    await page.goto(`/questions/${sql("select id from questions where status = 'ACTIVE' order by id desc limit 1")}`);
+    await page.getByRole('button', { name: 'Give me a hint' }).click();
+    await expect(page.getByRole('alert')).toContainText('Everything else still works');
+    await expect(page.getByRole('radio', { name: 'On my own' })).toBeEnabled();
+  });
+
+  await test.step('skips a task and says why', async () => {
+    await page.goto('/plan');
+    await page.getByRole('button', { name: 'Skip', exact: true }).last().click();
+    await page.getByRole('button', { name: 'I know it already' }).click();
+    await expect(page.getByText(/skipped: i know it already/)).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -192,7 +210,7 @@ test('an admin adds, finds and archives a question', async ({ page }) => {
 
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['/admin/questions', '/admin/questions/new', '/admin/topics', '/admin/topics/graphs', '/admin/import']) {
+    for (const path of ['/admin/questions', '/admin/questions/new', '/admin/topics', '/admin/topics/graphs', '/admin/import', '/admin/history']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectAccessible(page);

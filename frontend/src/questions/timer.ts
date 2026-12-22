@@ -4,6 +4,8 @@ interface Saved {
   /** Milliseconds counted before the current run. */
   before: number;
   startedAt: number | null;
+  /** When the timer was first started for this attempt. */
+  first?: number;
 }
 
 const LONGEST = 6 * 3600;
@@ -39,12 +41,13 @@ export function useTimer(questionId: string) {
   const elapsed = state.before + (state.startedAt === null ? 0 : Math.max(0, now - state.startedAt));
   return {
     running: state.startedAt !== null,
+    firstStarted: state.first === undefined ? undefined : new Date(state.first).toISOString(),
     seconds: Math.min(LONGEST, Math.floor(elapsed / 1000)),
     toggle: () =>
       save(
         state.startedAt === null
-          ? { before: state.before, startedAt: Date.now() }
-          : { before: state.before + Date.now() - state.startedAt, startedAt: null },
+          ? { ...state, startedAt: Date.now(), first: state.first ?? Date.now() }
+          : { ...state, before: state.before + Date.now() - state.startedAt, startedAt: null },
       ),
     reset: () => save({ before: 0, startedAt: null }),
   };

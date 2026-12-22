@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Answers } from '../components/Answers';
+import { ConfidenceOptions } from '../components/ConfidenceOptions';
 import { Loaded } from '../components/Loaded';
 import { DIFFICULTY } from '../questions/catalog';
 import { clock } from '../questions/timer';
@@ -38,6 +39,7 @@ function useTimeSpent(testId: string, position: number): (at: number) => number 
 function RunningTest({ test }: { test: Test }) {
   const [position, setPosition] = useState(() => test.items.find((item) => item.solved === null)?.position ?? 1);
   const [confirming, setConfirming] = useState(false);
+  const [sure, setSure] = useState<{ at: number; value: string } | null>(null);
   const left = useCountdown(test.secondsLeft);
   const spent = useTimeSpent(test.id, position);
   const answer = useAnswerTest(test.id);
@@ -55,6 +57,7 @@ function RunningTest({ test }: { test: Test }) {
   }, [left, finish]);
 
   if (!item) return null;
+  const confidence = sure?.at === position ? sure.value : String(item.confidence ?? '');
   return (
     <>
       <h1>{testTitle(test)}</h1>
@@ -82,11 +85,18 @@ function RunningTest({ test }: { test: Test }) {
         </p>
         <p className="statement">{item.statement}</p>
       </article>
+      <div className="field sure">
+        <label htmlFor="sure">How sure do you feel? (optional)</label>
+        <select id="sure" value={confidence} onChange={(event) => setSure({ at: position, value: event.target.value })}>
+          <option value="">No answer</option>
+          <ConfidenceOptions />
+        </select>
+      </div>
       <Answers
         question="Did you solve it?" options={ANSWERS} disabled={answer.isPending || submit.isPending}
         onAnswer={(value) =>
           answer.mutate(
-            { position, solved: value === 'yes', elapsedSeconds: Math.max(1, spent(position)) },
+            { position, solved: value === 'yes', elapsedSeconds: Math.max(1, spent(position)), confidence: Number(confidence) || undefined },
             {
               onSuccess: (updated) => {
                 const next = updated.items.find((each) => each.solved === null);

@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
+import type { Mistake } from './results';
 
 export type Level = 'NEW' | 'SOME' | 'STRONG';
 
@@ -48,3 +49,11 @@ export const useAiComplexity = () =>
   useMutation({
     mutationFn: (body: { questionId: string; code: string }) => api<Complexity>('POST', '/ai/complexity-review', body),
   });
+
+export const useAiMistake = () =>
+  useMutation({ mutationFn: (note: string) => api<{ mistake: Mistake; reason: string }>('POST', '/ai/mistake', { note }) });
+
+export const useAiProgress = () => useMutation({ mutationFn: () => api<{ text: string }>('POST', '/ai/progress-summary') });
+
+export const useAiReasons = (taskId: string) =>
+  useMutation({ mutationFn: () => api<{ text: string }>('POST', `/ai/tasks/${taskId}/reasons`) });

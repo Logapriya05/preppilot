@@ -288,6 +288,10 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .table th:first-child { text-align: left; }
 .table thead th { font-size: 0.95rem; color: var(--muted); font-weight: 600; }
 .scroll { overflow-x: auto; }
+.table.wordy th, .table.wordy td { text-align: left; padding-right: 18px; }
+.table.wordy { max-width: none; }
+.ai-text { margin: 12px 0; }
+.field.sure { max-width: 320px; margin-bottom: 18px; }
 .mastery { margin: 20px 0 0; padding: 0; list-style: none; }
 .mastery li { display: grid; grid-template-columns: 220px minmax(0, 1fr) 210px 90px; gap: 6px 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .mastery .meter { height: 12px; border-radius: 6px; background: var(--sage-pale); }

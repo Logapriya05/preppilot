@@ -68,10 +68,27 @@ function Question({ question }: { question: QuestionDetail }) {
         <span>{content.pattern}</span>
       </p>
       <p className="statement">{content.statement}</p>
+      {content.inputLimits && (
+        <>
+          <h2>Limits</h2>
+          <p className="statement">{content.inputLimits}</p>
+        </>
+      )}
+      {content.prerequisiteQuestionId && (
+        <p>This one builds on <Link to={`/questions/${content.prerequisiteQuestionId}`}>an earlier question</Link>.</p>
+      )}
       {content.sourceUrl && (
         <p><a href={content.sourceUrl} target="_blank" rel="noreferrer">Open the original question</a></p>
       )}
       <Hints hints={content.hints} shown={hints} onShow={() => setHints(hints + 1)} />
+      {content.editorialUrl && (
+        <p>
+          <a href={content.editorialUrl} target="_blank" rel="noreferrer" onClick={() => setSolutionSeen(true)}>
+            Read a full explanation
+          </a>{' '}
+          (counts as seeing the solution)
+        </p>
+      )}
       <AiHelp
         questionId={question.id} pattern={content.pattern} hintsSeen={hints}
         onHint={() => setAiHints((count) => count + 1)} onSolution={() => setSolutionSeen(true)}

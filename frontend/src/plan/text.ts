@@ -1,4 +1,4 @@
-import type { Finding, Task } from './plan';
+import type { Finding, SkipReason, Task } from './plan';
 
 const REASONS: Record<string, string> = {
   WEAK_TOPIC: 'You said this topic is weak.',
@@ -9,10 +9,18 @@ const REASONS: Record<string, string> = {
   REVISION_DUE: 'It is time to check that you still remember it.',
   REVISION_OVERDUE: 'This revision is late, so it comes first.',
   REGULAR_TEST: 'A timed test every two weeks shows how you are doing.',
+  EVENS_OUT_DAYS: 'It was moved by a day or two to a lighter day.',
   PINNED: 'You pinned it to this day.',
 };
 
 export const reasonText = (code: string) => REASONS[code] ?? code;
+
+export const SKIP_REASONS: { value: SkipReason; label: string }[] = [
+  { value: 'NO_TIME', label: 'No time' },
+  { value: 'TOO_HARD', label: 'Too hard' },
+  { value: 'KNOWN_ALREADY', label: 'I know it already' },
+  { value: 'OTHER', label: 'Something else' },
+];
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 

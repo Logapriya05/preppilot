@@ -176,17 +176,79 @@ describe('plan', () => {
     expect(JSON.parse(call?.[1].body as string)).toMatchObject({ taskId: 't1', outcome: 'HINT_ASSISTED', hintsUsed: 1 });
   });
 
+  it('asks why a task was skipped, and points out what is due and weak', async () => {
+    routes['GET /api/v1/plans/active'] = { status: 200, body: plan };
+    routes['GET /api/v1/plans/p1/tasks'] = { status: 200, body: [task] };
+    routes['PATCH /api/v1/tasks/t1/status'] = { status: 200, body: { ...task, status: 'SKIPPED', skipReason: null } };
+    routes['GET /api/v1/analytics/overview'] = { status: 200, body: { revision: { dueToday: 1, overdue: 2, done: 0 } } };
+    routes['GET /api/v1/analytics/topics'] = {
+      status: 200,
+      body: {
+        topics: [
+          { topicId: 'graphs', name: 'Graphs', questionsTried: 1, questionsInTopic: 5, mastery: { score: 20, confidence: 'PROVISIONAL', sampleSize: 1 } },
+          { topicId: 'hashing', name: 'Hashing', questionsTried: 5, questionsInTopic: 5, mastery: { score: 80, confidence: 'GOOD', sampleSize: 5 } },
+        ],
+      },
+    };
+    open('/home');
+    expect(await screen.findByText(/Needs work: Graphs, 20 of 100, an early guess/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '3 revisions are due' })).toBeInTheDocument();
+    expect(screen.queryByText(/Needs work: Hashing/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    routes['PATCH /api/v1/tasks/t1/status'] = { status: 200, body: { ...task, status: 'SKIPPED', skipReason: 'TOO_HARD' } };
+    await userEvent.click(await screen.findByRole('button', { name: 'Too hard' }));
+    expect(await screen.findByText(/skipped: too hard/)).toBeInTheDocument();
+    const calls = fetchMock.mock.calls.filter(([, init]) => init.method === 'PATCH').map(([, init]) => JSON.parse(String(init.body)) as unknown);
+    expect(calls).toEqual([{ status: 'SKIPPED' }, { status: 'SKIPPED', reason: 'TOO_HARD' }]);
+  });
+
+  it('sends when the timer started and lets the AI pick the mistake', async () => {
+    routes['GET /api/v1/questions/q1/attempts'] = { status: 200, body: [] };
+    routes['GET /api/v1/ai/status'] = { status: 200, body: { available: true } };
+    routes['GET /api/v1/questions/q1'] = {
+      status: 200,
+      body: {
+        id: 'q1', status: 'ACTIVE',
+        content: {
+          title: 'Budget pair', statement: 'Find two items.', difficulty: 'EASY', topicIds: ['hashing'], pattern: 'Lookup', hints: [],
+          estimatedMinutes: 20, sourceUrl: null, attribution: 'PrepPilot', inputLimits: 'Up to 1000 items',
+          editorialUrl: 'https://example.com/why', prerequisiteQuestionId: 'q0',
+        },
+      },
+    };
+    routes['POST /api/v1/ai/mistake'] = { status: 200, body: { mistake: 'EDGE_CASE', reason: 'The empty list.' } };
+    routes['POST /api/v1/attempts'] = { status: 201, body: { id: 'a1' } };
+    open('/questions/q1');
+    expect(await screen.findByText('Up to 1000 items')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'an earlier question' })).toHaveAttribute('href', '/questions/q0');
+    await userEvent.click(screen.getByRole('button', { name: 'Start the timer' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Read a full explanation' }));
+    expect(screen.queryByRole('radio', { name: 'On my own' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'With the solution' }));
+    await userEvent.type(screen.getByLabelText('Note to yourself (optional)'), 'Forgot the empty list');
+    await userEvent.click(screen.getByRole('button', { name: 'Let the AI pick what went wrong' }));
+    expect(await screen.findByText(/The AI picked “Missed an edge case”/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save result' }));
+    expect(await screen.findByText(/Saved\. Its next revision/)).toBeInTheDocument();
+    const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/attempts') && !url.includes('q1'));
+    const body = JSON.parse(String(call?.[1].body)) as Record<string, unknown>;
+    expect(body).toMatchObject({ solutionSeen: true, mistake: 'EDGE_CASE', note: 'Forgot the empty list' });
+    expect(Date.parse(String(body.startedAt))).toBeLessThanOrEqual(Date.now());
+  });
+
   it('explains an impossible plan and does not offer to start it', async () => {
     routes['POST /api/v1/plans/feasibility'] = {
       status: 200,
       body: {
         feasibility: 'INFEASIBLE', findings: [{ code: 'REQUIRED_WORK_DOES_NOT_FIT', amount: 610, subject: null }],
         availableMinutes: 180, requiredMinutes: 1200, wantedMinutes: 2500, plannedMinutes: 0, questions: 0,
+        from: '2026-03-02', to: '2026-03-04', revisionMinutes: 300, testMinutes: 90, basis: { LEVEL: 12, OWN_RATING: 1 },
       },
     };
     open('/plan/new');
     expect(await screen.findByText(/need about 11 more hours/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /plan/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/One topic starts from your own rating, which no result confirms yet/)).toBeInTheDocument();
   });
 
   it('shows hints one at a time and then no longer offers an unaided result', async () => {
@@ -309,7 +371,7 @@ describe('plan', () => {
       },
     };
     routes['GET /api/v1/analytics/trends'] = {
-      status: 200, body: { weeks: [{ from: '2026-03-02', counts, tasksDone: 0, tasksMissed: 0 }] },
+      status: 200, body: { weeks: [{ from: '2026-03-02', counts, tasksDone: 0, tasksMissed: 0 }], days: [{ date: '2026-03-04', attempts: 1, solved: 1 }] },
     };
     routes['GET /api/v1/analytics/trends?topic=hashing'] = {
       status: 200,
@@ -319,6 +381,7 @@ describe('plan', () => {
     expect(await screen.findByText(/early guess, 1 of 5 tried/)).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: /1 on my own, 0 with help, 0 not solved/ })).toBeInTheDocument();
     expect(screen.getByText('Missed an edge case')).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'Wed, 4 March 2026 1 1', hidden: true })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Over time, Hashing' }));
     expect(await screen.findByRole('img', { name: 'Score from 40 on 2 Mar to 60 on 5 Mar' })).toBeInTheDocument();
   });
@@ -374,6 +437,7 @@ describe('admin', () => {
       title: 'Zero sum', statement: 'Find it.', difficulty: 'EASY', topicIds: ['hashing', 'graphs'], pattern: 'Counting',
       hints: ['Count.', 'Add.'], estimatedMinutes: 20, reviewMinutes: 5, sourceType: 'ORIGINAL', sourceUrl: null,
       attribution: 'PrepPilot', licence: 'Own work', verifiedOn: '2026-01-01',
+      inputLimits: 'Up to 1000', editorialUrl: null, prerequisiteQuestionId: null,
     },
   };
   const sent = (method: string, path: string) => {
@@ -431,6 +495,16 @@ describe('admin', () => {
         prerequisites: ['hashing'],
       },
     });
+  });
+
+  it('lists changes and names no account', async () => {
+    routes['GET /api/v1/admin/audit?page=0&size=50'] = {
+      status: 200,
+      body: { items: [{ at: '2026-03-04T10:00:00Z', action: 'ACCOUNT_DELETED', subject: 'u1', actorId: null }], page: 0, totalItems: 1, totalPages: 1 },
+    };
+    open('/admin/history');
+    expect(await screen.findByRole('row', { name: /Account deleted u1 A deleted account/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Older' })).toBeDisabled();
   });
 
   it('explains what is wrong with an import', async () => {

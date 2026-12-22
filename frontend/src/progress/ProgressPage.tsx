@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
+import { useAiProgress } from '../questions/ai';
+import { AiText } from '../questions/AiText';
 import { DIFFICULTY } from '../questions/catalog';
 import { MISTAKES } from '../questions/results';
-import { type Overview, type TopicProgress, useOverview, useTopicProgress, useWeeks } from './analytics';
+import { type Overview, type TopicProgress, useOverview, useTopicProgress, useTrends } from './analytics';
+import { DaysTable } from './DaysTable';
 import { ScoreTrend } from './ScoreTrend';
 import { WeeksChart } from './WeeksChart';
 
@@ -127,7 +130,8 @@ function Mistakes({ mistakes }: { mistakes: Overview['mistakes'] }) {
 export function ProgressPage() {
   const overview = useOverview();
   const topics = useTopicProgress();
-  const weeks = useWeeks();
+  const trends = useTrends();
+  const inWords = useAiProgress();
   return (
     <>
       <h1>Your progress</h1>
@@ -135,6 +139,7 @@ export function ProgressPage() {
         {(data) => (
           <>
             <Summary data={data} />
+            {data.questions > 0 && <AiText label="Let the AI sum this up" request={inWords} />}
             {data.questions === 0 && (
               <p className="lead">
                 Nothing recorded yet. <Link to="/questions">Pick a question</Link> and save how it went.
@@ -145,7 +150,7 @@ export function ProgressPage() {
       </Loaded>
       <section className="day">
         <h2>Attempts each week</h2>
-        <Loaded query={weeks}>{(data) => <WeeksChart weeks={data} />}</Loaded>
+        <Loaded query={trends}>{(data) => <><WeeksChart weeks={data.weeks} /><DaysTable days={data.days} /></>}</Loaded>
       </section>
       <section className="day">
         <h2>Topics</h2>

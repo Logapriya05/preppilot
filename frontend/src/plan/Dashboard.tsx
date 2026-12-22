@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
+import { useOverview, useTopicProgress } from '../progress/analytics';
 import { longDate } from '../setup/format';
 import { type Plan, type Task, useTasks } from './plan';
 import { useSuggestion } from './replan';
@@ -17,6 +18,41 @@ function Suggestion({ planId }: { planId: string }) {
     <p className="alert suggestion">
       {SUGGESTION[trigger]} <Link to="/plan/update">See an updated plan</Link>
     </p>
+  );
+}
+
+/** Scores below this are worth pointing out. */
+const WEAK = 50;
+
+/** Extras from the results. The plan above works without them, so nothing shows while they load or fail. */
+function FromResults() {
+  const { data: overview } = useOverview();
+  const { data: topics } = useTopicProgress();
+  const due = overview ? overview.revision.dueToday + overview.revision.overdue : 0;
+  const weak = (topics ?? [])
+    .flatMap(({ topicId, name, mastery }) => (mastery && mastery.score < WEAK ? [{ topicId, name, ...mastery }] : []))
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 3);
+  if (due === 0 && weak.length === 0) return null;
+  return (
+    <section className="day">
+      <h2>From your results</h2>
+      <ul className="findings">
+        {due > 0 && (
+          <li><Link to="/revision">{due === 1 ? '1 revision is due' : `${due} revisions are due`}</Link></li>
+        )}
+        {weak.map((topic) => (
+          <li key={topic.topicId}>
+            Needs work: {topic.name}, {topic.score} of 100{topic.confidence === 'PROVISIONAL' && ', an early guess'}
+          </li>
+        ))}
+      </ul>
+      {weak.length > 0 && (
+        <p className="small-print">
+          Topic scores are estimates from what you report. <Link to="/progress">See how they add up</Link>
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -48,6 +84,7 @@ function Today({ plan, tasks }: { plan: Plan; tasks: Task[] }) {
           <TaskList planId={plan.id} tasks={late} />
         </section>
       )}
+      <FromResults />
       <p className="after"><Link to="/plan">See the whole plan</Link></p>
     </>
   );

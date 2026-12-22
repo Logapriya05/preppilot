@@ -19,6 +19,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
       includeAssessments: form.get('includeAssessments') === 'yes',
       dailyQuestionTarget: Number(form.get('dailyQuestionTarget')),
       maxHardPerDay: Number(form.get('maxHardPerDay')),
+      breakMinutesPerHour: Number(form.get('breakMinutesPerHour')),
     };
     save.mutate(preferences, { onSuccess: () => void navigate('/setup/topics') });
   }
@@ -45,6 +46,10 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
           { value: 'STANDARD', label: 'Regularly', note: 'A mix of both' },
           { value: 'FREQUENT', label: 'Often', note: 'Remember more, cover less' },
         ]}
+      />
+      <Field
+        id="breakMinutesPerHour" label="Minutes of break in every study hour" type="number" min={0} max={20} required
+        defaultValue={saved.breakMinutesPerHour} hint="Your plan leaves this time free." error={fieldError(save.error, 'breakMinutesPerHour')}
       />
       <Choice
         name="includeAssessments" legend="Include timed tests?" value={saved.includeAssessments ? 'yes' : 'no'}

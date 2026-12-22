@@ -46,6 +46,8 @@ export interface NewAttempt {
   taskId?: string;
   outcome: Outcome;
   hintsUsed: number;
+  startedAt?: string;
+  solutionSeen?: boolean;
   elapsedSeconds?: number;
   confidence?: number;
   mistake?: Mistake;

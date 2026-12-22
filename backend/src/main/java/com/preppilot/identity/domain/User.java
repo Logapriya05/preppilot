@@ -60,6 +60,16 @@ public class User {
         return user;
     }
 
+    public void rename(String newName, Instant now) {
+        displayName = newName.strip();
+        updatedAt = now;
+    }
+
+    public void changePassword(String newHash, Instant now) {
+        passwordHash = newHash;
+        updatedAt = now;
+    }
+
     /** Emails are stored in lower case, so the unique constraint also catches case variants. */
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);

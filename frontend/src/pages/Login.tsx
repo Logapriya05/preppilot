@@ -23,6 +23,7 @@ export function Login() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      <p><Link to="/forgot-password">Forgot your password?</Link></p>
       <p>
         New here? <Link to="/register">Create your account</Link>
       </p>

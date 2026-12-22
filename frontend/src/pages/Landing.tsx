@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom';
-import { useAccount } from '../auth/account';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { forgetAccount, useAccount } from '../auth/account';
 import { CoursePicture } from '../components/CoursePicture';
 import { Logo } from '../components/Logo';
 
@@ -30,8 +32,19 @@ const CHANGES = [
   },
 ];
 
+function DeletedNotice() {
+  const client = useQueryClient();
+  useEffect(() => forgetAccount(client), [client]);
+  return (
+    <p className="deleted" role="status">
+      Your account and its data have been deleted.
+    </p>
+  );
+}
+
 export function Landing() {
   const account = useAccount();
+  const { state } = useLocation() as { state: { accountDeleted?: boolean } | null };
   const start = account.data
     ? { to: '/home', label: 'Open your plan' }
     : { to: '/register', label: 'Create your account' };
@@ -46,6 +59,7 @@ export function Landing() {
       </header>
 
       <main>
+        {state?.accountDeleted && <DeletedNotice />}
         <section className="hero">
           <div className="hero-text">
             <h1>A DSA plan that changes course when you do</h1>

@@ -9,8 +9,8 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 | Module | Responsibility | State |
 | --- | --- | --- |
 | `shared` | Errors, security setup, clock, request IDs | Built |
-| `identity` | Accounts and sessions | Built, without password reset |
-| `candidate` | Profile, preferences, availability | Phase 2 |
+| `identity` | Accounts and sessions | Built |
+| `candidate` | Profile, preferences, availability | Built |
 | `catalog` | Topics, prerequisites, questions | Phase 3 |
 | `scheduler` | Plain Java planning engine, no Spring or database | Phase 4 |
 | `planning` | Plans, versions, tasks | Phase 5 |

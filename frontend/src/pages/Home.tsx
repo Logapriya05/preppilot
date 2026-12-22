@@ -1,37 +1,64 @@
-import { useAccount, useLogout } from '../auth/account';
-import { Logo } from '../components/Logo';
+import { Link } from 'react-router-dom';
+import { useAccount } from '../auth/account';
+import { Loaded } from '../components/Loaded';
+import { type Setup, useSetup } from '../setup/candidate';
+import { hours, longDate } from '../setup/format';
+
+function Summary({ setup }: { setup: Setup }) {
+  const hoursSet = setup.studyDays > 0;
+  return (
+    <>
+      {setup.goalSet && setup.targetDate && hoursSet ? (
+        <section className="time-left">
+          <p>
+            <strong>{Math.round(setup.totalMinutes / 60).toLocaleString('en')}</strong> hours to study
+          </p>
+          <p>
+            <strong>{setup.studyDays}</strong> study {setup.studyDays === 1 ? 'day' : 'days'} until{' '}
+            {longDate(setup.targetDate)}
+          </p>
+        </section>
+      ) : (
+        <p className="lead">
+          {setup.goalSet
+            ? 'Your goal is saved. Add your weekly hours to see how much time you have.'
+            : 'Start with your goal and the hours you can really give it.'}
+        </p>
+      )}
+      {setup.crowdedDay && (
+        <p className="alert">
+          {setup.crowdedDay.questions} questions a day may not fit your shortest study day of{' '}
+          {hours(setup.crowdedDay.availableMinutes)}, at about {setup.crowdedDay.assumedMinutesPerQuestion} minutes
+          each. <Link to="/setup/preferences">Lower the number</Link> or <Link to="/setup/hours">add time</Link>.
+        </p>
+      )}
+      <ol className="legs">
+        <li className={setup.goalSet ? 'done' : undefined}>
+          <h2>Goal</h2>
+          <p>Your role, interview date and level.</p>
+          <Link to="/setup/goal">{setup.goalSet ? 'Change your goal' : 'Set your goal'}</Link>
+        </li>
+        <li className={hoursSet ? 'done' : undefined}>
+          <h2>Hours</h2>
+          <p>Your free time each weekday, and dates you are away.</p>
+          <Link to="/setup/hours">{hoursSet ? 'Change your hours' : 'Set your hours'}</Link>
+        </li>
+        <li>
+          <h2>First plan</h2>
+          <p>A day-by-day schedule that fits your hours. This step isn’t available yet.</p>
+        </li>
+      </ol>
+    </>
+  );
+}
 
 export function Home() {
   const account = useAccount();
-  const logout = useLogout();
-
+  const setup = useSetup();
   return (
     <>
-      <header className="bar">
-        <Logo to="/home" />
-        <button className="link" onClick={() => logout.mutate()} disabled={logout.isPending}>
-          Sign out
-        </button>
-      </header>
-      <main className="home">
-        {logout.error && <p className="alert" role="alert">{logout.error.message}</p>}
-        <h1>Welcome, {account.data?.displayName}</h1>
-        <p>Your account is ready. You don’t have a study plan yet.</p>
-        <ol className="legs">
-          <li className="done">
-            <h2>Account</h2>
-            <p>Created for {account.data?.email}</p>
-          </li>
-          <li>
-            <h2>Goal and hours</h2>
-            <p>Your interview date, free time and level. This step isn’t available yet.</p>
-          </li>
-          <li>
-            <h2>First plan</h2>
-            <p>A day-by-day schedule that fits the hours you have.</p>
-          </li>
-        </ol>
-      </main>
+      <h1>Welcome, {account.data?.displayName}</h1>
+      <Loaded query={setup}>{(data) => <Summary setup={data} />}</Loaded>
     </>
   );
 }

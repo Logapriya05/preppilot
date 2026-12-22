@@ -19,9 +19,19 @@ Started early, because the owner asked for the look first:
 - [x] Docker Compose for all three parts, checked with a browser run (19.1)
 - [ ] CI workflow (19.2): written, never run, because there is no repository yet
 
+## Phase 2: identity and profile
+
+- [x] Password reset with expiring, single-use links (4.1)
+- [x] Rate limits on sign-in, registration, reset and deletion (4.1, 14.2)
+- [x] Name change and account deletion (4.1)
+- [x] Goal, preferences, weekly hours and dated exceptions, with bounds (4.2)
+- [x] Warning when the daily target does not fit (4.2)
+- [x] Ownership tests between two accounts (16)
+- [ ] Completed topics, strengths and weaknesses (4.2): need the topic catalogue, phase 3
+- [ ] Profile snapshot kept with each plan (4.2): phase 5
+
 ## Later phases
 
-- [ ] 2. Profile, preferences, availability, onboarding inputs, password reset, rate limits, account deletion (4.1, 4.2)
 - [ ] 3. Topics, prerequisites, questions, admin tools, seed content (5)
 - [ ] 4. Scheduling engine with its validator, feasibility and test matrix (6)
 - [ ] 5. Plan versions, onboarding screens, dashboard, roadmap, diagnostic (4.3, 7.4, 15.1)

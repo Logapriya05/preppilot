@@ -2,8 +2,11 @@ package com.preppilot.identity.api;
 
 import com.preppilot.identity.application.AccountPrincipal;
 import com.preppilot.identity.application.AccountService;
+import com.preppilot.identity.application.PasswordResetService;
 import com.preppilot.identity.domain.User;
 import com.preppilot.shared.error.ApiException;
+import com.preppilot.shared.security.Limit;
+import com.preppilot.shared.security.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -30,13 +33,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
     private final AccountService accounts;
+    private final PasswordResetService resets;
+    private final RateLimiter limiter;
     private final AuthenticationManager authentication;
     private final SecurityContextRepository contexts;
     private final CsrfTokenRepository csrfTokens;
 
-    public AuthController(AccountService accounts, AuthenticationManager authentication,
+    public AuthController(AccountService accounts, PasswordResetService resets, RateLimiter limiter,
+            AuthenticationManager authentication,
             SecurityContextRepository contexts, CsrfTokenRepository csrfTokens) {
         this.accounts = accounts;
+        this.resets = resets;
+        this.limiter = limiter;
         this.authentication = authentication;
         this.contexts = contexts;
         this.csrfTokens = csrfTokens;
@@ -54,6 +62,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     AccountResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
             HttpServletResponse response) {
+        limiter.check(Limit.REGISTER_BY_ADDRESS, request.getRemoteAddr());
         User user = accounts.register(body.email(), body.displayName(), body.password());
         signIn(body.email(), body.password(), request, response);
         return AccountResponse.from(user);
@@ -62,6 +71,9 @@ public class AuthController {
     @PostMapping("/login")
     AccountResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
             HttpServletResponse response) {
+        String address = request.getRemoteAddr();
+        limiter.check(Limit.LOGIN_BY_ADDRESS, address);
+        limiter.check(Limit.LOGIN_BY_ACCOUNT, address + " " + User.normalizeEmail(body.email()));
         AccountPrincipal principal = signIn(body.email(), body.password(), request, response);
         return AccountResponse.from(accounts.requireById(principal.getId()));
     }
@@ -75,6 +87,22 @@ public class AuthController {
         }
         SecurityContextHolder.clearContext();
         csrfTokens.saveToken(null, request, response);
+    }
+
+    /** Always answers the same way, whether or not the email has an account. */
+    @PostMapping("/password/forgot")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body, HttpServletRequest request) {
+        limiter.check(Limit.RESET_BY_ADDRESS, request.getRemoteAddr());
+        limiter.check(Limit.RESET_BY_EMAIL, User.normalizeEmail(body.email()));
+        resets.request(body.email());
+    }
+
+    @PostMapping("/password/reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void resetPassword(@Valid @RequestBody ResetPasswordRequest body, HttpServletRequest request) {
+        limiter.check(Limit.RESET_BY_ADDRESS, request.getRemoteAddr());
+        resets.reset(body.token(), body.password());
     }
 
     private AccountPrincipal signIn(String email, String password, HttpServletRequest request,

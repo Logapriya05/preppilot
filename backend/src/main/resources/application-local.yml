@@ -2,6 +2,15 @@
 spring:
   datasource:
     password: ${PREPPILOT_DB_PASSWORD:preppilot-local}
+  mail: # Mailpit from docker-compose.yml catches every message; read them at http://localhost:8025
+    host: ${PREPPILOT_MAIL_HOST:localhost}
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.required: false
+preppilot:
+  public-url: ${PREPPILOT_PUBLIC_URL:http://localhost:3000}
+  mail-from: PrepPilot <no-reply@preppilot.local>
 server:
   servlet:
     session:

@@ -18,6 +18,11 @@ export class ApiError extends Error {
   }
 }
 
+/** The server's message about one form field, if it rejected that field. */
+export function fieldError(error: Error | null, field: string): string | undefined {
+  return error instanceof ApiError ? error.fieldErrors.find((e) => e.field === field)?.message : undefined;
+}
+
 const BASE = '/api/v1';
 
 function csrfCookie(): string | undefined {
@@ -53,7 +58,7 @@ async function toError(response: Response): Promise<ApiError> {
   }
 }
 
-export async function api<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   if (method !== 'GET') headers['X-XSRF-TOKEN'] = await csrfToken();
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -62,5 +67,5 @@ export async function api<T>(method: 'GET' | 'POST', path: string, body?: unknow
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) throw await toError(response);
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  return (response.status === 204 || response.status === 202 ? undefined : await response.json()) as T;
 }

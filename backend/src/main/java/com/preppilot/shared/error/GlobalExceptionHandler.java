@@ -3,6 +3,8 @@ package com.preppilot.shared.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -30,6 +32,25 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ApiError> handleApi(ApiException ex, WebRequest request) {
         return ResponseEntity.status(ex.status())
                 .body(errors.create(ex.status(), ex.code(), ex.getMessage(), path(request)));
+    }
+
+    @ExceptionHandler(RateLimitedException.class)
+    ResponseEntity<ApiError> handleRateLimited(RateLimitedException ex, WebRequest request) {
+        return ResponseEntity.status(ex.status())
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(ex.retryAfter().toSeconds()))
+                .body(errors.create(ex.status(), ex.code(), ex.getMessage(), path(request)));
+    }
+
+    /** Two requests changed the same thing at once, and a constraint or version check refused the second. */
+    @ExceptionHandler({DataIntegrityViolationException.class, OptimisticLockingFailureException.class})
+    ResponseEntity<ApiError> handleConflict(Exception ex, WebRequest request) {
+        log.warn("Conflicting write on {}", path(request), ex);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(errors.create(
+                        HttpStatus.CONFLICT,
+                        "CONFLICT",
+                        "This changed while you were saving. Reload the page and try again.",
+                        path(request)));
     }
 
     /** Security exceptions belong to the security filter chain, which knows 401 from 403. */

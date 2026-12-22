@@ -1,14 +1,13 @@
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ApiError } from '../api/client';
+import { fieldError } from '../api/client';
 import { useRegister } from '../auth/account';
 import { AuthLayout } from '../components/AuthLayout';
 import { Field } from '../components/Field';
 
 export function Register() {
   const register = useRegister();
-  const fieldErrors = register.error instanceof ApiError ? register.error.fieldErrors : [];
-  const errorFor = (field: string) => fieldErrors.find((e) => e.field === field)?.message;
+  const errorFor = (field: string) => fieldError(register.error, field);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

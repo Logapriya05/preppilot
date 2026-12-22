@@ -10,6 +10,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccountService {
@@ -18,18 +19,19 @@ public class AccountService {
 
     private final UserRepository users;
     private final PasswordEncoder passwords;
+    private final AccountSessions sessions;
     private final Clock clock;
 
-    public AccountService(UserRepository users, PasswordEncoder passwords, Clock clock) {
+    public AccountService(UserRepository users, PasswordEncoder passwords, AccountSessions sessions,
+            Clock clock) {
         this.users = users;
         this.passwords = passwords;
+        this.sessions = sessions;
         this.clock = clock;
     }
 
     public User register(String email, String displayName, String password) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "PASSWORD_TOO_LONG", "Use a shorter password.");
-        }
+        requireUsablePassword(password);
         if (users.existsByEmail(User.normalizeEmail(email))) {
             throw emailTaken();
         }
@@ -42,6 +44,31 @@ public class AccountService {
             }
             throw e;
         }
+    }
+
+    static void requireUsablePassword(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "PASSWORD_TOO_LONG", "Use a shorter password.");
+        }
+    }
+
+    @Transactional
+    public User rename(UUID id, String displayName) {
+        User user = requireById(id);
+        user.rename(displayName, clock.instant());
+        return user;
+    }
+
+    /** Erases the account. The database removes the rows that belong to it; see decision 11. */
+    @Transactional
+    public void delete(UUID id, String password) {
+        User user = requireById(id);
+        if (!passwords.matches(password, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "WRONG_PASSWORD", "That password is not correct.");
+        }
+        users.delete(user);
+        users.flush();
+        sessions.endAll(user);
     }
 
     public User requireById(UUID id) {

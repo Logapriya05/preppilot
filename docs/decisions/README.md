@@ -12,7 +12,7 @@ The only client is our own page on the same origin. A server-side session can be
 
 Cookies need CSRF protection, so writes must echo the `XSRF-TOKEN` cookie in a header. Each request also reads the session table. Because sessions replace tokens, there is no `/auth/refresh` endpoint, although the specification lists one as representative.
 
-A session ends after 14 days without use. A role change or a disabled account takes effect at the next sign-in; ending existing sessions is phase 2 work.
+A session ends after 14 days without use. A password reset ends every session of that account. A role change or a disabled account takes effect at the next sign-in, until an admin screen exists that also ends the sessions.
 
 ## 3. UUID identifiers
 
@@ -24,7 +24,7 @@ BCrypt ignores everything after 72 bytes, so longer passwords are refused instea
 
 ## 5. Registration says when an email is taken
 
-The specification requires that password reset never reveals whether an email exists, and sign-in gives one answer for every failure. Registration does reveal it, because hiding it needs email confirmation, which needs a mail provider. Rate limiting in phase 2 reduces the exposure.
+The specification requires that password reset never reveals whether an email exists, and sign-in gives one answer for every failure. Registration does reveal it, because hiding it needs email confirmation, which needs a mail provider. Rate limits reduce the exposure.
 
 ## 6. Times are UTC instants from one clock
 
@@ -39,3 +39,19 @@ Two effects matter for later work. JSON uses Jackson 3 (`tools.jackson`), and Sp
 ## 8. No Redis
 
 Nothing yet is read often enough to need a cache.
+
+## 9. Password reset links
+
+A link holds a random 256-bit token. Only its SHA-256 hash is stored. It works once, for 30 minutes, and a newer link replaces it. The token follows a `#` in the address, so it never reaches a server log. The request always gets the same answer, and the lookup and mail run after the response, so timing gives nothing away.
+
+## 10. Rate limits are counted in memory
+
+This is enough while one copy of the backend runs. A restart clears the counts, and a second copy would double them; move them to PostgreSQL before running two. The limits are in `Limit.java`. They trust the client address given by the proxy, so the proxy must overwrite `X-Forwarded-For`, as `frontend/nginx.conf` does.
+
+## 11. Deleting an account erases it
+
+The account, goal, hours, preferences, reset links and sessions are removed at once, and nothing is kept. Later phases must decide this again for attempts and audit records.
+
+## 12. Goals, hours and dates
+
+The weekly hours are also the daily limit on study minutes, so there is no separate "max minutes" field. Time zones must be region names, because a fixed offset is wrong after a clock change. The warning about a crowded day assumes 30 minutes a question. That is a placeholder until each question has its own estimate.

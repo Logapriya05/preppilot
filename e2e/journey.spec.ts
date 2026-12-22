@@ -92,6 +92,12 @@ test('a candidate goes from sign-up to an updated plan', async ({ page, browser 
     }
     await page.goto('/progress');
     await expect(page.getByText('questions tried')).toContainText('4');
+    sql(`insert into topic_mastery_snapshots (id, user_id, topic_id, score, confidence, sample_size, model_version, calculated_at)
+      select gen_random_uuid(), user_id, topic_id, 20, confidence, sample_size, model_version, calculated_at - interval '3 days'
+      from topic_mastery_snapshots where user_id = (select id from users where email = '${email}')`);
+    await page.reload();
+    await page.getByRole('button', { name: /^Over time/ }).first().click();
+    await expect(page.getByRole('img', { name: /^Score from 20/ })).toBeVisible();
     await expectAccessible(page);
     await page.goto('/revision');
     await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible();
@@ -112,6 +118,10 @@ test('a candidate goes from sign-up to an updated plan', async ({ page, browser 
     const versions = sql(`select string_agg(v.status, ',' order by v.version_number) from plan_versions v
       join plans p on p.id = v.plan_id join users u on u.id = p.user_id where u.email = '${email}'`);
     expect(versions).toBe('SUPERSEDED,ACTIVE');
+    await page.getByRole('link', { name: 'Version 1' }).click();
+    await expect(page.getByRole('heading', { name: 'Version 1 of your plan' })).toBeVisible();
+    await expect(page.getByText(/not done$/).first()).toBeVisible();
+    await expectAccessible(page);
   });
 
   await test.step('keeps the plan from everyone else', async () => {
@@ -125,7 +135,7 @@ test('a candidate goes from sign-up to an updated plan', async ({ page, browser 
 
   await test.step('works on a phone', async () => {
     await page.setViewportSize({ width: 390, height: 800 });
-    for (const path of ['/home', '/plan', '/revision', '/questions', '/tests', '/progress', '/account']) {
+    for (const path of ['/home', '/plan', '/plan/versions/1', '/revision', '/questions', '/tests', '/progress', '/account']) {
       await page.goto(path);
       await expectAccessible(page);
     }

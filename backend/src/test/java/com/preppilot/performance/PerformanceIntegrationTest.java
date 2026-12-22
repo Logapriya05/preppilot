@@ -99,6 +99,17 @@ class PerformanceIntegrationTest {
     }
 
     @Test
+    void mistakesAreCountedMostFrequentFirst() throws Exception {
+        attempt("budget-pair", "INDEPENDENT", Map.of());
+        attempt("budget-pair", "UNSOLVED", Map.of("mistake", "WRONG_APPROACH"));
+        attempt("anagram-shelves", "UNSOLVED", Map.of("mistake", "EDGE_CASE"));
+        attempt("longest-ticket-run", "HINT_ASSISTED", Map.of("hintsUsed", 1, "mistake", "EDGE_CASE"));
+        api.send(GET, "/analytics/overview", asha, null)
+                .andExpect(jsonPath("$.mistakes[*].mistake", contains("EDGE_CASE", "WRONG_APPROACH")))
+                .andExpect(jsonPath("$.mistakes[*].count", contains(2, 1)));
+    }
+
+    @Test
     void masteryIsProvisionalAtFirstAndKeepsItsHistory() throws Exception {
         attempt("budget-pair", "UNSOLVED", Map.of());
         attempt("budget-pair", "INDEPENDENT", Map.of());

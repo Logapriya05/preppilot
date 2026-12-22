@@ -57,7 +57,8 @@ Started early, because the owner asked for the look first:
 - [x] Attempts with outcome, time, hints, confidence, mistake, note and language, never changed after saving (8.1)
 - [x] Mastery estimate with its parts, sample size and a provisional label, and a saved trend (8.2)
 - [x] Overview, topics and weekly trend (8.3)
-- [ ] Mastery trend per topic on the page: the API has it, the page shows only the current value
+- [x] Mastery trend per topic on the page, one point for each day with a result (8.3)
+- [x] Count of the mistakes a candidate picked, on the progress page
 
 ## Phase 7: revision
 
@@ -74,7 +75,7 @@ Started early, because the owner asked for the look first:
 - [x] Finished and skipped tasks, old versions and feasible pins are preserved (7.3)
 - [x] Repeated requests, stale previews and simultaneous updates are handled and tested on PostgreSQL (7.3)
 - [x] Trigger, algorithm version, input, changes and reasons are kept for each update (7.4)
-- [ ] A page to browse the tasks of an old version: the API has it, the page lists only the changes
+- [x] A read-only page with the tasks of each earlier version
 
 ## Phase 9: AI
 

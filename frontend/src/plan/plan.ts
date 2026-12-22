@@ -21,19 +21,22 @@ export interface Preview {
   questions: number;
 }
 
+export interface Version {
+  number: number;
+  feasibility: Feasibility;
+  findings: Finding[];
+  startsOn: string;
+  endsOn: string;
+  availableMinutes: number;
+  plannedMinutes: number;
+  createdAt: string;
+}
+
 export interface Plan {
   id: string;
   targetRole: string;
   today: string;
-  version: {
-    number: number;
-    feasibility: Feasibility;
-    findings: Finding[];
-    startsOn: string;
-    endsOn: string;
-    availableMinutes: number;
-    plannedMinutes: number;
-  };
+  version: Version;
 }
 
 export interface Task {
@@ -69,6 +72,16 @@ export function usePlan() {
 
 export const useTasks = (planId: string) =>
   useQuery({ queryKey: ['tasks', planId], queryFn: () => api<Task[]>('GET', `/plans/${planId}/tasks`) });
+
+/** Every version of a plan, newest first. */
+export const useVersions = (planId: string) =>
+  useQuery({ queryKey: ['versions', planId], queryFn: () => api<Version[]>('GET', `/plans/${planId}/versions`) });
+
+export const useVersionTasks = (planId: string, version: number) =>
+  useQuery({
+    queryKey: ['tasks', planId, version],
+    queryFn: () => api<Task[]>('GET', `/plans/${planId}/tasks?version=${version}`),
+  });
 
 /** Never cached, because any change to the setup can change the answer. */
 export const usePreview = () =>

@@ -296,6 +296,7 @@ describe('plan', () => {
         questions: 1, counts, independentRate: 1, hintRate: 0, byDifficulty: [{ difficulty: 'EASY', counts }],
         medianMinutes: null, timedAttempts: 0, timedMinutes: 0, estimatedMinutes: 0,
         tasks: { total: 0, done: 0, skipped: 0, missed: 0 }, revision: { dueToday: 0, overdue: 0, done: 0 },
+        mistakes: [{ mistake: 'EDGE_CASE', count: 2 }],
       },
     };
     routes['GET /api/v1/analytics/topics'] = {
@@ -310,9 +311,30 @@ describe('plan', () => {
     routes['GET /api/v1/analytics/trends'] = {
       status: 200, body: { weeks: [{ from: '2026-03-02', counts, tasksDone: 0, tasksMissed: 0 }] },
     };
+    routes['GET /api/v1/analytics/trends?topic=hashing'] = {
+      status: 200,
+      body: { weeks: [], mastery: [{ at: '2026-03-02T08:00:00Z', score: 20 }, { at: '2026-03-02T09:00:00Z', score: 40 }, { at: '2026-03-05T09:00:00Z', score: 60 }] },
+    };
     open('/progress');
     expect(await screen.findByText(/early guess, 1 of 5 tried/)).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: /1 on my own, 0 with help, 0 not solved/ })).toBeInTheDocument();
+    expect(screen.getByText('Missed an edge case')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Over time, Hashing' }));
+    expect(await screen.findByRole('img', { name: 'Score from 40 on 2 Mar to 60 on 5 Mar' })).toBeInTheDocument();
+  });
+
+  it('shows an earlier version without letting it change', async () => {
+    const current = { ...version, number: 2, createdAt: '2026-03-04T06:00:00Z' };
+    routes['GET /api/v1/plans/active'] = { status: 200, body: { ...plan, version: current } };
+    routes['GET /api/v1/plans/p1/tasks'] = { status: 200, body: [task] };
+    routes['GET /api/v1/plans/p1/versions'] = { status: 200, body: [current, { ...version, createdAt: '2026-03-02T06:00:00Z' }] };
+    routes['GET /api/v1/plans/p1/tasks?version=1'] = { status: 200, body: [{ ...task, questionTitle: 'Zero sum' }] };
+    open('/plan');
+    await userEvent.click(await screen.findByRole('link', { name: 'Version 1' }));
+    expect(await screen.findByRole('link', { name: 'Zero sum' })).toBeInTheDocument();
+    expect(screen.getByText('20 min, not done')).toBeInTheDocument();
+    expect(screen.getByText(/You used it until Wed, 4 March 2026/)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('previews an update and says when it went out of date', async () => {

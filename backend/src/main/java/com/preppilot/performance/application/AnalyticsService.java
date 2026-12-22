@@ -7,6 +7,7 @@ import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.QuestionContent;
 import com.preppilot.catalog.domain.Topic;
 import com.preppilot.performance.domain.MasteryModel;
+import com.preppilot.performance.domain.Mistake;
 import com.preppilot.performance.domain.Outcome;
 import com.preppilot.performance.domain.QuestionAttempt;
 import com.preppilot.planning.application.PlanService;
@@ -19,8 +20,10 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -43,13 +46,15 @@ public class AnalyticsService {
 
     public record RevisionCounts(int dueToday, int overdue, int done) {}
 
+    public record MistakeCount(Mistake mistake, int count) {}
+
     /**
      * Rates are null without attempts. Times cover only attempts that were timed, and the middle value is used because
-     * a timer left running would distort an average.
+     * a timer left running would distort an average. Mistakes come most frequent first, without those never made.
      */
     public record Overview(int questions, Counts counts, Double independentRate, Double hintRate,
             List<ByDifficulty> byDifficulty, Double medianMinutes, int timedAttempts, long timedMinutes,
-            long estimatedMinutes, TaskCounts tasks, RevisionCounts revision) {}
+            long estimatedMinutes, TaskCounts tasks, RevisionCounts revision, List<MistakeCount> mistakes) {}
 
     public record TopicProgress(String topicId, String name, int questionsTried, int questionsInTopic,
             MasteryModel.Estimate mastery) {}
@@ -98,7 +103,7 @@ public class AnalyticsService {
 
         return new Overview(questions.size(), counts, rate(counts.independent(), counts.attempts()),
                 rate(counts.withHints() + counts.withSolution(), counts.attempts()), byDifficulty, median(minutes),
-                timed.size(), Math.round(Arrays.stream(minutes).sum()), estimated, taskCounts, revision);
+                timed.size(), Math.round(Arrays.stream(minutes).sum()), estimated, taskCounts, revision, mistakes(counted));
     }
 
     public List<TopicProgress> topics(UUID userId) {
@@ -148,6 +153,15 @@ public class AnalyticsService {
                 by.getOrDefault(Outcome.HINT_ASSISTED, 0L).intValue(),
                 by.getOrDefault(Outcome.EDITORIAL_ASSISTED, 0L).intValue(),
                 by.getOrDefault(Outcome.UNSOLVED, 0L).intValue());
+    }
+
+    private static List<MistakeCount> mistakes(List<QuestionAttempt> list) {
+        Map<Mistake, Long> by = list.stream().map(QuestionAttempt::getMistake).filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(mistake -> mistake, Collectors.counting()));
+        return by.entrySet().stream()
+                .map(entry -> new MistakeCount(entry.getKey(), entry.getValue().intValue()))
+                .sorted(Comparator.comparingInt(MistakeCount::count).reversed().thenComparing(MistakeCount::mistake))
+                .toList();
     }
 
     private static List<ScheduledTask> before(List<ScheduledTask> tasks, LocalDate date) {

@@ -287,12 +287,21 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .table thead th { font-size: 0.95rem; color: var(--muted); font-weight: 600; }
 .scroll { overflow-x: auto; }
 .mastery { margin: 20px 0 0; padding: 0; list-style: none; }
-.mastery li { display: grid; grid-template-columns: 220px minmax(0, 1fr) 210px; gap: 6px 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.mastery li { display: grid; grid-template-columns: 220px minmax(0, 1fr) 210px 90px; gap: 6px 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .mastery .meter { height: 12px; border-radius: 6px; background: var(--sage-pale); }
 .mastery .meter i { display: block; height: 100%; border-radius: 6px; background: var(--teal); }
 .mastery .meter i.early { background: repeating-linear-gradient(135deg, var(--teal) 0 3px, var(--sage-pale) 3px 7px); }
 .mastery span { color: var(--muted); font-size: 0.95rem; }
 .mastery span b { color: var(--teal); font-size: 1.05rem; }
+.mastery .link { justify-self: end; }
+.mastery .trend { grid-column: 1 / -1; }
+.chart .line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; }
+.chart .dot { fill: var(--teal); stroke: var(--cream); stroke-width: 2; }
+.chart .cross { stroke: var(--muted); }
+.versions { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--teal); }
+.versions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.versions b { font-weight: 600; }
+.versions span { color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px 40px; margin: 20px 0 0; }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; font: 620 1.7rem var(--display); }
@@ -341,6 +350,7 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
   .hero-text { padding-bottom: 8px; }
   .changes li { grid-template-columns: minmax(0, 1fr); }
   .rating, .mastery li { grid-template-columns: minmax(0, 1fr); }
+  .mastery .link { justify-self: start; padding: 0; }
   .reviews form { grid-template-columns: minmax(0, 1fr); }
   .reviews li { grid-template-columns: minmax(0, 1fr) auto; }
   .reviews li > .link { grid-column: 2; grid-row: 1; }

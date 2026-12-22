@@ -66,7 +66,7 @@ export function useDecision(planId: string) {
       api<Plan | undefined>('POST', `/plans/${planId}/replan/${accept ? 'accept' : 'reject'}`, { proposalId }),
     onSuccess: () =>
       Promise.all(
-        ['plan', 'tasks', 'suggestion', 'changes', 'analytics'].map((key) =>
+        ['plan', 'tasks', 'versions', 'suggestion', 'changes', 'analytics'].map((key) =>
           client.invalidateQueries({ queryKey: [key] }),
         ),
       ),

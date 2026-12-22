@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
 import { DIFFICULTY } from '../questions/catalog';
+import { MISTAKES } from '../questions/results';
 import { type Overview, type TopicProgress, useOverview, useTopicProgress, useWeeks } from './analytics';
+import { ScoreTrend } from './ScoreTrend';
 import { WeeksChart } from './WeeksChart';
 
 const percent = (rate: number | null) => (rate === null ? 'None yet' : `${Math.round(rate * 100)}%`);
@@ -70,31 +73,54 @@ function Numbers({ data }: { data: Overview }) {
   );
 }
 
-function Topics({ topics }: { topics: TopicProgress[] }) {
+function TopicRow({ topic: { topicId, name, mastery, questionsTried, questionsInTopic } }: { topic: TopicProgress }) {
+  const [open, setOpen] = useState(false);
   return (
-    <ul className="mastery">
-      {topics.map(({ topicId, name, mastery, questionsTried, questionsInTopic }) => (
-        <li key={topicId}>
-          <b>{name}</b>
-          <div className="meter">
-            {mastery && (
-              <i className={mastery.confidence === 'PROVISIONAL' ? 'early' : undefined} style={{ width: `${mastery.score}%` }} />
-            )}
-          </div>
-          <span>
-            {mastery ? (
-              <>
-                <b>{mastery.score}</b>
-                {mastery.confidence === 'PROVISIONAL' ? ', early guess, ' : ' from '}
-                {questionsTried} of {questionsInTopic} tried
-              </>
-            ) : (
-              'No results yet'
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <li>
+      <b>{name}</b>
+      <div className="meter">
+        {mastery && (
+          <i className={mastery.confidence === 'PROVISIONAL' ? 'early' : undefined} style={{ width: `${mastery.score}%` }} />
+        )}
+      </div>
+      <span>
+        {mastery ? (
+          <>
+            <b>{mastery.score}</b>
+            {mastery.confidence === 'PROVISIONAL' ? ', early guess, ' : ' from '}
+            {questionsTried} of {questionsInTopic} tried
+          </>
+        ) : (
+          'No results yet'
+        )}
+      </span>
+      {mastery && (
+        <button className="link" aria-expanded={open} aria-label={`Over time, ${name}`} onClick={() => setOpen(!open)}>
+          Over time
+        </button>
+      )}
+      {open && <div className="trend"><ScoreTrend topicId={topicId} /></div>}
+    </li>
+  );
+}
+
+function Mistakes({ mistakes }: { mistakes: Overview['mistakes'] }) {
+  const top = mistakes[0];
+  if (!top) return null;
+  return (
+    <section className="day">
+      <h2>What went wrong</h2>
+      <p>Counted from the mistakes you picked when saving a result.</p>
+      <ul className="mastery">
+        {mistakes.map(({ mistake, count }) => (
+          <li key={mistake}>
+            <b>{MISTAKES[mistake]}</b>
+            <div className="meter"><i style={{ width: `${(count / top.count) * 100}%` }} /></div>
+            <span><b>{count}</b> {count === 1 ? 'time' : 'times'}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -127,9 +153,9 @@ export function ProgressPage() {
           An estimate from 0 to 100, based on the results you record. Solving only easy questions can’t take it above
           60. Striped bars rest on fewer than three questions.
         </p>
-        <Loaded query={topics}>{(data) => <Topics topics={data} />}</Loaded>
+        <Loaded query={topics}>{(data) => <ul className="mastery">{data.map((topic) => <TopicRow key={topic.topicId} topic={topic} />)}</ul>}</Loaded>
       </section>
-      <Loaded query={overview}>{(data) => <Numbers data={data} />}</Loaded>
+      <Loaded query={overview}>{(data) => <><Mistakes mistakes={data.mistakes} /><Numbers data={data} /></>}</Loaded>
     </>
   );
 }

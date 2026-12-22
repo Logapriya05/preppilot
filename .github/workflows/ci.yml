@@ -17,7 +17,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: maven }
-      - run: ./mvnw -B verify
+      - run: ./mvnw -B verify # Also runs Checkstyle and SpotBugs.
+      - name: List the Java packages in use
+        run: ./mvnw -B -q org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeBom -DincludeTestScope=false -DoutputFormat=json -DoutputName=bom.cdx
+      - name: Look them up among known vulnerabilities
+        run: docker run --rm -v "$PWD/target:/bom:ro" ghcr.io/google/osv-scanner:v2.8.1 scan source --lockfile=/bom/bom.cdx.json
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }

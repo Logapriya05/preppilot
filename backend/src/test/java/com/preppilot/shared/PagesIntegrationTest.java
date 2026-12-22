@@ -75,7 +75,8 @@ class PagesIntegrationTest {
                     .header("CF-Connecting-IP", fromHost).header("X-Forwarded-For", fromVisitor)
                     .header("Content-Type", "application/json")
                     .header("Cookie", "XSRF-TOKEN=a").header("X-XSRF-TOKEN", "a")
-                    .POST(HttpRequest.BodyPublishers.ofString("{\"token\":\"made-up\",\"password\":\"correct-horse-9\"}")).build(),
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                            "{\"token\":\"made-up\",\"password\":\"correct-horse-9\"}")).build(),
                     HttpResponse.BodyHandlers.ofString()).statusCode();
         }
     }

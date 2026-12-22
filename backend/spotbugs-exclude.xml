@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Warnings that do not apply here, each with its reason. Everything else fails the build. -->
+<FindBugsFilter>
+  <!-- Records and services share lists and beans on purpose, and nothing changes them afterwards. -->
+  <Match><Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/></Match>
+  <!-- In the language of the domain, an exception is a date with other hours. -->
+  <Match><Class name="com.preppilot.candidate.domain.AvailabilityException"/><Bug pattern="NM_CLASS_NOT_EXCEPTION"/></Match>
+  <!-- An email body uses the same line ends on every system. -->
+  <Match><Class name="com.preppilot.identity.infrastructure.SmtpResetMailer"/><Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/></Match>
+  <!-- The value has passed a pattern of letters, digits and dashes before it is written back. -->
+  <Match><Class name="com.preppilot.shared.observability.CorrelationIdFilter"/><Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/></Match>
+</FindBugsFilter>

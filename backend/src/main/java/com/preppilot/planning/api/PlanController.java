@@ -133,7 +133,8 @@ public class PlanController {
                     task.getTopicId(), task.getTopicId() == null ? null : topics.get(task.getTopicId()),
                     task.getQuestionId(), question == null ? null : question.title(),
                     question == null ? null : question.difficulty(), task.getEstimatedMinutes(), task.getStatus(),
-                    task.getSkipReason(), task.isPinned(), entry.decision().getReasonCodes(), entry.decision().getScoreComponents());
+                    task.getSkipReason(), task.isPinned(), entry.decision().getReasonCodes(),
+                    entry.decision().getScoreComponents());
         }).toList();
     }
 }

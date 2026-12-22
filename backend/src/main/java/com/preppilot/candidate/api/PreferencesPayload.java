@@ -28,6 +28,7 @@ public record PreferencesPayload(
 
     static PreferencesPayload from(PreferenceDetails details) {
         return new PreferencesPayload(details.difficultyPolicy(), details.revisionPolicy(),
-                details.includeAssessments(), details.dailyQuestionTarget(), details.maxHardPerDay(), details.breakMinutesPerHour());
+                details.includeAssessments(), details.dailyQuestionTarget(), details.maxHardPerDay(),
+                details.breakMinutesPerHour());
     }
 }

@@ -7,11 +7,13 @@ import com.preppilot.ai.domain.AiReply;
 import com.preppilot.ai.domain.AiReply.Ending;
 import com.preppilot.ai.domain.AiUnavailableException;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
@@ -49,12 +51,13 @@ class ClaudeProvider implements AiProvider {
         } catch (RuntimeException e) { // Whatever goes wrong out there must reach the user as "AI is not available".
             throw new AiUnavailableException(e);
         }
-        if (response.getResult() == null) { // Claude can refuse without writing anything.
+        Generation result = response.getResult();
+        if (result == null) { // Claude can refuse without writing anything.
             return new AiReply("", Ending.OTHER, 0, 0);
         }
         var usage = response.getMetadata().getUsage();
-        return new AiReply(response.getResult().getOutput().getText(),
-                switch (response.getResult().getMetadata().getFinishReason()) {
+        return new AiReply(result.getOutput().getText(),
+                switch (Objects.requireNonNullElse(result.getMetadata().getFinishReason(), "")) {
                     case "end_turn" -> Ending.COMPLETE;
                     case "refusal" -> Ending.REFUSED;
                     default -> Ending.OTHER;

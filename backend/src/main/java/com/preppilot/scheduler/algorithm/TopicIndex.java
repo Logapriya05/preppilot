@@ -4,7 +4,6 @@ import com.preppilot.scheduler.model.Level;
 import com.preppilot.scheduler.model.PlanningInput;
 import com.preppilot.scheduler.model.QuestionInput;
 import com.preppilot.scheduler.model.TopicInput;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;

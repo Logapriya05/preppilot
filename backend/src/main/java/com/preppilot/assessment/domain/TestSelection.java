@@ -12,7 +12,8 @@ import java.util.UUID;
 
 /**
  * Picks the questions of a test. It goes round the topics, and in each takes a question that was never tried before
- * one that was, then the difficulty used least so far, the easiest first. The seed settles ties, so the same input gives the same test.
+ * one that was, then the difficulty used least so far, the easiest first. The seed settles ties, so the same input
+ * gives the same test.
  * Change VERSION with any of these rules.
  */
 public final class TestSelection {

@@ -189,6 +189,15 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .pager h2 { font-size: 1.2rem; }
 .link:disabled { opacity: 0.45; cursor: default; }
 
+.suggestion { max-width: none; margin-top: 24px; }
+.changes { margin-top: 28px; }
+.changes > summary, .update > summary { width: max-content; max-width: 100%; padding: 8px 0; font: 600 1.2rem var(--display); cursor: pointer; }
+.changes ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--teal); }
+.changes li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 2px 24px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.changes small { color: var(--muted); font-size: 0.95rem; }
+.update { border-bottom: 1px solid var(--line); }
+.update .changes { margin: 0 0 18px 20px; }
+
 /* Questions */
 .filters { display: grid; grid-template-columns: 1.4fr 1fr 0.7fr; gap: 18px; margin: 28px 0; }
 .rows { margin: 0 0 14px; padding: 0; list-style: none; border-top: 2px solid var(--teal); }
@@ -287,6 +296,7 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
   .exceptions form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero, .fit { grid-template-columns: minmax(0, 1fr); }
   .hero-text { padding-bottom: 8px; }
+  .changes li { grid-template-columns: minmax(0, 1fr); }
   .rating, .mastery li { grid-template-columns: minmax(0, 1fr); }
   .reviews form { grid-template-columns: minmax(0, 1fr); }
   .reviews li { grid-template-columns: minmax(0, 1fr) auto; }

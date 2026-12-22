@@ -21,7 +21,9 @@ import com.preppilot.scheduler.model.Schedule;
 import com.preppilot.scheduler.model.TaskType;
 import com.preppilot.shared.error.ApiException;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -87,15 +89,53 @@ public class PlanService {
         Plan plan = plans.saveAndFlush(new Plan(userId, clock.instant()));
         PlanVersion version = versions.saveAndFlush(new PlanVersion(plan, null, Trigger.INITIAL, snapshot, schedule,
                 snapshot.input().from(), userId, clock.instant()));
-        saveTasks(version, schedule.tasks());
+        saveTasks(version, schedule.tasks(), Map.of());
         return new ActivePlan(plan, version);
     }
 
-    private void saveTasks(PlanVersion version, List<PlannedTask> planned) {
+    /**
+     * Replaces the active version. Finished and skipped tasks are carried over unchanged, so each version shows the
+     * whole plan. The caller must hold the plan's lock.
+     */
+    @Transactional
+    public ActivePlan activateUpdate(ActivePlan active, Trigger trigger, PlanSnapshot snapshot, Schedule schedule) {
+        PlanVersion old = active.version();
+        old.supersede();
+        // Written now, so the database never sees two active versions.
+        versions.flush();
+        PlanVersion version = versions.saveAndFlush(new PlanVersion(active.plan(), old, trigger, snapshot, schedule,
+                old.getStartsOn(), active.plan().getUserId(), clock.instant()));
+        List<ScheduledTask> closed = tasks.findByPlanVersionIdOrderByDateAscSequenceAsc(old.getId()).stream()
+                .filter(task -> task.getStatus() != TaskStatus.PENDING).toList();
+        Map<UUID, SchedulingDecision> why = decisions.findAllById(closed.stream().map(ScheduledTask::getId).toList())
+                .stream().collect(Collectors.toMap(SchedulingDecision::getId, Function.identity()));
+        Map<LocalDate, Integer> before = new HashMap<>();
+        List<ScheduledTask> copies = new ArrayList<>();
+        List<SchedulingDecision> reasons = new ArrayList<>();
+        for (ScheduledTask task : closed) {
+            ScheduledTask copy = task.copyInto(version.getId());
+            copies.add(copy);
+            before.merge(task.getDate(), task.getSequence() + 1, Math::max);
+            SchedulingDecision decision = why.get(task.getId());
+            reasons.add(new SchedulingDecision(copy.getId(), decision.getReasonCodes(), decision.getScoreComponents()));
+        }
+        tasks.saveAllAndFlush(copies);
+        decisions.saveAll(reasons);
+        saveTasks(version, schedule.tasks(), before);
+        return new ActivePlan(active.plan(), version);
+    }
+
+    /** Holds the plan until the transaction ends, so nothing else can change it. */
+    @Transactional
+    public void lock(UUID userId, UUID planId) {
+        plans.lock(planId, userId).orElseThrow(() -> notFound("That plan does not exist."));
+    }
+
+    private void saveTasks(PlanVersion version, List<PlannedTask> planned, Map<LocalDate, Integer> before) {
         List<ScheduledTask> rows = new ArrayList<>();
         List<SchedulingDecision> reasons = new ArrayList<>();
         for (PlannedTask task : planned) {
-            ScheduledTask row = new ScheduledTask(version.getId(), task);
+            ScheduledTask row = new ScheduledTask(version.getId(), task, before.getOrDefault(task.date(), 0));
             rows.add(row);
             reasons.add(new SchedulingDecision(row.getId(), task.reasons(), task.score()));
         }
@@ -129,6 +169,7 @@ public class PlanService {
 
     @Transactional
     public TaskWithReasons setStatus(UUID userId, UUID taskId, TaskStatus status) {
+        plans.lockActive(userId);
         ScheduledTask task = requireEditable(userId, taskId);
         if (status == TaskStatus.DONE && task.getQuestionId() != null) {
             throw new ApiException(HttpStatus.CONFLICT, "RESULT_NEEDED", "Say how it went to finish this task.");
@@ -147,6 +188,7 @@ public class PlanService {
      */
     @Transactional
     public Optional<UUID> finish(UUID userId, UUID taskId, TaskType type, String questionId) {
+        plans.lockActive(userId);
         Optional<ScheduledTask> task;
         if (taskId != null) {
             task = Optional.of(requireEditable(userId, taskId));
@@ -172,6 +214,7 @@ public class PlanService {
 
     @Transactional
     public TaskWithReasons setPinned(UUID userId, UUID taskId, boolean pinned) {
+        plans.lockActive(userId);
         ScheduledTask task = requireEditable(userId, taskId);
         if (pinned && task.getStatus() != TaskStatus.PENDING) {
             throw new ApiException(HttpStatus.CONFLICT, "TASK_NOT_PENDING", "Only an open task can be pinned.");

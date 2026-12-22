@@ -250,4 +250,29 @@ describe('plan', () => {
     expect(await screen.findByText(/early guess, 1 of 5 tried/)).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: /1 on my own, 0 with help, 0 not solved/ })).toBeInTheDocument();
   });
+
+  it('previews an update and says when it went out of date', async () => {
+    routes['GET /api/v1/plans/active'] = { status: 200, body: plan };
+    routes['POST /api/v1/plans/p1/replan/preview'] = {
+      status: 200,
+      body: {
+        id: 'u1', trigger: 'MISSED_TASKS', feasibility: 'FEASIBLE', findings: [], decidedAt: null,
+        summary: {
+          kept: 3, moved: 1, added: 0, removed: 0, missed: 1, deadlineBefore: null, deadline: '2026-03-20',
+          weekMinutesBefore: null, weekMinutes: 600, weakerTopics: [], strongerTopics: [],
+        },
+        changes: [{
+          kind: 'MOVED', type: 'PRACTICE', topicName: 'Hashing', questionTitle: 'Zero sum', from: '2026-03-03',
+          to: '2026-03-05', minutes: 20, reason: 'MISSED',
+        }],
+      },
+    };
+    routes['POST /api/v1/plans/p1/replan/accept'] = {
+      status: 409, body: { code: 'PREVIEW_OUTDATED', message: 'Something changed since this preview.' },
+    };
+    open('/plan/update');
+    expect(await screen.findByText('its day has passed')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Use this plan' }));
+    expect(await screen.findByRole('button', { name: 'Make a new preview' })).toBeInTheDocument();
+  });
 });

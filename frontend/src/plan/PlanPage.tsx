@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
 import { longDate } from '../setup/format';
+import { ChangeList } from './ChangeList';
 import { type Plan, type Task, usePlan, useTasks } from './plan';
+import { useAcceptedChanges } from './replan';
+import { CAUSE } from './replanText';
 import { TaskList } from './TaskList';
 
 /** Calendar arithmetic in UTC, so clock changes can't add or lose a day. */
@@ -67,13 +70,34 @@ function Roadmap({ plan, tasks }: { plan: Plan; tasks: Task[] }) {
   );
 }
 
+function History({ plan }: { plan: Plan }) {
+  const changes = useAcceptedChanges(plan.id);
+  if (!changes.data?.length) return null;
+  return (
+    <section className="day">
+      <h2>Earlier updates</h2>
+      {changes.data.map((update) => (
+        <details key={update.id} className="update">
+          <summary>
+            {CAUSE[update.trigger]},{' '}
+            {update.decidedAt && new Date(update.decidedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
+          </summary>
+          <ChangeList changes={update.changes} />
+        </details>
+      ))}
+    </section>
+  );
+}
+
 function PlanWithTasks({ plan }: { plan: Plan }) {
   const tasks = useTasks(plan.id);
   return (
     <>
       <h1>Your plan for {plan.targetRole}</h1>
       <p className="lead">Interview on {longDate(plan.version.endsOn)}.</p>
+      <p className="after"><Link className="button quiet" to="/plan/update">Update my plan</Link></p>
       <Loaded query={tasks}>{(data) => <Roadmap plan={plan} tasks={data} />}</Loaded>
+      <History plan={plan} />
     </>
   );
 }

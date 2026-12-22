@@ -101,7 +101,7 @@ public class PlanController {
         return respond(List.of(plans.setPinned(me.getId(), id, body.pinned()))).getFirst();
     }
 
-    private PlanResponse respond(ActivePlan active) {
+    public PlanResponse respond(ActivePlan active) {
         var snapshot = active.version().getInputSnapshot();
         return new PlanResponse(active.plan().getId(), snapshot.targetRole(), snapshot.timezone(),
                 LocalDate.now(clock.withZone(ZoneId.of(snapshot.timezone()))), VersionResponse.from(active.version()));

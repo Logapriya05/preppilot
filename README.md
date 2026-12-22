@@ -2,7 +2,7 @@
 
 PrepPilot builds a DSA study plan that fits the time a candidate really has, and replans it when they miss work or get stuck. The schedule comes from a deterministic engine. AI only explains and gives hints.
 
-**Current state: phase 7.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, revise on time and see your progress. The plan does not yet change by itself when you fall behind. See [the requirement checklist](docs/requirements.md).
+**Current state: phase 8.** You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. See [the requirement checklist](docs/requirements.md).
 
 ## Run it
 

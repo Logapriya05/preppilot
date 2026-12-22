@@ -11,6 +11,7 @@ import java.util.Set;
  *
  * @param usedQuestions questions done earlier, which may come back only as revision
  * @param revisionGaps days from solving a question to each of its revisions, in rising order
+ * @param earlier what was already done today, or null for a new plan
  * @param maxQuestions the most new questions on one day; revisions do not count
  */
 public record PlanningInput(
@@ -27,7 +28,8 @@ public record PlanningInput(
         int maxHard,
         Pace pace,
         List<Integer> revisionGaps,
-        boolean assessments) {
+        boolean assessments,
+        Earlier earlier) {
     public PlanningInput {
         if (to.isBefore(from)) {
             throw new IllegalArgumentException("The plan ends before it starts");
@@ -40,6 +42,7 @@ public record PlanningInput(
         revisionsDue = List.copyOf(revisionsDue);
         pinned = List.copyOf(pinned);
         revisionGaps = List.copyOf(revisionGaps);
+        earlier = earlier == null ? Earlier.NOTHING : earlier;
     }
 
     /** The minutes available on a date, before any spare time is held back. */

@@ -57,17 +57,35 @@ public class ScheduledTask {
 
     protected ScheduledTask() {}
 
-    public ScheduledTask(UUID planVersionId, PlannedTask planned) {
+    /** @param before how many tasks of the same day come first */
+    public ScheduledTask(UUID planVersionId, PlannedTask planned, int before) {
         this.id = UUID.randomUUID();
         this.planVersionId = planVersionId;
         this.date = planned.date();
-        this.sequence = planned.sequence();
+        this.sequence = before + planned.sequence();
         this.type = planned.type();
         this.topicId = planned.topicId();
         this.questionId = planned.questionId();
         this.estimatedMinutes = planned.minutes();
         this.status = TaskStatus.PENDING;
         this.pinned = planned.pinned();
+    }
+
+    /** Carries a closed task into a newer version of the plan, unchanged. */
+    public ScheduledTask copyInto(UUID newVersionId) {
+        ScheduledTask copy = new ScheduledTask();
+        copy.id = UUID.randomUUID();
+        copy.planVersionId = newVersionId;
+        copy.date = date;
+        copy.sequence = sequence;
+        copy.type = type;
+        copy.topicId = topicId;
+        copy.questionId = questionId;
+        copy.estimatedMinutes = estimatedMinutes;
+        copy.status = status;
+        copy.completedAt = completedAt;
+        copy.pinned = pinned;
+        return copy;
     }
 
     public void moveTo(TaskStatus newStatus, Instant now) {

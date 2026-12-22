@@ -98,7 +98,9 @@ final class Attempt {
             revisions.add(new Revision(
                     due.due(), due.questionId(), due.topicId(), due.minutes(), input.revisionGaps().size()));
         }
-        nextTest = input.from().plusDays(policy.testEveryDays() - 1L);
+        nextTest = input.earlier().nextTest() != null
+                ? input.earlier().nextTest() : input.from().plusDays(policy.testEveryDays() - 1L);
+        questionsPlanned = usedQuestions.size();
     }
 
     void run() {
@@ -161,6 +163,10 @@ final class Attempt {
         hardToday = (int) today.stream()
                 .filter(pin -> pin.type() == TaskType.PRACTICE && TopicIndex.isHard(topics.question(pin.questionId())))
                 .count();
+        if (date.equals(input.from())) {
+            questionsToday += input.earlier().questionsToday();
+            hardToday += input.earlier().hardToday();
+        }
         neededForPins.clear();
         pins.forEach((pinDate, list) -> {
             if (!pinDate.isBefore(date)) {
@@ -347,7 +353,8 @@ final class Attempt {
                 case LEARN -> isOpen(pin.topicId());
                 case PRACTICE -> question != null && isOpen(pin.topicId())
                         && question.topicIds().stream().allMatch(this::isStarted);
-                case REVISION, ASSESSMENT -> true;
+                case REVISION -> usedQuestions.contains(pin.questionId());
+                case ASSESSMENT -> true;
             };
             if (!ready) {
                 pinConflicts.add(new Finding(Code.PINNED_BEFORE_PREREQUISITES, 0, pin.topicId()));

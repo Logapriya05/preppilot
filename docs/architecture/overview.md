@@ -17,7 +17,7 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 | `performance` | Attempts, analytics and [mastery estimates](mastery.md) | Built |
 | `revision` | Revision queue | Built |
 | `assessment` | Diagnostic and timed tests | After phase 7 |
-| `adaptation` | Replan preview, diff and acceptance | Phase 8 |
+| `adaptation` | [Replan](replanning.md) preview, diff and acceptance | Built |
 | `ai` | Hints and explanations behind a provider interface | Phase 9 |
 
 ## Planned domain model
@@ -39,5 +39,4 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 ## Risks
 
 - The scheduler's weights are judgement calls until real use tests them. They will be versioned and labelled as such.
-- Replanning at the same moment from two tabs can conflict. Phase 8 needs concurrency tests against real PostgreSQL.
 - The question bank must be original or licensed, so it will start small.

@@ -11,6 +11,7 @@ import { Register } from './pages/Register';
 import { ResetPassword } from './pages/ResetPassword';
 import { NewPlanPage } from './plan/NewPlanPage';
 import { PlanPage } from './plan/PlanPage';
+import { UpdatePlanPage } from './plan/UpdatePlanPage';
 import { ProgressPage } from './progress/ProgressPage';
 import { QuestionPage } from './questions/QuestionPage';
 import { QuestionsPage } from './questions/QuestionsPage';
@@ -38,6 +39,7 @@ export function App() {
           <Route path="/plan/new" element={<NewPlanPage />} />
           <Route path="/questions" element={<QuestionsPage />} />
           <Route path="/questions/:id" element={<QuestionPage />} />
+          <Route path="/plan/update" element={<UpdatePlanPage />} />
           <Route path="/revision" element={<RevisionPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/account" element={<AccountPage />} />

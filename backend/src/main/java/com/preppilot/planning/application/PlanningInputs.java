@@ -10,6 +10,7 @@ import com.preppilot.catalog.application.CatalogService;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.Topic;
 import com.preppilot.planning.domain.PlanSnapshot;
+import com.preppilot.scheduler.model.Earlier;
 import com.preppilot.scheduler.model.Level;
 import com.preppilot.scheduler.model.Pace;
 import com.preppilot.scheduler.model.PlanningInput;
@@ -74,7 +75,8 @@ public class PlanningInputs {
                     case STANDARD -> List.of(3, 10);
                     case FREQUENT -> List.of(2, 7, 21);
                 },
-                preferences.includeAssessments());
+                preferences.includeAssessments(),
+                Earlier.NOTHING);
         return new PlanSnapshot(goal.targetRole(), goal.targetCompany(), goal.language(), goal.timezone().getId(),
                 PreferenceDetails.POLICY_VERSION, input);
     }

@@ -1,5 +1,6 @@
 package com.preppilot.scheduler;
 
+import com.preppilot.scheduler.model.Earlier;
 import com.preppilot.scheduler.model.Level;
 import com.preppilot.scheduler.model.Pace;
 import com.preppilot.scheduler.model.PinnedTask;
@@ -33,6 +34,7 @@ final class Plans {
     int maxQuestions = 3;
     int maxHard = 1;
     boolean assessments = true;
+    Earlier earlier = Earlier.NOTHING;
 
     static Plans chain() {
         Plans plans = new Plans().hours(120, 120);
@@ -71,6 +73,6 @@ final class Plans {
 
     PlanningInput input() {
         return new PlanningInput(from, to, week, exceptions, topics, questions, used, due, pinned, maxQuestions,
-                maxHard, Pace.BALANCED, List.of(3, 10), assessments);
+                maxHard, Pace.BALANCED, List.of(3, 10), assessments, earlier);
     }
 }

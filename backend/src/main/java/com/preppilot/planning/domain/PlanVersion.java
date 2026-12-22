@@ -104,6 +104,10 @@ public class PlanVersion {
         this.createdAt = now;
     }
 
+    public void supersede() {
+        status = VersionStatus.SUPERSEDED;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -96,7 +96,9 @@ public final class Scheduler {
             }
             List<PinnedTask> practice = pins.stream().filter(pin -> pin.type() == TaskType.PRACTICE).toList();
             long hard = practice.stream().filter(pin -> TopicIndex.isHard(questions.get(pin.questionId()))).count();
-            if (practice.size() > input.maxQuestions() || hard > input.maxHard()) {
+            boolean first = date.equals(input.from());
+            if (practice.size() + (first ? input.earlier().questionsToday() : 0) > input.maxQuestions() && !practice.isEmpty()
+                    || hard + (first ? input.earlier().hardToday() : 0) > input.maxHard() && hard > 0) {
                 conflicts.add(new Finding(Code.PINNED_OVER_QUESTION_LIMIT, 0, date.toString()));
             }
         });

@@ -126,14 +126,15 @@ public final class ScheduleValidator {
                 violations.add(new Violation(Rule.OVER_CAPACITY, date + " has " + minutes + " minutes planned"));
             }
             List<PlannedTask> practice = day.stream().filter(task -> task.type() == TaskType.PRACTICE).toList();
-            if (practice.size() > input.maxQuestions()) {
+            boolean first = date.equals(input.from());
+            if (!practice.isEmpty() && practice.size() + (first ? input.earlier().questionsToday() : 0) > input.maxQuestions()) {
                 violations.add(new Violation(Rule.TOO_MANY_QUESTIONS, date.toString()));
             }
             long hard = practice.stream()
                     .map(task -> questions.get(task.questionId()))
                     .filter(question -> question != null && question.level() == Level.HARD)
                     .count();
-            if (hard > input.maxHard()) {
+            if (hard > 0 && hard + (first ? input.earlier().hardToday() : 0) > input.maxHard()) {
                 violations.add(new Violation(Rule.TOO_MANY_HARD, date.toString()));
             }
         });

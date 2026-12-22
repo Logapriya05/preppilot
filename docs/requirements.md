@@ -66,11 +66,20 @@ Started early, because the owner asked for the look first:
 - [x] Queue with recall ratings, bounded intervals and a policy version (9)
 - [x] One open review per question, enforced by the database, with history kept (9)
 - [x] Moving a review with a recorded reason (9)
-- [ ] Overdue revisions in the plan (9): phase 8 feeds them to the scheduler
+- [x] Overdue revisions in the plan when it is updated (9)
+
+## Phase 8: adaptation
+
+- [x] Suggested updates for missed tasks, changed hours or date, and weak or strong results (7.1)
+- [x] Preview with changes, reasons and feasibility that never touches the plan (7.2)
+- [x] Accepting makes a new version in one transaction, rejecting changes nothing (7.2)
+- [x] Finished and skipped tasks, old versions and feasible pins are preserved (7.3)
+- [x] Repeated requests, stale previews and simultaneous updates are handled and tested on PostgreSQL (7.3)
+- [x] Trigger, algorithm version, input, changes and reasons are kept for each update (7.4)
+- [ ] A page to browse the tasks of an old version: the API has it, the page lists only the changes
 
 ## Later phases
 
-- [ ] 8. Replan preview, diff, acceptance, concurrency (7)
 - [ ] 9. AI hints and explanations (11)
 - [ ] 10. Hardening: performance measurements, accessibility review, security notes (16, 17)
 - [ ] 11. Deployment to AWS, demo (19)

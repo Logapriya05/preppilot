@@ -75,3 +75,11 @@ A practice or revision task cannot simply be ticked. The candidate says how it w
 ## 17. The revision queue and the plan use different intervals
 
 A new plan books revisions at fixed gaps, because no recall is known yet. The queue then sets real dates from how well each question was remembered. The two can differ until the plan is updated in phase 8, and the queue is the one to trust.
+
+## 18. Plan updates are proposed, never automatic
+
+PrepPilot suggests an update when it sees a reason, but only the candidate's acceptance changes the plan. A plan that moves by itself is hard to trust. The cost is that an ignored suggestion leaves the plan out of date.
+
+## 19. A lock on the plan row
+
+Accepting an update and changing a task both lock the plan first. Without it, a task finished while an update is saved could stay open in the new version. One candidate rarely does two things at once, so waiting costs little.

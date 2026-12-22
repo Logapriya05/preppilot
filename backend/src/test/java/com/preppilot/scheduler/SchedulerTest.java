@@ -8,6 +8,7 @@ import com.preppilot.scheduler.algorithm.Policy;
 import com.preppilot.scheduler.algorithm.ScheduleValidator;
 import com.preppilot.scheduler.algorithm.Scheduler;
 import com.preppilot.scheduler.algorithm.TopicGraph;
+import com.preppilot.scheduler.model.Earlier;
 import com.preppilot.scheduler.model.Feasibility;
 import com.preppilot.scheduler.model.Finding;
 import com.preppilot.scheduler.model.Finding.Code;
@@ -211,6 +212,28 @@ class SchedulerTest {
     }
 
     @Test
+    void aRevisionPinnedBeforeItsQuestionIsAConflict() {
+        Plans plans = Plans.chain();
+        plans.pinned.add(new PinnedTask(MONDAY, TaskType.REVISION, "e", "e0", 10));
+        assertThat(codes(scheduler.plan(plans.input()))).contains(Code.PINNED_BEFORE_PREREQUISITES);
+        plans.used.add("e0");
+        assertThat(scheduler.plan(plans.input()).feasibility()).isNotEqualTo(Feasibility.INFEASIBLE);
+    }
+
+    @Test
+    void workDoneTodayCountsTowardTodaysLimitOnly() {
+        Plans plans = Plans.chain().hours(300, 300);
+        plans.topics.replaceAll(topic -> new TopicInput(topic.id(), Set.of(), 0.7, 0.5, 0, 2, 0, false));
+        plans.earlier = new Earlier(2, 1, MONDAY.plusDays(1));
+        plans.used.addAll(List.of("a0", "a1", "a2", "b0", "b1"));
+        Schedule schedule = scheduler.plan(plans.input());
+        List<PlannedTask> today = practice(schedule).stream().filter(task -> task.date().equals(MONDAY)).toList();
+        assertThat(today).hasSizeLessThanOrEqualTo(1).noneMatch(task -> task.questionId().endsWith("2"));
+        assertThat(schedule.tasks()).filteredOn(task -> task.type() == TaskType.ASSESSMENT).first()
+                .satisfies(task -> assertThat(task.date()).isEqualTo(MONDAY.plusDays(1)));
+    }
+
+    @Test
     void questionWithTwoTopicsWaitsForBoth() {
         Plans plans = Plans.chain();
         plans.questions.add(new QuestionInput("mixed", List.of("d", "b"), Level.EASY, 20, 10));
@@ -242,6 +265,18 @@ class SchedulerTest {
                 String topic = List.of("a", "b", "c").get(random.nextInt(3));
                 plans.pinned.add(new PinnedTask(
                         MONDAY.plusDays(random.nextInt(20)), TaskType.PRACTICE, topic, topic + "0", 20));
+            }
+            // Every other round continues a plan that is already partly done.
+            if (round % 2 == 0) {
+                for (QuestionInput question : List.copyOf(plans.questions)) {
+                    if (random.nextInt(4) == 0) {
+                        plans.used.add(question.id());
+                        plans.due.add(new RevisionDue(question.id(), question.mainTopic(),
+                                MONDAY.plusDays(random.nextInt(20) - 5L), question.reviewMinutes()));
+                    }
+                }
+                plans.earlier = new Earlier(random.nextInt(4), random.nextInt(2), MONDAY.plusDays(random.nextInt(14)));
+                plans.pinned.removeIf(pin -> plans.used.contains(pin.questionId()));
             }
             PlanningInput input = plans.input();
             Schedule schedule = scheduler.plan(input);

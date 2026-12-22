@@ -65,7 +65,7 @@ function useResult<T, R>(send: (value: T) => Promise<R>) {
     mutationFn: send,
     onSuccess: () =>
       Promise.all(
-        ['tasks', 'attempts', 'revision', 'analytics'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+        ['tasks', 'attempts', 'revision', 'analytics', 'suggestion'].map((key) => client.invalidateQueries({ queryKey: [key] })),
       ),
   });
 }

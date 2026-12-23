@@ -6,8 +6,8 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | Status | Items | Share |
 | --- | --- | --- |
-| DONE | 831 | 98.1% |
-| PARTIAL | 9 | 1.1% |
+| DONE | 832 | 98.2% |
+| PARTIAL | 8 | 0.9% |
 | MISSING | 0 | 0.0% |
 | BLOCKED | 1 | 0.1% |
 | NOT APPLICABLE | 6 | 0.7% |
@@ -32,7 +32,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 14. Database schema and integrity | 44 | 0 | 0 | 0 | 0 |
 | 15. API contract and authorization | 30 | 0 | 0 | 0 | 0 |
 | 16. Frontend screens and interaction completeness | 47 | 0 | 0 | 0 | 0 |
-| 17. Security, privacy, and abuse resistance | 16 | 1 | 0 | 0 | 0 |
+| 17. Security, privacy, and abuse resistance | 17 | 0 | 0 | 0 | 0 |
 | 18. Reliability, observability, and performance | 28 | 0 | 0 | 1 | 0 |
 | 19. Testing strategy | 48 | 0 | 0 | 0 | 0 |
 | 20. Docker, CI/CD, and AWS deployment | 26 | 3 | 0 | 0 | 3 |
@@ -1028,7 +1028,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 634 | Untrusted HTML is not rendered unsafely. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 635 | CORS is narrow. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 636 | Expensive/abuse-prone endpoints are rate-limited. | DONE | docs/security.md | Integration tests; 1 MB request limit |
-| 637 | Database and cloud credentials follow least privilege. | PARTIAL | AppAccount.java, deploy/free/start.sh | AppAccountIntegrationTest: rows yes; dropping, creating or emptying tables, making accounts and changing the history no. Built and tested, but the version that has it is not live yet |
+| 637 | Database and cloud credentials follow least privilege. | DONE | AppAccount.java, deploy/free/start.sh | AppAccountIntegrationTest: rows yes; dropping, creating or emptying tables, making accounts and changing the history no. Live since 6b25a69; its start script knows no other way to sign in |
 | 638 | Passwords, tokens, API keys, raw sensitive prompts, and unnecessary personal details are not logged. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 639 | Retention and account-deletion behaviour is documented. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 640 | Prompt-injection risk is addressed for user text and retrieved question content. | DONE | docs/security.md | Integration tests; 1 MB request limit |
@@ -1340,7 +1340,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 841 | Every post-MVP enhancement is clearly labelled as out of MVP scope, not falsely counted as a missing MVP requirement. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 842 | No mandatory item is `PARTIAL`, `MISSING`, or `BLOCKED`. | PARTIAL | docs/traceability.md | Not true while the items listed in docs/completion-report.md are open |
 | 843 | No unresolved critical/high-severity security or data-integrity defect remains. | DONE | docs | No known serious defect; journey passes; matrix complete |
-| 844 | All phase gates have passed. | PARTIAL | docs/completion-report.md | Phase 11 is online; items 637, 741, 745 and 747 are open |
+| 844 | All phase gates have passed. | PARTIAL | docs/completion-report.md | Phase 11 is online; items 741, 745 and 747 are open |
 | 845 | The critical end-to-end demo has been performed successfully. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 846 | The requirement traceability matrix is complete. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 847 | Claude provides a final evidence-based completion report. | DONE | docs/completion-report.md | The report |

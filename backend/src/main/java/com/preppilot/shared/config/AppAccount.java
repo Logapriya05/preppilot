@@ -39,10 +39,8 @@ public class AppAccount {
         }
         try (Connection connection = owner.getConnection(); Statement sql = connection.createStatement()) {
             connection.setAutoCommit(false);
-            if (!exists(connection, name)) {
-                sql.execute("CREATE ROLE " + name + " LOGIN");
-            }
-            sql.execute("ALTER ROLE " + name + " PASSWORD '" + password + "'");
+            // In one statement, because Neon refuses to create an account that has no password yet.
+            sql.execute((exists(connection, name) ? "ALTER" : "CREATE") + " ROLE " + name + " LOGIN PASSWORD '" + password + "'");
             sql.execute("GRANT USAGE ON SCHEMA public TO " + name);
             sql.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO " + name);
             sql.execute("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO " + name);

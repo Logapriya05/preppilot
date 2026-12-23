@@ -8,6 +8,7 @@ spring:
       idle-timeout: 60000 # Milliseconds, like the next one.
       keepalive-time: 0
       connection-timeout: 20000 # The database needs a moment to wake.
+      initialization-fail-timeout: 60000 # At the first start, the host may need a moment to accept the app's new account.
   session:
     jdbc:
       cleanup-cron: "0 0 */6 * * *" # Every minute would also keep the database awake.

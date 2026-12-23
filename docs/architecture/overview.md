@@ -18,7 +18,7 @@ flowchart LR
     end
     A -->|SQL| Q[(PostgreSQL)]
     A -->|SMTP| M[Mail server]
-    H -.->|optional| L[Claude API]
+    H -.->|optional| L[AI service]
 ```
 
 The arrows inside the application show only the most important calls. Free hosting leaves out nginx, and the application serves the pages itself.

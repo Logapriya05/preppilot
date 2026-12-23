@@ -86,9 +86,9 @@ Accepting an update and changing a task both lock the plan first. Without it, a 
 
 ## 20. Our own AI interface with Spring AI behind it
 
-The app talks to `AiProvider`, which has one method and no vendor types. The only implementation uses Spring AI and Claude. It is created by hand instead of with the Spring AI starter, so that the app starts without a key. Another vendor needs one new class.
+The app talks to `AiProvider`, which has one method and no vendor types. The first implementation uses Spring AI and Claude; decision 36 adds a second. It is created by hand instead of with the Spring AI starter, so that the app starts without a key.
 
-The model is Claude Opus 5.6 at low effort, set in configuration. Anthropic keeps requests to this model for 30 days. A cheaper model costs less per answer, and the change is one variable plus its two prices.
+The model for Claude is Opus 5.6 at low effort, set in configuration. Anthropic keeps requests to this model for 30 days. A cheaper model costs less per answer, and the change is one variable plus its two prices.
 
 ## 21. The AI has no tools and its answers are only shown
 

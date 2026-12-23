@@ -1021,14 +1021,14 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 628 | Password hashing is secure and configured appropriately. | DONE | SecurityConfig, application.yml | AuthIntegrationTest |
 | 629 | Secrets are injected through environment/secret management. | DONE | SecurityConfig, application.yml | AuthIntegrationTest |
-| 630 | Deployed traffic uses TLS. | DONE | https://preppilot-sx3e.onrender.com | TLS 1.3 with a public certificate, http leads to https, session cookie is Secure |
+| 630 | Deployed traffic uses TLS. | DONE | render.yaml | TLS 1.3 with a public certificate, http leads to https, session cookie is Secure |
 | 631 | Input validation and request-size limits are applied. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 632 | IDOR is prevented at service boundaries. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 633 | SQL injection is prevented through parameterized persistence operations. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 634 | Untrusted HTML is not rendered unsafely. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 635 | CORS is narrow. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 636 | Expensive/abuse-prone endpoints are rate-limited. | DONE | docs/security.md | Integration tests; 1 MB request limit |
-| 637 | Database and cloud credentials follow least privilege. | PARTIAL | deploy/app-user.sh, deploy/free/start.sh | Two accounts in deploy/, but the live site uses the one that owns the tables |
+| 637 | Database and cloud credentials follow least privilege. | PARTIAL | AppAccount.java, deploy/free/start.sh | AppAccountIntegrationTest: rows yes; dropping, creating or emptying tables, making accounts and changing the history no. Built and tested, but the version that has it is not live yet |
 | 638 | Passwords, tokens, API keys, raw sensitive prompts, and unnecessary personal details are not logged. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 639 | Retention and account-deletion behaviour is documented. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 640 | Prompt-injection risk is addressed for user text and retrieved question content. | DONE | docs/security.md | Integration tests; 1 MB request limit |
@@ -1052,7 +1052,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 651 | Non-idempotent writes are not blindly retried. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
 | 652 | Constraint/optimistic-lock conflicts return clear 409 responses. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
 | 653 | Health and readiness checks exist. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
-| 654 | Backup and restore procedures are documented and tested to an appropriate level. | DONE | application.yml, CorrelationIdFilter | FoundationIntegrationTest; restore tried with real data |
+| 654 | Backup and restore procedures are documented and tested to an appropriate level. | DONE | deploy/free/backup.sh, docs/free-hosting.md | CI copies and restores the test database on every push; the app was started on a restored copy |
 
 ### 18.2 Observability
 
@@ -1077,7 +1077,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 666 | Scheduler benchmarks record input size, task count, date count, runtime, memory, and constraint violations. | DONE | docs/performance.md | Measured on 22 December 2026 |
 | 667 | API benchmarks record p50/p95 latency, throughput, and error rate. | DONE | docs/performance.md | Measured on 22 December 2026 |
 | 668 | Database review records slow queries, query counts, N+1 checks, and index use. | DONE | docs/performance.md | Measured on 22 December 2026 |
-| 669 | AI measurements record provider latency, timeout rate, tokens/request, and estimated cost. | BLOCKED | docs/performance.md | Needs a paid key, which the owner declined |
+| 669 | AI measurements record provider latency, timeout rate, tokens/request, and estimated cost. | BLOCKED | ChatCompletionsProvider | Free with a Groq key, which only the owner can make. Tokens, cost, time and failures are recorded for every call |
 | 670 | Frontend bundle size and loading performance are measured. | DONE | docs/performance.md | Measured on 22 December 2026 |
 | 671 | Accessibility checks are performed. | DONE | docs/performance.md | Measured on 22 December 2026 |
 | 672 | All reported numbers include environment, method, input, and date. | DONE | docs/performance.md | Measured on 22 December 2026 |
@@ -1195,17 +1195,17 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | ID | Requirement | Status | Built in | Evidence or reason |
 | --- | --- | --- | --- | --- |
-| 743 | A modest, cost-conscious AWS deployment architecture is documented. | NOT APPLICABLE | decision 28 | The owner will not pay, so AWS is out (22 December 2026) |
-| 744 | Service selection is justified by actual project needs. | NOT APPLICABLE | decision 28 | The owner will not pay, so AWS is out (22 December 2026) |
-| 745 | Database hosting and backups are configured appropriately. | PARTIAL | Neon, free plan | Hosted, and it can go back 6 hours. There is no backup beyond that |
+| 743 | A modest, cost-conscious AWS deployment architecture is documented. | NOT APPLICABLE | decisions 28 and 29 | The owner decided against this cloud and had it removed (23 December 2026) |
+| 744 | Service selection is justified by actual project needs. | NOT APPLICABLE | decisions 28 and 29 | The owner decided against this cloud and had it removed (23 December 2026) |
+| 745 | Database hosting and backups are configured appropriately. | PARTIAL | .github/workflows/backup.yml | Nightly encrypted backup with a trial restore is built and tested. It starts when the owner adds two secrets |
 | 746 | Secrets use an appropriate secret-management mechanism. | DONE | Render | One hidden variable, nothing secret in the code, and none found in the logs of the live version |
 | 747 | Network exposure is restricted. | PARTIAL | Render, Neon | The site opens only HTTPS and refuses metrics to visitors. The database accepts any address with the password, because the free plan has no address list |
 | 748 | TLS is configured. | DONE | https://preppilot-sx3e.onrender.com | TLS 1.3 with a public certificate, http leads to https, session cookie is Secure |
 | 749 | Health checks and logs are available. | DONE | Render | Liveness and readiness answer UP; JSON logs without errors since the start |
-| 750 | Deployment configuration is reproducible. | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed |
-| 751 | Cost assumptions and resource limits are documented. | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed |
+| 750 | Deployment configuration is reproducible. | DONE | render.yaml, docs/free-hosting.md | Image built and tried with the free limits; costs and limits are listed |
+| 751 | Cost assumptions and resource limits are documented. | DONE | render.yaml, docs/free-hosting.md | Image built and tried with the free limits; costs and limits are listed |
 | 752 | Deployment is verified from a clean environment. | DONE | render.yaml | Built from the repository with an empty database: all 10 scripts ran, 65 questions, and sign-up to updated plan worked in a browser |
-| 753 | No claim of high availability or enterprise scale is made unless implemented and tested. | DONE | docs/deployment.md | No such claim is made |
+| 753 | No claim of high availability or enterprise scale is made unless implemented and tested. | DONE | docs/free-hosting.md | No such claim is made |
 
 ## 21. Required documentation and portfolio evidence
 
@@ -1328,7 +1328,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 834 | CI pipeline passes. | DONE | CI, docs | Latest run on main passed |
 | 835 | Structured logs and health checks work. | DONE | CI, docs | Latest run on main passed |
 | 836 | Performance measurements are reproducible and documented. | DONE | CI, docs | Latest run on main passed |
-| 837 | Backup/deployment notes are present. | DONE | CI, docs | Latest run on main passed |
+| 837 | Backup/deployment notes are present. | DONE | deploy/free/backup.sh, docs/free-hosting.md | CI copies and restores the test database on every push; the app was started on a restored copy |
 | 838 | README and architecture documentation are complete. | DONE | README.md, docs | All pages of section 21 exist |
 | 839 | Demo script works from a fresh environment. | DONE | CI, docs | Latest run on main passed |
 

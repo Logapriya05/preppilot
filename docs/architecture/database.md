@@ -77,4 +77,4 @@ There are no scripts that go back. To undo a change, restore the backup from bef
 
 ## Rights
 
-In `deploy/`, the app signs in as `preppilot_app`, which can read and write rows but cannot create, change or drop tables. Only the scripts at startup run as the owner. Locally and with free hosting one account does both.
+With free hosting, the app signs in as `preppilot_app`, which can read and write rows but cannot create, change or drop tables. It can add to the change history but not alter it. Only the scripts at startup run as the owner. On a computer with Docker one account does both, because that database is a throwaway.

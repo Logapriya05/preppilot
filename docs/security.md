@@ -14,7 +14,7 @@ What protects the app today, where to find it, and what is still open.
 | Too much load or cost | Rate limits on planning and AI, a daily AI budget, 1 MB request bodies |
 | Leaked internals | Errors carry a code and a correlation ID. Health details, metrics and the API browser are not public in `prod` |
 | Unnoticed changes | Account, plan, topic and question changes are recorded with account ID and time, for admins at `/admin/history`. Rows are only ever added |
-| A flaw in the app that reaches the database | The live app's database account can use rows but not change or drop tables, and can only add to the change history (`AppAccount.java`) |
+| A flaw in the app that reaches the database | Online, the app's database account can use rows but not change or drop tables, and can only add to the change history (`AppAccount.java`) |
 | Known flaws in packages | CI fails when `npm audit` or the OSV scanner finds one, or when SpotBugs sees a likely bug |
 | Secrets | Only in environment variables. The database password in `docker-compose.yml` is for local use |
 

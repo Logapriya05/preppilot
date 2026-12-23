@@ -114,4 +114,5 @@ Started early, because the owner asked for the look first:
 - [x] Backup and restore scripts, tried with real data (17.1)
 - [x] Deployment guide, demo script and database diagram (19.3, 23)
 - [x] CI run and published images (19.2)
+- [x] Online on free hosting with Render and Neon, checked on 23 December 2026, see the [completion report](completion-report.md)
 - [ ] Deployment to AWS: not planned, because the owner does not want to pay for hosting (22 December 2026)

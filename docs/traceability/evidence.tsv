@@ -288,3 +288,13 @@
 840,842 | PARTIAL | docs/traceability.md | Not true while the items listed in docs/completion-report.md are open
 844 | PARTIAL | docs/completion-report.md | All but phase 11, which needs a server
 847 | DONE | docs/completion-report.md | The report
+
+# Third pass, 23 December 2026: checked on the live site
+630,748 | DONE | https://preppilot-sx3e.onrender.com | TLS 1.3 with a public certificate, http leads to https, session cookie is Secure
+637 | PARTIAL | deploy/app-user.sh, deploy/free/start.sh | Two accounts in deploy/, but the live site uses the one that owns the tables
+745 | PARTIAL | Neon, free plan | Hosted, and it can go back 6 hours. There is no backup beyond that
+746 | DONE | Render | One hidden variable, nothing secret in the code, and none found in the logs of the live version
+747 | PARTIAL | Render, Neon | The site opens only HTTPS and refuses metrics to visitors. The database accepts any address with the password, because the free plan has no address list
+749 | DONE | Render | Liveness and readiness answer UP; JSON logs without errors since the start
+752 | DONE | render.yaml | Built from the repository with an empty database: all 10 scripts ran, 65 questions, and sign-up to updated plan worked in a browser
+844 | PARTIAL | docs/completion-report.md | Phase 11 is online; items 637, 741, 745 and 747 are open

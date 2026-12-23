@@ -6,10 +6,10 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 
 | Status | Items | Share |
 | --- | --- | --- |
-| DONE | 827 | 97.6% |
-| PARTIAL | 6 | 0.7% |
+| DONE | 831 | 98.1% |
+| PARTIAL | 9 | 1.1% |
 | MISSING | 0 | 0.0% |
-| BLOCKED | 8 | 0.9% |
+| BLOCKED | 1 | 0.1% |
 | NOT APPLICABLE | 6 | 0.7% |
 | All | 847 | |
 
@@ -32,10 +32,10 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 14. Database schema and integrity | 44 | 0 | 0 | 0 | 0 |
 | 15. API contract and authorization | 30 | 0 | 0 | 0 | 0 |
 | 16. Frontend screens and interaction completeness | 47 | 0 | 0 | 0 | 0 |
-| 17. Security, privacy, and abuse resistance | 16 | 0 | 0 | 1 | 0 |
+| 17. Security, privacy, and abuse resistance | 16 | 1 | 0 | 0 | 0 |
 | 18. Reliability, observability, and performance | 28 | 0 | 0 | 1 | 0 |
 | 19. Testing strategy | 48 | 0 | 0 | 0 | 0 |
-| 20. Docker, CI/CD, and AWS deployment | 22 | 1 | 0 | 6 | 3 |
+| 20. Docker, CI/CD, and AWS deployment | 26 | 3 | 0 | 0 | 3 |
 | 21. Required documentation and portfolio evidence | 29 | 0 | 0 | 0 | 1 |
 | 23. Critical end-to-end portfolio demonstration | 18 | 0 | 0 | 0 | 0 |
 | 24. Final 100% release acceptance gate | 43 | 3 | 0 | 0 | 0 |
@@ -1021,14 +1021,14 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 628 | Password hashing is secure and configured appropriately. | DONE | SecurityConfig, application.yml | AuthIntegrationTest |
 | 629 | Secrets are injected through environment/secret management. | DONE | SecurityConfig, application.yml | AuthIntegrationTest |
-| 630 | Deployed traffic uses TLS. | BLOCKED | deploy/Caddyfile | Set up and tried on a test machine; needs a real address |
+| 630 | Deployed traffic uses TLS. | DONE | https://preppilot-sx3e.onrender.com | TLS 1.3 with a public certificate, http leads to https, session cookie is Secure |
 | 631 | Input validation and request-size limits are applied. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 632 | IDOR is prevented at service boundaries. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 633 | SQL injection is prevented through parameterized persistence operations. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 634 | Untrusted HTML is not rendered unsafely. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 635 | CORS is narrow. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 636 | Expensive/abuse-prone endpoints are rate-limited. | DONE | docs/security.md | Integration tests; 1 MB request limit |
-| 637 | Database and cloud credentials follow least privilege. | DONE | deploy/app-user.sh | Tried: the app starts, and its account cannot drop or create tables, also after a restore. No cloud accounts exist |
+| 637 | Database and cloud credentials follow least privilege. | PARTIAL | deploy/app-user.sh, deploy/free/start.sh | Two accounts in deploy/, but the live site uses the one that owns the tables |
 | 638 | Passwords, tokens, API keys, raw sensitive prompts, and unnecessary personal details are not logged. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 639 | Retention and account-deletion behaviour is documented. | DONE | docs/security.md | Integration tests; 1 MB request limit |
 | 640 | Prompt-injection risk is addressed for user text and retrieved question content. | DONE | docs/security.md | Integration tests; 1 MB request limit |
@@ -1197,14 +1197,14 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | --- | --- | --- | --- | --- |
 | 743 | A modest, cost-conscious AWS deployment architecture is documented. | NOT APPLICABLE | decision 28 | The owner will not pay, so AWS is out (22 December 2026) |
 | 744 | Service selection is justified by actual project needs. | NOT APPLICABLE | decision 28 | The owner will not pay, so AWS is out (22 December 2026) |
-| 745 | Database hosting and backups are configured appropriately. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
-| 746 | Secrets use an appropriate secret-management mechanism. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
-| 747 | Network exposure is restricted. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
-| 748 | TLS is configured. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
-| 749 | Health checks and logs are available. | BLOCKED | deploy/, docs/deployment.md | Prepared, but no server exists; a free host needs the owner's sign-up |
+| 745 | Database hosting and backups are configured appropriately. | PARTIAL | Neon, free plan | Hosted, and it can go back 6 hours. There is no backup beyond that |
+| 746 | Secrets use an appropriate secret-management mechanism. | DONE | Render | One hidden variable, nothing secret in the code, and none found in the logs of the live version |
+| 747 | Network exposure is restricted. | PARTIAL | Render, Neon | The site opens only HTTPS and refuses metrics to visitors. The database accepts any address with the password, because the free plan has no address list |
+| 748 | TLS is configured. | DONE | https://preppilot-sx3e.onrender.com | TLS 1.3 with a public certificate, http leads to https, session cookie is Secure |
+| 749 | Health checks and logs are available. | DONE | Render | Liveness and readiness answer UP; JSON logs without errors since the start |
 | 750 | Deployment configuration is reproducible. | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed |
 | 751 | Cost assumptions and resource limits are documented. | DONE | render.yaml, docs/free-hosting.md, deploy/ | Image built and tried with the free limits; costs and limits are listed |
-| 752 | Deployment is verified from a clean environment. | BLOCKED | docs/deployment.md | As item 745 |
+| 752 | Deployment is verified from a clean environment. | DONE | render.yaml | Built from the repository with an empty database: all 10 scripts ran, 65 questions, and sign-up to updated plan worked in a browser |
 | 753 | No claim of high availability or enterprise scale is made unless implemented and tested. | DONE | docs/deployment.md | No such claim is made |
 
 ## 21. Required documentation and portfolio evidence
@@ -1340,7 +1340,7 @@ DONE needs code and a passing check. NOT APPLICABLE is used only where the owner
 | 841 | Every post-MVP enhancement is clearly labelled as out of MVP scope, not falsely counted as a missing MVP requirement. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 842 | No mandatory item is `PARTIAL`, `MISSING`, or `BLOCKED`. | PARTIAL | docs/traceability.md | Not true while the items listed in docs/completion-report.md are open |
 | 843 | No unresolved critical/high-severity security or data-integrity defect remains. | DONE | docs | No known serious defect; journey passes; matrix complete |
-| 844 | All phase gates have passed. | PARTIAL | docs/completion-report.md | All but phase 11, which needs a server |
+| 844 | All phase gates have passed. | PARTIAL | docs/completion-report.md | Phase 11 is online; items 637, 741, 745 and 747 are open |
 | 845 | The critical end-to-end demo has been performed successfully. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 846 | The requirement traceability matrix is complete. | DONE | docs | No known serious defect; journey passes; matrix complete |
 | 847 | Claude provides a final evidence-based completion report. | DONE | docs/completion-report.md | The report |

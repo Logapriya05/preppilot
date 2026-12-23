@@ -29,5 +29,5 @@ The app stores the name, email, goal, hours, results and notes of a candidate. D
 - Admins are set in the database. There is no second factor, and sign-ins are not part of the change history.
 - On 22 December 2026 `npm audit` and the OSV scanner (155 Java packages) found no known vulnerabilities. The base images of the containers are not scanned.
 - GitHub's free plan cannot protect the `main` branch of a private repository. Images are published only from `main` and only by hand.
-- With free hosting, the app's database account owns the tables.
+- With free hosting, the app's database account owns the tables, the database accepts any address that has the password, and it can go back only 6 hours.
 - No outside security test has been done.

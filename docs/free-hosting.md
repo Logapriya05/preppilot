@@ -24,7 +24,7 @@ If Render asks for a card at any step, stop. Do not enter one.
 
 ## Later
 
-- **Updates.** Each push to `main` goes online after the checks pass. Each build uses some of Render's 500 free build minutes a month.
+- **Updates.** Each push to `main` goes online after the checks pass. The address `/actuator/info` on the site shows the commit that is running. Each build uses some of Render's 500 free build minutes a month.
 - **AI help (optional).** Make a free key at [console.groq.com](https://console.groq.com/keys). In Render, under Environment, set `PREPPILOT_AI_KEY` to it. Everything else is already set. If Groq asks for a card, stop. Its free plan allows a limited number of requests a day for the whole site; after that the AI help pauses. In Groq's settings, switch on Zero Data Retention so that it keeps no questions or code.
 - **Password reset (optional).** Brevo sends 300 emails a day for free. In Render, under Environment, set `PREPPILOT_MAIL_HOST` to `smtp-relay.brevo.com`, and `PREPPILOT_MAIL_USER`, `PREPPILOT_MAIL_PASSWORD` and `PREPPILOT_MAIL_FROM` to the values from Brevo. The port is 2525, because Render's free plan blocks the usual ones.
 

@@ -66,7 +66,12 @@ preppilot:
     input-price: ${PREPPILOT_AI_INPUT_PRICE:4}
     output-price: ${PREPPILOT_AI_OUTPUT_PRICE:20}
 
+info:
+  version: ${RENDER_GIT_COMMIT:local} # Shown to everyone at /actuator/info, so that one can check which version is online.
 management:
+  info:
+    env:
+      enabled: true
   metrics:
     distribution:
       percentiles:

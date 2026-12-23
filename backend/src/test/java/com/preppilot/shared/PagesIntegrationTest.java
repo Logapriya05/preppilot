@@ -56,6 +56,7 @@ class PagesIntegrationTest {
         assertThat(get("/api/v1/me").statusCode()).isEqualTo(401);
         assertThat(get("/actuator/metrics").statusCode()).isEqualTo(401);
         assertThat(get("/actuator/health/liveness").statusCode()).isEqualTo(200);
+        assertThat(get("/actuator/info").body()).isEqualTo("{\"version\":\"local\"}");
         assertThat(get("/assets/..%2f..%2fetc/passwd").body()).doesNotContain("root:");
     }
 

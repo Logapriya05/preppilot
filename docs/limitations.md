@@ -8,7 +8,7 @@
 - The scheduler can miss a plan in a very tight calendar, because it does not search all possibilities.
 - Rate limits hold for one running copy of the app.
 - Email addresses are not confirmed. Admins are set in the database.
-- The AI help has never run against the real service.
+- The AI help has never run against a real service, only against stand-ins.
 - See also the open points in [security](security.md).
 
 ## Left out of this version on purpose
@@ -19,4 +19,4 @@ It also rules some things out for the first release (2.3): microservices, event 
 
 ## Decided against
 
-AWS and a paid AI key, because the owner does not want to pay (decision 28).
+Paid hosting and a paid AI key, because the owner does not want to pay (decision 28).

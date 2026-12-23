@@ -18,9 +18,10 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
-/** Claude through Spring AI. It exists only when a key is set. */
+/** Claude through Spring AI. It exists only when a key is set and no other service is chosen. */
 @Component
-@ConditionalOnExpression("!@environment.getProperty('preppilot.ai.key', '').isBlank()")
+@ConditionalOnExpression("!@environment.getProperty('preppilot.ai.key', '').isBlank()"
+        + " && @environment.getProperty('preppilot.ai.service') == 'claude'")
 class ClaudeProvider implements AiProvider {
     private final AnthropicChatModel chat;
     private final AiProperties settings;

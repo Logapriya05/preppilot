@@ -8,6 +8,7 @@
 | Pages | `frontend/src/App.test.tsx` | What the pages show and send, with a stand-in server |
 | Browser | `e2e/` | Setting up, planning, recording, missing days and updating on the running app, an unreachable AI, the admin pages, each page scanned for accessibility on a computer and a phone |
 | Code checks | Checkstyle, SpotBugs, ESLint, TypeScript | Layout, likely bugs, types |
+| Backup | `deploy/free/backup.sh`, run in CI | A copy of a real database is made, restored in an empty one, counted and encrypted |
 | Packages | `npm audit`, OSV scanner | Known vulnerabilities |
 
 All of them run in CI on every push, in the order server and pages first, then the browser. Speed is measured by hand, see [performance](performance.md).

@@ -48,24 +48,8 @@ jobs:
       - run: docker compose up --build --detach --wait
       - run: npm ci && npx playwright install --with-deps chromium && npm test
         working-directory: e2e
+      - name: Try the backup on the database that the tests filled
+        run: sh deploy/free/backup.sh /tmp/backup
+        env: { DATABASE_URL: "postgresql://preppilot:preppilot-local@localhost:5432/preppilot", BACKUP_PASSWORD: only-for-this-test }
       - if: failure()
         run: docker compose logs backend
-  # Only when started by hand, because stored images count against the free allowance.
-  publish:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
-    needs: [journey]
-    runs-on: ubuntu-latest
-    permissions: { contents: read, packages: write }
-    strategy:
-      matrix: { part: [backend, frontend] }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build and push the image
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PART: ${{ matrix.part }}
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}-$PART"
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -t "$image:latest" -t "$image:$GITHUB_SHA" "$PART"
-          docker push --all-tags "$image"

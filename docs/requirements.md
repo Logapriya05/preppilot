@@ -110,9 +110,8 @@ Started early, because the owner asked for the look first:
 
 ## Phase 11: deployment
 
-- [x] Production setup with HTTPS, limits and health checks, tried on a test machine (19)
-- [x] Backup and restore scripts, tried with real data (17.1)
-- [x] Deployment guide, demo script and database diagram (19.3, 23)
-- [x] CI run and published images (19.2)
+- [x] Production setup with HTTPS, limits and health checks (19)
+- [x] Hosting guide, demo script and database diagram (19.3, 23)
+- [x] CI on every push; a push that passes goes online by itself (19.2)
 - [x] Online on free hosting with Render and Neon, checked on 23 December 2026, see the [completion report](completion-report.md)
-- [ ] Deployment to AWS: not planned, because the owner does not want to pay for hosting (22 December 2026)
+- [x] Daily backup, restored on trial each time. It starts once the owner adds two secrets, see [free hosting](free-hosting.md)

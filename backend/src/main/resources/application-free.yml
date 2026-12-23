@@ -27,6 +27,14 @@ server:
     enabled: true
     mime-types: text/html,text/css,text/javascript,application/javascript,application/json,image/svg+xml
 preppilot:
+  ai: # Groq has a free plan that cannot send a bill. It needs only PREPPILOT_AI_KEY; without it the AI help stays off.
+    service: ${PREPPILOT_AI_SERVICE:chat-completions}
+    base-url: ${PREPPILOT_AI_URL:https://api.groq.com/openai/v1}
+    model: ${PREPPILOT_AI_MODEL:openai/gpt-oss-120b}
+    max-output-tokens: 2500 # The free plan allows 8,000 tokens a minute for everyone together.
+    calls-at-once: 3
+    input-price: ${PREPPILOT_AI_INPUT_PRICE:0}
+    output-price: ${PREPPILOT_AI_OUTPUT_PRICE:0}
   pages: ${PREPPILOT_PAGES:/app/web}
   public-url: ${PREPPILOT_PUBLIC_URL:${RENDER_EXTERNAL_URL:}}
   mail-from: ${PREPPILOT_MAIL_FROM:PrepPilot <no-reply@example.com>}

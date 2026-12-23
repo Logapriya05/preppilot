@@ -14,13 +14,13 @@ What protects the app today, where to find it, and what is still open.
 | Too much load or cost | Rate limits on planning and AI, a daily AI budget, 1 MB request bodies |
 | Leaked internals | Errors carry a code and a correlation ID. Health details, metrics and the API browser are not public in `prod` |
 | Unnoticed changes | Account, plan, topic and question changes are recorded with account ID and time, for admins at `/admin/history`. Rows are only ever added |
-| A flaw in the app that reaches the database | In `deploy/` the app's account cannot change or drop tables |
+| A flaw in the app that reaches the database | The live app's database account can use rows but not change or drop tables, and can only add to the change history (`AppAccount.java`) |
 | Known flaws in packages | CI fails when `npm audit` or the OSV scanner finds one, or when SpotBugs sees a likely bug |
 | Secrets | Only in environment variables. The database password in `docker-compose.yml` is for local use |
 
 ## Personal data
 
-The app stores the name, email, goal, hours, results and notes of a candidate. Deleting the account removes all of it at once. Only AI cost records and the change history stay, without a link to the account. The history holds IDs, never names, emails or texts. Logs hold correlation IDs and error causes, not passwords, notes or prompts. With a key set, questions, code and hints go to Anthropic when a candidate asks for AI help.
+The app stores the name, email, goal, hours, results and notes of a candidate. Deleting the account removes all of it at once. Only AI cost records and the change history stay, without a link to the account. The history holds IDs, never names, emails or texts. Logs hold correlation IDs and error causes, not passwords, notes or prompts. With a key set, questions, code and hints go to the chosen AI service when a candidate asks for AI help: Groq on the free hosting, otherwise Anthropic. The page tells the candidate to leave private things out.
 
 ## Open points
 
@@ -28,6 +28,8 @@ The app stores the name, email, goal, hours, results and notes of a candidate. D
 - Emails are not confirmed, so registration reveals whether an email is taken (decision 5).
 - Admins are set in the database. There is no second factor, and sign-ins are not part of the change history.
 - On 22 December 2026 `npm audit` and the OSV scanner (155 Java packages) found no known vulnerabilities. The base images of the containers are not scanned.
-- GitHub's free plan cannot protect the `main` branch of a private repository. Images are published only from `main` and only by hand.
-- With free hosting, the app's database account owns the tables, the database accepts any address that has the password, and it can go back only 6 hours.
+- GitHub's free plan cannot protect the `main` branch of a private repository.
+- The app's account is made from the owner's connection string at each start, so that string is still in the app's settings. The split limits what a flaw such as a bad query can do, not someone who can read the settings.
+- The free database accepts any address that has the password.
+- Backups are encrypted with a password that only the owner knows. If it is lost, they cannot be opened.
 - No outside security test has been done.

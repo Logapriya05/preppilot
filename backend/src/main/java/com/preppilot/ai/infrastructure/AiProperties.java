@@ -3,6 +3,7 @@ package com.preppilot.ai.infrastructure;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -13,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties("preppilot.ai")
 public record AiProperties(
+        @NotNull @Pattern(regexp = "claude|chat-completions") String service,
         String key,
         @NotBlank String baseUrl,
         @NotBlank String model,

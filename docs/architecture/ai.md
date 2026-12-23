@@ -7,7 +7,7 @@ The AI gives hints, explanations and complexity reviews on the question page. It
 1. The controller loads the question from the catalogue. The browser sends only IDs, choices, earlier hints and code.
 2. `AiService` checks the hourly limit of the account, the daily budget and that fewer than 10 calls are running.
 3. The fixed instructions go in the system message. All data, including user text, goes as one JSON object in the user message.
-4. `ClaudeProvider` sends it through Spring AI with a JSON schema, a limit of 4,000 output tokens and 40 seconds. Lost connections, timeouts, rate limits and server errors are tried once more.
+4. An `AiProvider` sends it with a JSON schema, a limit on output tokens and 40 seconds. Lost connections, timeouts and server errors are tried once more. The setting `preppilot.ai.service` picks one of two: `ClaudeProvider`, through Spring AI, or `ChatCompletionsProvider`, for services such as Groq that share one common format.
 5. The answer must be complete and have exactly the expected text fields. Anything else is rejected.
 6. One usage record is saved with feature, prompt version, model, tokens, estimated cost, status and time taken. The texts are neither stored nor logged.
 

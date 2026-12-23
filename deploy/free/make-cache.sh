@@ -2,7 +2,7 @@
 # Runs the app once against a throwaway database and stores the classes it loads.
 set -eu
 service postgresql start
-su postgres -c "psql -qc \"create user app password 'app'\" -c 'create database app owner app'"
+su postgres -c "psql -qc \"create user app password 'app' createrole\" -c 'create database app owner app'"
 cd /app
 export DATABASE_URL="postgresql://app:app@localhost:$(pg_lsclusters -h | awk '{print $3}')/app"
 export PREPPILOT_PUBLIC_URL=http://localhost PORT=18080

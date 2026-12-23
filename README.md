@@ -58,7 +58,8 @@ cd e2e && npm ci && npx playwright install chromium && npm test    # needs the r
 | `PREPPILOT_DB_PASSWORD` | Deployed | No default outside the `local` profile, so a missing one stops startup |
 | `PREPPILOT_PUBLIC_URL` | Deployed | Address people open, used in emails |
 | `PREPPILOT_MAIL_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | Deployed | SMTP server for password reset |
-| `PREPPILOT_AI_KEY` | No | Anthropic API key. Without it the AI help is hidden and everything else works |
+| `PREPPILOT_AI_KEY` | No | Key of the AI service. Without it the AI help is hidden and everything else works |
+| `PREPPILOT_AI_SERVICE`, `PREPPILOT_AI_URL` | No | `claude` (default), or `chat-completions` with the address of a service such as Groq. Free hosting is already set to Groq |
 | `PREPPILOT_AI_MODEL`, `_INPUT_PRICE`, `_OUTPUT_PRICE` | No | Model, and its price in US dollars per million tokens. Change them together |
 | `PREPPILOT_AI_DAILY_BUDGET_USD` | No | AI help stops for the day at this estimated cost, 2 by default |
 | `PREPPILOT_SECURE_COOKIES` | No | `true` by default; cookies then need HTTPS |
@@ -71,7 +72,6 @@ cd e2e && npm ci && npx playwright install chromium && npm test    # needs the r
 - [AI help](docs/architecture/ai.md)
 - [Database](docs/architecture/database.md)
 - [Putting it online for free](docs/free-hosting.md)
-- [Putting it on your own server](docs/deployment.md)
 - [Demo script](docs/demo.md)
 - [Security and privacy](docs/security.md)
 - [Performance](docs/performance.md)

@@ -54,6 +54,7 @@ preppilot:
   public-url: ${PREPPILOT_PUBLIC_URL}
   mail-from: ${PREPPILOT_MAIL_FROM}
   ai:
+    service: ${PREPPILOT_AI_SERVICE:claude} # Or chat-completions, for services such as Groq. Then set the address, model and prices too.
     key: ${PREPPILOT_AI_KEY:} # Without a key the AI help is off and everything else works.
     base-url: ${PREPPILOT_AI_URL:https://api.anthropic.com}
     model: ${PREPPILOT_AI_MODEL:claude-opus-5-6}

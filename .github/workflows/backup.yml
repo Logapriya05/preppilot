@@ -1,0 +1,33 @@
+name: Backup
+on:
+  schedule:
+    - cron: "40 20 * * *" # 2:10 at night in India
+  workflow_dispatch:
+permissions: {}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the database, try the copy and encrypt it
+        id: copy
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSWORD" ]; then
+            echo "::warning::No backup was made. Add the secrets DATABASE_URL and BACKUP_PASSWORD, see docs/free-hosting.md."
+            exit 0
+          fi
+          sh deploy/free/backup.sh backup-out
+          echo "made=yes" >> "$GITHUB_OUTPUT"
+      - if: steps.copy.outputs.made == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preppilot-database
+          path: backup-out/preppilot.dump.gpg
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

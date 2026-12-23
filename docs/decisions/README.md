@@ -116,7 +116,7 @@ Until phase 10, replacing a plan ignored recorded results, so solved questions c
 
 ## 26. One server for the first release
 
-One EC2 server runs all parts with Docker Compose. A managed database and a container service cost more each month and add setup, and nothing measured so far needs them. The cost is about 20 seconds of downtime per update, and backups that the owner must copy off the server. The database address is a setting, so it can move to RDS later without a code change.
+One small server runs the whole app. More servers cost more and add setup, and nothing measured so far needs them. The cost is a short pause when a server restarts, and rate limits that count in memory. The database address is a setting, so the database can move without a code change.
 
 ## 27. Two editors cannot overwrite each other's question
 
@@ -124,7 +124,7 @@ The editor sends the version it opened, and the server refuses the change if som
 
 ## 28. Nothing in the project costs money by default
 
-The owner does not want to pay for anything. The app runs on one computer with Docker, AI help is off without a key, and CI builds server images only when started by hand. Hosting and AI help stay possible, but each needs a deliberate step.
+The owner does not want to pay for anything. The app runs on one computer with Docker or on free hosting, AI help is off without a key, and CI stays inside GitHub's free minutes. Anything that could cost money needs a deliberate step.
 
 ## 29. Free hosting in one container
 
@@ -150,6 +150,14 @@ The mastery score follows the same idea and has the same weakness: it is an esti
 
 Deleting an account must erase the person, but an owner must still see what happened. The history therefore holds IDs, an action and a time. When the account goes, the link to it is emptied and the rows stay. It is written in the same transaction as the change, so a refused change leaves no row.
 
-## 34. A separate database account for the app on a server
+## 34. A separate database account for the app
 
-The scripts at startup need to own the tables, and the app does not. `deploy/` therefore uses two accounts. Free hosting uses one, because a second would add steps to a setup that should stay short.
+The scripts at startup need to own the tables, and the app does not. On free hosting the owner enters one connection string. At each start the app runs the scripts with it, then creates the account `preppilot_app` and gives it rights on rows only. Its password is worked out from the owner's, so nobody has to store or change a second one. The cost is that both live in the same settings: this protects against a flaw in the app's queries, not against someone who can read the settings.
+
+## 35. Backups run in GitHub Actions
+
+The free database goes back only 6 hours. A daily job copies it, restores the copy into an empty database, counts what is in it, and keeps it encrypted for 30 days. It fits in GitHub's free minutes and is kept apart from the database's own company. The copy is encrypted before it is stored, with a password only the owner knows. A copy that was never restored is only a hope, so a failed trial restore fails the job.
+
+## 36. Two AI services behind one interface
+
+Claude has no free plan. Groq has one that cannot send a bill, and speaks a format that several services share. `AiProvider` already kept the rest of the app apart from the service, so a second class was enough. The checks on answers, limits and budget are the same for both. The free plan allows few requests a day for everyone together; when they are used up, the app says that AI help is not available. How good the free model's hints are has not been judged.

@@ -7,7 +7,7 @@ Render runs the app and Neon keeps the database. Neither asks for a card, and wi
 - The site sleeps after 15 minutes without visitors. The next visitor waits a minute or more while Render shows its own waiting page. Afterwards pages take under a second and sign-in 3 to 4 seconds.
 - Measured on 22 December 2026 with the free server's limits (0.1 CPU, 512 MB) on a test machine: 67 seconds to the first page, 280 MB of memory in use. Before the class file described in `deploy/free/Dockerfile` it took 299 seconds. On Render itself, most pages took one to two seconds on 23 December 2026, starting a plan 9 seconds and signing up 5 to 9.
 - This suits you, friends and a demonstration. It does not suit many people at once.
-- Password reset by email is off until an email service is set up, and AI help is off without a paid key.
+- Password reset by email is off until an email service is set up, and AI help is off until a free key is set.
 
 ## Set it up
 
@@ -25,5 +25,22 @@ If Render asks for a card at any step, stop. Do not enter one.
 ## Later
 
 - **Updates.** Each push to `main` goes online after the checks pass. Each build uses some of Render's 500 free build minutes a month.
+- **AI help (optional).** Make a free key at [console.groq.com](https://console.groq.com/keys). In Render, under Environment, set `PREPPILOT_AI_KEY` to it. Everything else is already set. If Groq asks for a card, stop. Its free plan allows a limited number of requests a day for the whole site; after that the AI help pauses. In Groq's settings, switch on Zero Data Retention so that it keeps no questions or code.
 - **Password reset (optional).** Brevo sends 300 emails a day for free. In Render, under Environment, set `PREPPILOT_MAIL_HOST` to `smtp-relay.brevo.com`, and `PREPPILOT_MAIL_USER`, `PREPPILOT_MAIL_PASSWORD` and `PREPPILOT_MAIL_FROM` to the values from Brevo. The port is 2525, because Render's free plan blocks the usual ones.
-- **Backup.** Neon's free plan can go back 6 hours and makes no other copies, so make your own. With PostgreSQL's tools installed: `pg_dump "<connection string>" -Fc -f preppilot.dump`. The file holds personal data.
+
+## Backups
+
+Neon's free plan can go back 6 hours and makes no other copies. The job `Backup` on GitHub makes one every night, restores it on trial and keeps it encrypted for 30 days. It starts working when you add two secrets. In the repository open Settings, Secrets and variables, Actions, and add:
+
+- `DATABASE_URL`: the same connection string that Render has.
+- `BACKUP_PASSWORD`: a new password of at least 12 characters. Keep it somewhere safe, because nobody can open the copies without it.
+
+Then open Actions, Backup, Run workflow to test it at once. GitHub writes to you when a night's backup fails.
+
+To go back to a copy:
+
+1. In Actions, Backup, open the run of the day you want and download `preppilot-database`. Unpack it.
+2. Open it with your backup password: `gpg -o preppilot.dump -d preppilot.dump.gpg`. The new file holds personal data, so delete it afterwards.
+3. Create a new, empty project in Neon and copy its connection string.
+4. Fill it: `pg_restore --no-owner --no-acl --exit-on-error -d "<new connection string>" preppilot.dump`. This needs PostgreSQL 18's tools.
+5. In Render, replace `DATABASE_URL` with the new string, and in GitHub too. The app gives its own account its rights when it starts.

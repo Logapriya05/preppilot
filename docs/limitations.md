@@ -13,7 +13,8 @@
 - If a pinned task's topic or question is taken out of the catalogue, the update asks the candidate to unpin it.
 - Rate limits hold for one running copy of the app.
 - Email addresses are not confirmed. Admins are set in the database.
-- The AI help has never run against a real service, only against stand-ins.
+- The AI help has never run against a real service, only against stand-ins. That includes reading a typed goal, so check the draft with care.
+- The free AI plan allows 100 requests a day for everyone together, as read on 28 December 2026.
 - Password reset is off on the live site until an email service is set up, and there is no page to change a password while signed in.
 - The container used on the live site is not built in CI. CI tests the Docker Compose version.
 - See also the open points in [security](security.md).

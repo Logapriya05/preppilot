@@ -3,11 +3,13 @@ import { useAccount } from '../auth/account';
 import { Loaded } from '../components/Loaded';
 import { Dashboard } from '../plan/Dashboard';
 import { usePlan } from '../plan/plan';
+import { useAiStatus } from '../questions/ai';
 import { type Setup, useSetup } from '../setup/candidate';
 import { hours, longDate } from '../setup/format';
 
 function Summary({ setup }: { setup: Setup }) {
   const hoursSet = setup.studyDays > 0;
+  const ai = useAiStatus();
   return (
     <>
       {setup.goalSet && setup.targetDate && hoursSet ? (
@@ -33,6 +35,12 @@ function Summary({ setup }: { setup: Setup }) {
           {hours(setup.crowdedDay.availableMinutes)}, at about {setup.crowdedDay.assumedMinutesPerQuestion} minutes
           each. <Link to="/setup/preferences">Lower the number</Link> or <Link to="/setup/hours">add time</Link>.
         </p>
+      )}
+      {ai.data?.available && (
+        <div className="actions describe">
+          <Link className="button" to="/setup/describe">Describe your goal in a sentence</Link>
+          <span>or go step by step:</span>
+        </div>
       )}
       <ol className="legs">
         <li className={setup.goalSet ? 'done' : undefined}>

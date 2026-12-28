@@ -86,13 +86,13 @@ Accepting an update and changing a task both lock the plan first. Without it, a 
 
 ## 20. Our own AI interface with Spring AI behind it
 
-The app talks to `AiProvider`, which has one method and no vendor types. The first implementation uses Spring AI and Claude; decision 36 adds a second. It is created by hand instead of with the Spring AI starter, so that the app starts without a key.
+The app talks to `AiProvider`, which has one method and no vendor types. The first implementation uses Spring AI and Claude; decision 36 adds a second. Each is created by hand instead of with the Spring AI starter, so that the app starts without a key.
 
 The model for Claude is Opus 5.6 at low effort, set in configuration. Anthropic keeps requests to this model for 30 days. A cheaper model costs less per answer, and the change is one variable plus its two prices.
 
 ## 21. The AI has no tools and its answers are only shown
 
-The AI cannot call our code, and no code reads its answers except to check their shape. A successful prompt injection can therefore only produce a bad text for the person who wrote it. This also keeps it away from plans, tasks and mastery, as the specification demands.
+The AI cannot call our code, and no code reads its answers except to check their shape. Decision 37 makes one exception, for a draft that the candidate confirms. A successful prompt injection can therefore only produce a bad text for the person who wrote it. This also keeps it away from plans, tasks and mastery, as the specification demands.
 
 ## 22. AI spending is capped twice
 
@@ -161,3 +161,9 @@ The free database goes back only 6 hours. A daily job copies it, restores the co
 ## 36. Two AI services behind one interface
 
 Claude has no free plan. Groq has one that cannot send a bill, and speaks a format that several services share. `AiProvider` already kept the rest of the app apart from the service, so a second class was enough. The checks on answers, limits and budget are the same for both. The free plan allows few requests a day for everyone together; when they are used up, the app says that AI help is not available. How good the free model's hints are has not been judged.
+
+At first the second class called the service directly. Since December 2026 it uses Spring AI's OpenAI model, so the app has one way of calling an AI. The app still decides itself when to try again, because the library would also wait and ask again at the service's limit. The cost is a 75 MB library, which makes the download and the container larger.
+
+## 37. The AI reads a goal, the scheduler plans it
+
+Typing a sentence is easier than filling in a form, and reading free text is what a language model is good at. Building a calendar is not: a model can put five hours of work on a two-hour day, and nobody can test or explain why. So the AI only turns the text into a draft of the form, the candidate confirms it, and the scheduler stays the only planner. There is no internet search, because company question lists found there are unreliable. The cost is one more step for the candidate, who must read the draft.

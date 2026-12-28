@@ -1,6 +1,7 @@
 package com.preppilot.ai.api;
 
 import com.preppilot.ai.application.AiService;
+import com.preppilot.ai.application.GoalReader;
 import com.preppilot.ai.domain.AiFeature;
 import com.preppilot.candidate.application.CandidateService;
 import com.preppilot.candidate.domain.ProfileDetails;
@@ -17,6 +18,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -70,19 +72,27 @@ public class AiController {
 
     public record TextResponse(String text) {}
 
+    /** today is the date where the candidate is. */
+    public record GoalRequest(
+            @NotBlank(message = "Describe your goal first.")
+            @Size(max = 500, message = "Keep it under 500 characters.") String text,
+            @NotNull LocalDate today) {}
+
     private final AnalyticsService analytics;
     private final PlanService plans;
     private final AiService ai;
     private final CatalogService catalog;
     private final CandidateService candidates;
+    private final GoalReader goals;
 
     public AiController(AiService ai, CatalogService catalog, CandidateService candidates,
-            AnalyticsService analytics, PlanService plans) {
+            AnalyticsService analytics, PlanService plans, GoalReader goals) {
         this.analytics = analytics;
         this.plans = plans;
         this.ai = ai;
         this.catalog = catalog;
         this.candidates = candidates;
+        this.goals = goals;
     }
 
     @GetMapping("/status")
@@ -127,6 +137,12 @@ public class AiController {
         Mistake mistake = Arrays.stream(Mistake.values()).filter(known -> known.name().equals(answer.get("mistake")))
                 .findFirst().orElseThrow(AiService::badAnswer);
         return new MistakeResponse(mistake, answer.get("reason"));
+    }
+
+    /** A draft of the setup form. Nothing is saved until the candidate confirms it. */
+    @PostMapping("/goal")
+    GoalReader.Draft goal(@AuthenticationPrincipal AccountPrincipal me, @Valid @RequestBody GoalRequest body) {
+        return goals.read(me.getId(), body.text().strip(), body.today());
     }
 
     /** Words for the numbers that AnalyticsService worked out. */

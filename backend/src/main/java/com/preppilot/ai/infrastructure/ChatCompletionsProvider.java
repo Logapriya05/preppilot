@@ -1,86 +1,90 @@
 package com.preppilot.ai.infrastructure;
 
+import com.openai.errors.InternalServerException;
+import com.openai.errors.OpenAIInvalidDataException;
+import com.openai.errors.OpenAIIoException;
+import com.openai.errors.OpenAIServiceException;
 import com.preppilot.ai.domain.AiPrompt;
 import com.preppilot.ai.domain.AiProvider;
 import com.preppilot.ai.domain.AiReply;
 import com.preppilot.ai.domain.AiReply.Ending;
 import com.preppilot.ai.domain.AiUnavailableException;
-import java.net.http.HttpClient;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientResponseException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Any service that speaks the widely copied "chat completions" format with strict JSON schemas, such as Groq, which has
- * a free plan. It exists only when a key is set and this service is chosen.
+ * a free plan. Spring AI's OpenAI model speaks that format. It exists only when a key is set and this service is chosen.
  */
 @Component
 @ConditionalOnExpression("!@environment.getProperty('preppilot.ai.key', '').isBlank()"
         + " && @environment.getProperty('preppilot.ai.service') == 'chat-completions'")
 class ChatCompletionsProvider implements AiProvider {
-    private final RestClient http;
+    private final OpenAiChatModel chat;
     private final AiProperties settings;
-    private final JsonMapper json;
 
-    ChatCompletionsProvider(AiProperties settings, JsonMapper json) {
+    ChatCompletionsProvider(AiProperties settings) {
         this.settings = settings;
-        this.json = json;
-        var requests = new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(settings.timeout()).build());
-        requests.setReadTimeout(settings.timeout());
-        this.http = RestClient.builder().baseUrl(settings.baseUrl()).requestFactory(requests)
-                .defaultHeaders(headers -> headers.setBearerAuth(settings.key())).build();
+        this.chat = OpenAiChatModel.builder().options(options().build()).build();
+    }
+
+    private OpenAiChatOptions.Builder options() {
+        return OpenAiChatOptions.builder()
+                .apiKey(settings.key())
+                .baseUrl(settings.baseUrl())
+                .timeout(settings.timeout())
+                .maxRetries(0) // The library would also ask again at the service's limit, after waiting for up to a minute.
+                .model(settings.model())
+                .maxCompletionTokens(settings.maxOutputTokens())
+                .reasoningEffort("low");
     }
 
     @Override
     public AiReply ask(AiPrompt prompt) {
-        String body = json.writeValueAsString(Map.of(
-                "model", settings.model(),
-                "messages", List.of(Map.of("role", "system", "content", prompt.instructions()),
-                        Map.of("role", "user", "content", prompt.data())),
-                "max_completion_tokens", settings.maxOutputTokens(),
-                "reasoning_effort", "low",
-                "response_format", Map.of("type", "json_schema", "json_schema", Map.of("name", "answer",
-                        "strict", true, "schema", json.readTree(prompt.schema())))));
+        Prompt request = new Prompt(
+                List.of(new SystemMessage(prompt.instructions()), new UserMessage(prompt.data())),
+                options().outputSchema(prompt.schema()).build());
         try {
-            return read(send(body));
-        } catch (RestClientResponseException e) { // Its message can quote the request, which must not reach the logs.
-            throw new AiUnavailableException(new IllegalStateException("The AI service answered " + e.getStatusCode()));
+            return read(call(request));
+        } catch (OpenAIInvalidDataException e) { // An answer in the wrong format.
+            return new AiReply("", Ending.OTHER, 0, 0);
+        } catch (OpenAIServiceException e) { // Its message can quote the request, which must not reach the logs.
+            throw new AiUnavailableException(new IllegalStateException("The AI service answered " + e.statusCode()));
         } catch (RuntimeException e) { // Whatever goes wrong out there must reach the user as "AI is not available".
             throw new AiUnavailableException(e);
         }
     }
 
     /** Tries once more after a lost connection or a server error. Asking again at a limit would only make it worse. */
-    private String send(String body) {
+    private ChatResponse call(Prompt request) {
         try {
-            return post(body);
-        } catch (ResourceAccessException | HttpServerErrorException e) {
-            return post(body);
+            return chat.call(request);
+        } catch (OpenAIIoException | InternalServerException e) {
+            return chat.call(request);
         }
     }
 
-    private String post(String body) {
-        return http.post().uri("/chat/completions").contentType(MediaType.APPLICATION_JSON).body(body).retrieve()
-                .body(String.class);
-    }
-
-    private AiReply read(String answer) {
-        JsonNode root = json.readTree(answer);
-        JsonNode choice = root.path("choices").path(0);
-        boolean refused = choice.path("message").path("refusal").isString();
-        Ending ending = refused ? Ending.REFUSED
-                : "stop".equals(choice.path("finish_reason").asString("")) ? Ending.COMPLETE : Ending.OTHER;
-        return new AiReply(choice.path("message").path("content").asString(""), ending,
-                root.path("usage").path("prompt_tokens").asInt(0), root.path("usage").path("completion_tokens").asInt(0));
+    private static AiReply read(ChatResponse response) {
+        Generation result = response.getResult();
+        if (result == null) {
+            return new AiReply("", Ending.OTHER, 0, 0);
+        }
+        var usage = response.getMetadata().getUsage();
+        return new AiReply(Objects.requireNonNullElse(result.getOutput().getText(), ""),
+                switch (result.getMetadata().getFinishReasonCategory()) {
+                    case COMPLETED -> Ending.COMPLETE;
+                    case FILTERED -> Ending.REFUSED;
+                    default -> Ending.OTHER;
+                }, usage.getPromptTokens(), usage.getCompletionTokens());
     }
 
     @Override

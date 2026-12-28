@@ -10,7 +10,7 @@ What protects the app today, where to find it, and what is still open.
 | Reading someone else's data | Services take the signed-in account's ID and answer 404 for anything else. Tested for plans, updates, attempts, revision and tests |
 | SQL injection | Spring Data queries with parameters only |
 | Script injection | React escapes all text, AI answers included. A content security policy blocks foreign scripts |
-| Prompt injection | User text is data, never instructions. The AI has no tools (decision 21) |
+| Prompt injection | User text is data, never instructions. The AI has no tools (decision 21). A typed goal becomes only a draft that the candidate confirms (decision 37) |
 | Too much load or cost | Rate limits on planning and AI, a daily AI budget, 1 MB request bodies (`BodyLimitFilter.java`, and nginx where it is used) |
 | Leaked internals | Errors carry a code and a correlation ID. Health details, metrics and the API browser are not public in `prod` |
 | Unnoticed changes | Account, plan, topic and question changes are recorded with account ID and time, for admins at `/admin/history`. Rows are only ever added |

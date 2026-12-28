@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +69,26 @@ class PerformanceIntegrationTest {
         String second = api.read(POST, "/attempts", asha, body, "$.id");
         assertThat(second).isEqualTo(first);
         api.send(GET, "/attempts", asha, null).andExpect(jsonPath("$.totalItems").value(1));
+    }
+
+    @Test
+    void theSameRequestTwiceAtOnceCountsOnce() throws Exception {
+        String question = (String) practiceTask(newPlan()).get("questionId");
+        Map<String, Object> body = body(question, "INDEPENDENT", Map.of());
+        Callable<Integer> send = () -> api.send(POST, "/attempts", asha, body).andReturn().getResponse().getStatus();
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            for (var result : pool.invokeAll(List.of(send, send))) {
+                assertThat(result.get()).isEqualTo(201);
+            }
+        }
+        api.send(GET, "/attempts", asha, null).andExpect(jsonPath("$.totalItems").value(1));
+    }
+
+    @Test
+    void aPageNumberBeyondReasonIsRefused() throws Exception {
+        for (String list : List.of("/attempts", "/questions")) {
+            api.send(GET, list + "?page=2147483647&size=100", asha, null).andExpect(status().isBadRequest());
+        }
     }
 
     @Test

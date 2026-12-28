@@ -9,6 +9,7 @@ import com.preppilot.performance.domain.Mistake;
 import com.preppilot.performance.domain.Outcome;
 import com.preppilot.performance.domain.QuestionAttempt;
 import com.preppilot.shared.api.PageResponse;
+import com.preppilot.shared.api.Repeats;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -65,14 +66,15 @@ public class AttemptController {
     @ResponseStatus(HttpStatus.CREATED)
     AttemptResponse record(@AuthenticationPrincipal AccountPrincipal me, @Valid @RequestBody AttemptRequest body) {
         String note = body.note() == null || body.note().isBlank() ? null : body.note().strip();
-        return respond(List.of(attempts.record(me.getId(), body.requestId(), body.questionId(), body.taskId(),
-                new AttemptDetails(body.outcome(), body.elapsedSeconds(), body.hintsUsed(), body.confidence(),
-                        body.mistake(), note, body.startedAt(), Boolean.TRUE.equals(body.solutionSeen()))))).getFirst();
+        AttemptDetails details = new AttemptDetails(body.outcome(), body.elapsedSeconds(), body.hintsUsed(),
+                body.confidence(), body.mistake(), note, body.startedAt(), Boolean.TRUE.equals(body.solutionSeen()));
+        return respond(List.of(Repeats.onceMore(() -> attempts.record(
+                me.getId(), body.requestId(), body.questionId(), body.taskId(), details)))).getFirst();
     }
 
     @GetMapping("/attempts")
     PageResponse<AttemptResponse> recent(@AuthenticationPrincipal AccountPrincipal me,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var found = attempts.recent(me.getId(), page, size);
         return new PageResponse<>(respond(found.getContent()), found.getNumber(), found.getSize(),

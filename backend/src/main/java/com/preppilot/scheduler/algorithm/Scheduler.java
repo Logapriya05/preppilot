@@ -9,6 +9,7 @@ import com.preppilot.scheduler.model.PlanningInput;
 import com.preppilot.scheduler.model.QuestionInput;
 import com.preppilot.scheduler.model.Schedule;
 import com.preppilot.scheduler.model.TaskType;
+import com.preppilot.scheduler.model.TopicInput;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * Builds a schedule without Spring, a database or an LLM. docs/architecture/scheduler.md describes the method.
@@ -78,11 +80,16 @@ public final class Scheduler {
         List<Finding> conflicts = new ArrayList<>();
         Map<String, QuestionInput> questions = new HashMap<>();
         input.questions().forEach(question -> questions.put(question.id(), question));
+        Set<String> topics = input.topics().stream().map(TopicInput::id).collect(Collectors.toSet());
         Set<String> seen = new HashSet<>(input.usedQuestions());
         Map<LocalDate, List<PinnedTask>> byDate = new TreeMap<>();
         for (PinnedTask pin : input.pinned()) {
             if (pin.date().isBefore(input.from()) || pin.date().isAfter(input.to())) {
                 conflicts.add(new Finding(Code.PINNED_OUTSIDE_PLAN, 0, pin.date().toString()));
+                continue;
+            }
+            if (!isAvailable(pin, topics, questions.get(pin.questionId()))) {
+                conflicts.add(new Finding(Code.PINNED_NOT_AVAILABLE, 0, pin.topicId()));
                 continue;
             }
             byDate.computeIfAbsent(pin.date(), date -> new ArrayList<>()).add(pin);
@@ -103,5 +110,16 @@ public final class Scheduler {
             }
         });
         return conflicts;
+    }
+
+    /** An admin can switch off a topic or archive a question after the candidate pinned a task for it. */
+    private static boolean isAvailable(PinnedTask pin, Set<String> topics, QuestionInput question) {
+        return switch (pin.type()) {
+            case LEARN -> topics.contains(pin.topicId());
+            case PRACTICE -> question != null && question.mainTopic().equals(pin.topicId())
+                    && topics.containsAll(question.topicIds());
+            // A revision looks back at a question that was done, and a test has no topic.
+            case REVISION, ASSESSMENT -> true;
+        };
     }
 }

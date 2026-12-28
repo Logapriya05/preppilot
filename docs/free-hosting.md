@@ -37,6 +37,8 @@ Neon's free plan can go back 6 hours and makes no other copies. The job `Backup`
 
 Then open Actions, Backup, Run workflow to test it at once. GitHub writes to you when a night's backup fails.
 
+If the repository is public, anyone signed in to GitHub can download these encrypted copies, and only the password protects them. Use a long random one, or keep the repository private.
+
 To go back to a copy:
 
 1. In Actions, Backup, open the run of the day you want and download `preppilot-database`. Unpack it.

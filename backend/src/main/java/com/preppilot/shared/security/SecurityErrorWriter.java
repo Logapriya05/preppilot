@@ -37,7 +37,7 @@ public class SecurityErrorWriter implements AuthenticationEntryPoint, AccessDeni
         write(request, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "This request is not allowed.");
     }
 
-    private void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String code,
+    void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String code,
             String message) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

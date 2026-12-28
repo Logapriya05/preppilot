@@ -244,6 +244,14 @@ class SchedulerTest {
     }
 
     @Test
+    void aPinForSomethingNoLongerOfferedIsAConflict() {
+        Plans withoutTopic = Plans.chain();
+        withoutTopic.pinned.add(new PinnedTask(MONDAY, TaskType.LEARN, "gone", null, 40));
+        assertThat(codes(scheduler.plan(withoutTopic.input()))).containsExactly(Code.PINNED_NOT_AVAILABLE);
+        assertThat(codes(planWithPin(MONDAY, "a", "archived", 20))).containsExactly(Code.PINNED_NOT_AVAILABLE);
+    }
+
+    @Test
     void aRevisionPinnedBeforeItsQuestionIsAConflict() {
         Plans plans = Plans.chain();
         plans.pinned.add(new PinnedTask(MONDAY, TaskType.REVISION, "e", "e0", 10));

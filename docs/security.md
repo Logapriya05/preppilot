@@ -11,7 +11,7 @@ What protects the app today, where to find it, and what is still open.
 | SQL injection | Spring Data queries with parameters only |
 | Script injection | React escapes all text, AI answers included. A content security policy blocks foreign scripts |
 | Prompt injection | User text is data, never instructions. The AI has no tools (decision 21) |
-| Too much load or cost | Rate limits on planning and AI, a daily AI budget, 1 MB request bodies |
+| Too much load or cost | Rate limits on planning and AI, a daily AI budget, 1 MB request bodies (`BodyLimitFilter.java`, and nginx where it is used) |
 | Leaked internals | Errors carry a code and a correlation ID. Health details, metrics and the API browser are not public in `prod` |
 | Unnoticed changes | Account, plan, topic and question changes are recorded with account ID and time, for admins at `/admin/history`. Rows are only ever added |
 | A flaw in the app that reaches the database | Online, the app's database account can use rows but not change or drop tables, and can only add to the change history (`AppAccount.java`) |
@@ -25,6 +25,9 @@ The app stores the name, email, goal, hours, results and notes of a candidate. D
 ## Open points
 
 - Rate limits are counted in memory, so they hold for one running copy (decision 10).
+- Online, a request that does not state its length is not held to the 1 MB limit.
+- Sign-in attempts are limited per address, and per address and email together. Many addresses guessing at one account are not stopped.
+- An account that is disabled in the database, or loses its admin role there, keeps its open session until it signs out or has been idle for 14 days.
 - Emails are not confirmed, so registration reveals whether an email is taken (decision 5).
 - Admins are set in the database. There is no second factor, and sign-ins are not part of the change history.
 - On 22 December 2026 `npm audit` and the OSV scanner (155 Java packages) found no known vulnerabilities. The base images of the containers are not scanned.

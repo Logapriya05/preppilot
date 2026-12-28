@@ -16,6 +16,7 @@ import com.preppilot.planning.domain.Trigger;
 import com.preppilot.scheduler.model.Feasibility;
 import com.preppilot.scheduler.model.Finding;
 import com.preppilot.scheduler.model.TaskType;
+import com.preppilot.shared.api.Repeats;
 import com.preppilot.shared.security.Limit;
 import com.preppilot.shared.security.RateLimiter;
 import jakarta.validation.Valid;
@@ -77,7 +78,8 @@ public class ReplanController {
     ProposalResponse preview(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID planId,
             @Valid @RequestBody PreviewRequest body) {
         limiter.check(Limit.PLANNING_BY_ACCOUNT, me.getId().toString());
-        return respond(List.of(replans.preview(me.getId(), planId, body.requestId(), body.version()))).getFirst();
+        return respond(List.of(Repeats.onceMore(
+                () -> replans.preview(me.getId(), planId, body.requestId(), body.version())))).getFirst();
     }
 
     @PostMapping("/replan/accept")

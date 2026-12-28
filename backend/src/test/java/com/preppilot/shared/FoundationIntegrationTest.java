@@ -3,7 +3,9 @@ package com.preppilot.shared;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +15,7 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -61,6 +64,13 @@ class FoundationIntegrationTest {
                 .andExpect(jsonPath("$.path").value("/api/v1/nope"))
                 .andExpect(jsonPath("$.timestamp").exists())
                 .andExpect(jsonPath("$.correlationId").exists());
+    }
+
+    @Test
+    void aBodyOverOneMegabyteIsRefused() throws Exception {
+        byte[] tooLong = new byte[1024 * 1024 + 1];
+        mvc.perform(post("/api/v1/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(tooLong))
+                .andExpect(status().isContentTooLarge()).andExpect(jsonPath("$.code").value("BODY_TOO_LARGE"));
     }
 
     @Test

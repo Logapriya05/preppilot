@@ -284,6 +284,30 @@ class ReplanIntegrationTest {
     }
 
     @Test
+    void aPinInATopicThatWasSwitchedOffIsExplained() throws Exception {
+        Map<String, Object> pinned = tasks("").stream().filter(task -> task.get("type").equals("LEARN"))
+                .skip(3).findFirst().orElseThrow();
+        api.send(POST, "/tasks/" + pinned.get("id") + "/pin", asha, Map.of("pinned", true)).andExpect(status().isOk());
+        jdbc.update("UPDATE topics SET active = false WHERE id = ?", pinned.get("topicId"));
+        try {
+            String preview = preview(1);
+            assertThat(JsonPath.<String>read(preview, "$.feasibility")).isEqualTo("INFEASIBLE");
+            assertThat(JsonPath.<List<String>>read(preview, "$.findings[*].code")).containsExactly("PINNED_NOT_AVAILABLE");
+        } finally {
+            jdbc.update("UPDATE topics SET active = true WHERE id = ?", pinned.get("topicId"));
+        }
+    }
+
+    @Test
+    void theSameRequestTwiceAtOnceGivesOneProposal() throws Exception {
+        Map<String, Object> body = Map.of("requestId", UUID.randomUUID(), "version", 1);
+        Callable<ResultActions> send = () -> api.send(POST, "/plans/" + plan + "/replan/preview", asha, body);
+        assertThat(together(send, send)).containsExactly(200, 200);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM rescheduling_events WHERE request_id = ?", Long.class,
+                body.get("requestId"))).isEqualTo(1);
+    }
+
+    @Test
     void theTimeAnUpdateTakesIsMeasured() throws Exception {
         accept(JsonPath.read(preview(1), "$.id")).andExpect(status().isOk());
         for (String step : List.of("preview", "accept")) {

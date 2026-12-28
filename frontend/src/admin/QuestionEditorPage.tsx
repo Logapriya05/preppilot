@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Choice } from '../components/Choice';
 import { Field, TextArea } from '../components/Field';
 import { Loaded } from '../components/Loaded';
-import type { Difficulty } from '../questions/catalog';
+import { type Difficulty, PRIORITY, type Priority } from '../questions/catalog';
 import { type AdminQuestion, type AdminTopic, entryError, type Status, useAdminQuestion, useAdminTopics, useSaveQuestion, utcToday } from './admin';
 import { NameAndId } from './NameAndId';
 import { TopicChecks } from './TopicChecks';
@@ -18,6 +18,7 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
   const [mainTopic, setMainTopic] = useState(content?.topicIds[0] ?? '');
   const [hintCount, setHintCount] = useState(Math.max(1, content?.hints.length ?? 0));
   const [sourceType, setSourceType] = useState<string>(content?.sourceType ?? 'ORIGINAL');
+  const [priority, setPriority] = useState<string>(content?.priority ?? 'EXTRA');
   const [sourceUrl, setSourceUrl] = useState(content?.sourceUrl ?? '');
   const [verifiedOn, setVerifiedOn] = useState(content?.verifiedOn ?? utcToday());
   const error = (field: string) => entryError(save.error, field);
@@ -47,6 +48,7 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
           inputLimits: text('inputLimits') || null,
           editorialUrl: text('editorialUrl') || null,
           prerequisiteQuestionId: text('prerequisiteQuestionId') || null,
+          priority: priority as Priority,
           status,
         },
       },
@@ -97,6 +99,14 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
         <Field id="reviewMinutes" label="Minutes to revise" type="number" required min={1} max={120} defaultValue={content?.reviewMinutes ?? 10} error={error('reviewMinutes')} />
       </div>
       <Choice
+        name="priority" legend="How much does it matter?" value={priority} onChange={setPriority}
+        options={[
+          { value: 'MUST', label: PRIORITY.MUST, note: 'In every plan and in timed tests' },
+          { value: 'SHOULD', label: PRIORITY.SHOULD, note: 'In plans that have time for it' },
+          { value: 'EXTRA', label: PRIORITY.EXTRA, note: 'Only when someone picks it' },
+        ]}
+      />
+      <Choice
         name="sourceType" legend="Where is it from?" value={sourceType} onChange={setSourceType}
         options={[
           { value: 'ORIGINAL', label: 'Our own', note: 'Written for PrepPilot' },
@@ -104,7 +114,7 @@ function QuestionForm({ topics, saved }: { topics: AdminTopic[]; saved?: AdminQu
         ]}
       />
       <Field
-        id="sourceUrl" label={sourceType === 'EXTERNAL' ? 'Source address' : 'Source address (optional)'} type="url" pattern="https://.*"
+        id="sourceUrl" label={sourceType === 'EXTERNAL' ? 'Source address' : 'Similar problem elsewhere (optional)'} type="url" pattern="https://.*"
         title="An address that starts with https://" required={sourceType === 'EXTERNAL'} maxLength={500} placeholder="https://"
         value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} error={error('sourceUrl') ?? error('sourceGiven')}
       />

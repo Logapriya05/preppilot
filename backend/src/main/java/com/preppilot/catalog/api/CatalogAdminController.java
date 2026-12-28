@@ -99,7 +99,7 @@ public class CatalogAdminController {
             @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(
-                catalog.questions(new QuestionFilter(status, topic, difficulty, search, checkedBefore), page, size),
+                catalog.questions(new QuestionFilter(status, topic, difficulty, null, search, checkedBefore), page, size),
                 AdminQuestionSummary::from);
     }
 

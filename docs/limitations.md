@@ -4,7 +4,10 @@
 
 - PrepPilot runs no code. Results are what the candidate reports.
 - Scheduler weights, the mastery estimate and the revision intervals are judgement calls. No study or user data supports them.
-- There are 65 original questions over 13 topics.
+- 65 questions are our own, over 13 topics. 64 of them link to a similar LeetCode problem, whose details can differ from ours.
+- The other 741 are links to LeetCode, without problem text or hints. AI help, when it is on, knows only the title of such a problem. Titles, difficulty and links come from a public list and were not opened one by one, so a link can go stale. Each has one topic, chosen by rule from its LeetCode tags.
+- Time estimates for linked problems depend only on their difficulty: 20, 35 or 50 minutes.
+- "Should solve" and "Extra practice" follow how many people solved a problem, which says nothing about a certain company.
 - The scheduler can miss a plan in a very tight calendar, because it does not search all possibilities.
 - The target role, company and language do not change the plan. Every topic counts as equally relevant.
 - If a pinned task's topic or question is taken out of the catalogue, the update asks the candidate to unpin it.

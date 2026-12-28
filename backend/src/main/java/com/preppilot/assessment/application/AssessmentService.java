@@ -8,6 +8,7 @@ import com.preppilot.assessment.domain.TestSelection;
 import com.preppilot.assessment.domain.TestSelection.Candidate;
 import com.preppilot.assessment.infrastructure.AssessmentRepository;
 import com.preppilot.catalog.application.CatalogService;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.performance.application.AttemptService;
 import com.preppilot.performance.domain.AttemptDetails;
@@ -75,7 +76,7 @@ public class AssessmentService {
             triedDaysAgo.put(attempt.getQuestionId(),
                     Duration.between(attempt.getAttemptedAt(), now).toSeconds() / 86_400.0);
         }
-        List<Question> questions = catalog.activeQuestions();
+        List<Question> questions = catalog.activeQuestions(Priority.MUST);
         Set<String> topics = new HashSet<>();
         if (topicId != null) {
             topics.add(catalog.activeTopic(topicId).getId());

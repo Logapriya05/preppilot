@@ -1515,6 +1515,14 @@
             "enum" : [ "EASY", "MEDIUM", "HARD" ]
           }
         }, {
+          "name" : "priority",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MUST", "SHOULD", "EXTRA" ]
+          }
+        }, {
           "name" : "search",
           "in" : "query",
           "required" : false,
@@ -2454,6 +2462,10 @@
             "maxLength" : 80,
             "minLength" : 0
           },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "MUST", "SHOULD", "EXTRA" ]
+          },
           "status" : {
             "type" : "string",
             "enum" : [ "DRAFT", "ACTIVE", "ARCHIVED" ]
@@ -2522,6 +2534,10 @@
           },
           "prerequisiteQuestionId" : {
             "type" : "string"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "MUST", "SHOULD", "EXTRA" ]
           }
         }
       },
@@ -3516,6 +3532,10 @@
           "status" : {
             "type" : "string",
             "enum" : [ "DRAFT", "ACTIVE", "ARCHIVED" ]
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "MUST", "SHOULD", "EXTRA" ]
           }
         }
       },

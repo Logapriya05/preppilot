@@ -211,8 +211,8 @@ describe('plan', () => {
         id: 'q1', status: 'ACTIVE',
         content: {
           title: 'Budget pair', statement: 'Find two items.', difficulty: 'EASY', topicIds: ['hashing'], pattern: 'Lookup', hints: [],
-          estimatedMinutes: 20, sourceUrl: null, attribution: 'PrepPilot', inputLimits: 'Up to 1000 items',
-          editorialUrl: 'https://example.com/why', prerequisiteQuestionId: 'q0',
+          estimatedMinutes: 20, sourceType: 'ORIGINAL', sourceUrl: 'https://leetcode.com/problems/two-sum/', attribution: 'PrepPilot', inputLimits: 'Up to 1000 items',
+          editorialUrl: 'https://example.com/why', prerequisiteQuestionId: 'q0', priority: 'MUST',
         },
       },
     };
@@ -220,6 +220,9 @@ describe('plan', () => {
     routes['POST /api/v1/attempts'] = { status: 201, body: { id: 'a1' } };
     open('/questions/q1');
     expect(await screen.findByText('Up to 1000 items')).toBeInTheDocument();
+    expect(screen.getByText('Must solve')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Practise a similar problem on LeetCode' }))
+      .toHaveAttribute('href', 'https://leetcode.com/problems/two-sum/');
     expect(screen.getByRole('link', { name: 'an earlier question' })).toHaveAttribute('href', '/questions/q0');
     await userEvent.click(screen.getByRole('button', { name: 'Start the timer' }));
     await userEvent.click(screen.getByRole('link', { name: 'Read a full explanation' }));
@@ -437,7 +440,7 @@ describe('admin', () => {
       title: 'Zero sum', statement: 'Find it.', difficulty: 'EASY', topicIds: ['hashing', 'graphs'], pattern: 'Counting',
       hints: ['Count.', 'Add.'], estimatedMinutes: 20, reviewMinutes: 5, sourceType: 'ORIGINAL', sourceUrl: null,
       attribution: 'PrepPilot', licence: 'Own work', verifiedOn: '2026-01-01',
-      inputLimits: 'Up to 1000', editorialUrl: null, prerequisiteQuestionId: null,
+      priority: 'SHOULD', inputLimits: 'Up to 1000', editorialUrl: null, prerequisiteQuestionId: null,
     },
   };
   const sent = (method: string, path: string) => {

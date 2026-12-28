@@ -72,6 +72,8 @@ The two session tables belong to Spring Session and are left out.
 | V8 | AI cost records | |
 | V9 | Timed tests | |
 | V10 | Change history, breaks, skip reasons, question limits and links, start of an attempt, confidence in tests | New columns are empty or have a default, so existing rows stay valid. Accounts from before have no history |
+| V11 | Links from the starter questions to similar LeetCode problems | Only fills empty links, so links that an admin set stay |
+| V12 | A priority for each question, and 741 linked LeetCode problems | Questions that were there before become MUST, so plans keep them. A problem that an admin already added is skipped |
 
 There are no scripts that go back. To undo a change, restore the backup from before the update.
 

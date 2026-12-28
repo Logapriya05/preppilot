@@ -86,6 +86,10 @@ public class Question {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    private Priority priority;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private QuestionStatus status;
 
     @Column(name = "content_version", nullable = false)
@@ -129,6 +133,7 @@ public class Question {
         inputLimits = content.inputLimits();
         editorialUrl = content.editorialUrl();
         prerequisiteQuestionId = content.prerequisiteQuestionId();
+        priority = content.priority();
         contentVersion++;
         touch(editor, now);
     }
@@ -155,7 +160,7 @@ public class Question {
     public QuestionContent content() {
         return new QuestionContent(title, statement, difficulty, List.copyOf(topicIds), pattern, List.copyOf(hints),
                 estimatedMinutes, reviewMinutes, sourceType, sourceUrl, attribution, licence, verifiedOn,
-                inputLimits, editorialUrl, prerequisiteQuestionId);
+                inputLimits, editorialUrl, prerequisiteQuestionId, priority);
     }
 
     public QuestionStatus getStatus() {

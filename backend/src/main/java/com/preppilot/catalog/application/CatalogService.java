@@ -1,6 +1,7 @@
 package com.preppilot.catalog.application;
 
 import com.preppilot.catalog.domain.Difficulty;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.QuestionStatus;
 import com.preppilot.catalog.domain.Topic;
@@ -25,7 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CatalogService {
     /** A null field does not filter. */
-    public record QuestionFilter(QuestionStatus status, String topicId, Difficulty difficulty, String search,
+    public record QuestionFilter(QuestionStatus status, String topicId, Difficulty difficulty,
+            Priority priority, String search,
             LocalDate checkedBefore) {}
 
     private final TopicRepository topics;
@@ -48,8 +50,14 @@ public class CatalogService {
         return topics.findById(id).filter(Topic::isActive).orElseThrow(() -> notFound("That topic does not exist."));
     }
 
-    public List<Question> activeQuestions() {
-        return questions.findByStatusOrderById(QuestionStatus.ACTIVE);
+    public List<Question> activeQuestions(Priority priority) {
+        return questions.findByStatusAndPriorityOrderById(QuestionStatus.ACTIVE, priority);
+    }
+
+    /** How many active questions each topic has, of every priority. */
+    public Map<String, Long> questionCounts() {
+        return questions.countByTopic().stream()
+                .collect(Collectors.toMap(QuestionRepository.TopicCount::topicId, QuestionRepository.TopicCount::questions));
     }
 
     /** Includes inactive topics, because old plans still show them. */
@@ -86,6 +94,9 @@ public class CatalogService {
         }
         if (filter.difficulty() != null) {
             matches = matches.and((q, query, cb) -> cb.equal(q.get("difficulty"), filter.difficulty()));
+        }
+        if (filter.priority() != null) {
+            matches = matches.and((q, query, cb) -> cb.equal(q.get("priority"), filter.priority()));
         }
         String words = filter.search() == null ? "" : Question.normalizeTitle(filter.search());
         if (!words.isEmpty()) {

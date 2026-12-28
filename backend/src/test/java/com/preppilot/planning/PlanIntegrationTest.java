@@ -58,8 +58,9 @@ class PlanIntegrationTest {
         assertThat(JsonPath.<String>read(preview, "$.feasibility")).isEqualTo("FEASIBLE");
         assertThat(JsonPath.<Integer>read(preview, "$.availableMinutes")).isEqualTo(50 * 240);
         // Other tests may add questions to the shared database.
-        int questions = JsonPath.read(body(GET, "/questions", null), "$.totalItems");
-        assertThat(JsonPath.<Integer>read(preview, "$.questions")).isEqualTo(questions);
+        int must = JsonPath.read(body(GET, "/questions?priority=MUST", null), "$.totalItems");
+        // There is time for some "should solve" questions as well, but not for all 195.
+        assertThat(JsonPath.<Integer>read(preview, "$.questions")).isBetween(must + 1, must + 194);
 
         String planId = createPlan(asha);
         List<Map<String, Object>> tasks = JsonPath.read(body(GET, "/plans/" + planId + "/tasks", null), "$");

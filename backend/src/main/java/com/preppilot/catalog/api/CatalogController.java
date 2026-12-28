@@ -3,6 +3,7 @@ package com.preppilot.catalog.api;
 import com.preppilot.catalog.application.CatalogService;
 import com.preppilot.catalog.application.CatalogService.QuestionFilter;
 import com.preppilot.catalog.domain.Difficulty;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.QuestionStatus;
 import com.preppilot.shared.api.PageResponse;
 import jakarta.validation.constraints.Max;
@@ -38,10 +39,11 @@ public class CatalogController {
     PageResponse<QuestionSummary> questions(
             @RequestParam(required = false) String topic,
             @RequestParam(required = false) Difficulty difficulty,
+            @RequestParam(required = false) Priority priority,
             @RequestParam(required = false) @Size(max = 100) String search,
             @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        QuestionFilter filter = new QuestionFilter(QuestionStatus.ACTIVE, topic, difficulty, search, null);
+        QuestionFilter filter = new QuestionFilter(QuestionStatus.ACTIVE, topic, difficulty, priority, search, null);
         return PageResponse.from(catalog.questions(filter, page, size), QuestionSummary::from);
     }
 

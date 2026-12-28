@@ -115,9 +115,7 @@ public class AnalyticsService {
         Map<String, Long> tried = questions(countedAttempts(userId)).values().stream()
                 .flatMap(question -> question.topicIds().stream())
                 .collect(Collectors.groupingBy(topic -> topic, Collectors.counting()));
-        Map<String, Long> available = catalog.activeQuestions().stream()
-                .flatMap(question -> question.content().topicIds().stream())
-                .collect(Collectors.groupingBy(topic -> topic, Collectors.counting()));
+        Map<String, Long> available = catalog.questionCounts();
         return catalog.activeTopics().stream()
                 .map((Topic topic) -> new TopicProgress(topic.getId(), topic.getName(),
                         tried.getOrDefault(topic.getId(), 0L).intValue(),

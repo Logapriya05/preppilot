@@ -90,7 +90,7 @@ class AiIntegrationTest {
     void signIn() throws Exception {
         jdbc.update("delete from ai_usage_records");
         asha = api.newAccount();
-        question = api.read(GET, "/questions", asha, null, "$.items[0].id");
+        question = api.read(GET, "/questions?priority=MUST", asha, null, "$.items[0].id");
         REQUESTS.clear();
         answerDelay = 0;
         says("end_turn", Map.of("text", "Think about what repeats."));

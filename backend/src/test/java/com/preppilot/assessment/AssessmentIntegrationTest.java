@@ -13,6 +13,7 @@ import com.preppilot.TestApi;
 import com.preppilot.assessment.domain.TestSelection;
 import com.preppilot.assessment.domain.TestSelection.Candidate;
 import com.preppilot.catalog.application.CatalogService;
+import com.preppilot.catalog.domain.Priority;
 import jakarta.servlet.http.Cookie;
 import java.util.HashMap;
 import java.util.List;
@@ -174,7 +175,7 @@ class AssessmentIntegrationTest {
 
     @Test
     void evenAShortTestOfTheRealCatalogueAsksMoreThanOneQuestion() {
-        List<Candidate> all = catalog.activeQuestions().stream().map(question -> new Candidate(question.getId(),
+        List<Candidate> all = catalog.activeQuestions(Priority.MUST).stream().map(question -> new Candidate(question.getId(),
                 question.content().topicIds().getFirst(), question.content().difficulty(),
                 question.content().estimatedMinutes(), null)).toList();
         for (int minutes : List.of(45, 60, 90)) {

@@ -21,6 +21,10 @@ Three attempts are made in order, and the first that covers all required work wi
 
 If none works, the plan is infeasible and the findings say how many minutes are missing.
 
+## Which questions it gets
+
+The engine plans every question in its input, so the input decides. It always holds the "must solve" questions. `SpareTime` then adds "should solve" ones, topic by topic and medium ones first, until 65% of the time or of the daily question limit is spoken for. 65% is a judgement call: at 75% some plans over 180 days had to leave work out. `SpareTimeIntegrationTest` checks 24 calendars from 7 to 180 days: the added questions never push out a must-solve one and never cause a new warning. "Extra practice" is never planned.
+
 ## Hard constraints
 
 - No day goes over its study minutes, daily question limit or hard question limit.

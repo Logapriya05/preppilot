@@ -14,7 +14,7 @@ Measured on 22 December 2026 on one shared cloud machine with 4 virtual Intel Xe
 | 180 | 13 | 65 | 220 | 2.42 | 3.64 | 4.7 | 0 |
 | 180 | 40 | 1000 | 1105 | 79.03 | 131.50 | 167.6 | 0 |
 
-The last row is far beyond the current question bank.
+The last row is far beyond what a plan gets. The bank grew to 806 questions on 28 December 2026, but a plan holds at most 260 of them, see [scheduler](architecture/scheduler.md). That size was not measured on its own.
 
 Version 2 of the scheduler, which evens out the days, was measured the same day. The first version took 0.9 to 2 ms for the first four rows.
 

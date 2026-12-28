@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.preppilot.IntegrationTest;
 import com.preppilot.TestApi;
 import com.preppilot.catalog.application.CatalogService;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.Topic;
 import com.preppilot.scheduler.algorithm.TopicGraph;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +53,7 @@ class CatalogIntegrationTest {
     @Test
     void starterCatalogueCoversEveryTopicAndHasNoCycle() {
         List<Topic> topics = catalog.activeTopics();
-        List<Question> questions = catalog.activeQuestions();
+        List<Question> questions = catalog.activeQuestions(Priority.MUST);
         assertThat(topics).hasSizeGreaterThanOrEqualTo(13);
         assertThat(TopicGraph.order(topics.stream().collect(Collectors.toMap(Topic::getId, Topic::getPrerequisites))))
                 .startsWith("arrays-strings");
@@ -111,6 +113,32 @@ class CatalogIntegrationTest {
                 .andExpect(jsonPath("$.code").value("LIKELY_DUPLICATE"));
         api.send(POST, "/admin/questions", admin, create(id + "-c", Map.of("title", "Other " + id, "sourceUrl", url)))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void theBankHoldsRealLinksForEveryTopicAndPriority() throws Exception {
+        List<Question> should = catalog.activeQuestions(Priority.SHOULD);
+        List<Question> extra = catalog.activeQuestions(Priority.EXTRA).stream()
+                .filter(question -> question.getId().startsWith("lc-")).toList();
+        assertThat(should).hasSize(13 * 15);
+        assertThat(should.size() + extra.size()).isEqualTo(741);
+        assertThat(Stream.concat(should.stream(), extra.stream())).allSatisfy(question -> {
+            assertThat(question.content().sourceUrl())
+                    .isEqualTo("https://leetcode.com/problems/" + question.getId().substring(3) + "/");
+            assertThat(question.content().topicIds()).hasSize(1);
+            assertThat(jdbc.queryForObject("SELECT normalized_title FROM questions WHERE id = ?", String.class,
+                    question.getId())).isEqualTo(Question.normalizeTitle(question.content().title()));
+        });
+        api.send(GET, "/questions?priority=SHOULD&topic=graphs", candidate, null)
+                .andExpect(jsonPath("$.totalItems").value(15))
+                .andExpect(jsonPath("$.items[*].priority", everyItem(is("SHOULD"))));
+    }
+
+    @Test
+    void starterQuestionsLinkToASimilarProblem() throws Exception {
+        api.send(GET, "/questions/budget-pair", candidate, null)
+                .andExpect(jsonPath("$.content.sourceType").value("ORIGINAL"))
+                .andExpect(jsonPath("$.content.sourceUrl").value("https://leetcode.com/problems/two-sum/"));
     }
 
     @Test

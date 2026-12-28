@@ -2,6 +2,7 @@ package com.preppilot.adaptation.application;
 
 import com.preppilot.catalog.application.CatalogService;
 import com.preppilot.catalog.domain.Difficulty;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.QuestionContent;
 import com.preppilot.performance.application.AttemptService;
@@ -12,6 +13,7 @@ import com.preppilot.performance.domain.Outcome;
 import com.preppilot.performance.domain.QuestionAttempt;
 import com.preppilot.planning.application.PlanService;
 import com.preppilot.planning.application.PlanningInputs;
+import com.preppilot.planning.application.SpareTime;
 import com.preppilot.planning.application.StartingPoint;
 import com.preppilot.planning.domain.Basis;
 import com.preppilot.planning.domain.PlanSnapshot;
@@ -112,8 +114,7 @@ class ReplanInputs implements StartingPoint {
         Map<String, Basis> basis = new HashMap<>(fresh.basis());
         basis.replaceAll((topic, own) -> !estimates.containsKey(topic) ? own
                 : estimates.get(topic).confidence() == Confidence.PROVISIONAL ? Basis.RATING_AND_RESULTS : Basis.RESULTS);
-        return new PlanSnapshot(fresh.targetRole(), fresh.targetCompany(), fresh.language(), fresh.timezone(),
-                fresh.preferencesVersion(), fresh.formatVersion(), basis, new PlanningInput(
+        PlanningInput rest = new PlanningInput(
                         today, base.to(), base.week(), exceptions,
                         base.topics().stream().map(topic -> adjust(topic, estimates.get(topic.id()),
                                 learned.getOrDefault(topic.id(), 0), practised.getOrDefault(topic.id(), 0))).toList(),
@@ -126,7 +127,10 @@ class ReplanInputs implements StartingPoint {
                                         task.getQuestionId(), task.getEstimatedMinutes()))
                                 .toList(),
                         base.maxQuestions(), base.maxHard(), base.pace(), base.revisionGaps(), base.assessments(),
-                        new Earlier(practisedToday.size(), hardToday, nextTest(tasks, today))));
+                        new Earlier(practisedToday.size(), hardToday, nextTest(tasks, today)));
+        return new PlanSnapshot(fresh.targetRole(), fresh.targetCompany(), fresh.language(), fresh.timezone(),
+                fresh.preferencesVersion(), fresh.formatVersion(), basis,
+                rest.withQuestions(SpareTime.fill(rest, inputs.questions(Priority.SHOULD))));
     }
 
     /** Results replace the candidate's own rating as they add up: half at first, fully from three questions on. */

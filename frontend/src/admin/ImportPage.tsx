@@ -23,6 +23,7 @@ const EXAMPLE = JSON.stringify(
       attribution: 'PrepPilot',
       licence: 'Own work',
       verifiedOn: '2026-01-31',
+      priority: 'EXTRA',
       status: 'DRAFT',
     },
   }],

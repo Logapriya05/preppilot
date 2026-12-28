@@ -7,6 +7,7 @@ import com.preppilot.candidate.domain.ProfileDetails;
 import com.preppilot.candidate.domain.SelfRatedLevel;
 import com.preppilot.candidate.domain.TopicRating;
 import com.preppilot.catalog.application.CatalogService;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.Question;
 import com.preppilot.catalog.domain.Topic;
 import com.preppilot.planning.domain.Basis;
@@ -70,7 +71,7 @@ public class PlanningInputs {
                 topics.stream()
                         .map(topic -> topicInput(topic, ratings.get(topic.getId()), goal.selfRatedLevel()))
                         .toList(),
-                catalog.activeQuestions().stream().map(PlanningInputs::questionInput).toList(),
+                questions(Priority.MUST),
                 Set.of(),
                 List.of(),
                 List.of(),
@@ -107,6 +108,10 @@ public class PlanningInputs {
         int required = rating == TopicRating.WEAK ? 3 : rating == TopicRating.COMFORTABLE ? 1 : 2;
         return new TopicInput(topic.getId(), topic.getPrerequisites(), weakness, RELEVANCE, learnMinutes, required, 0,
                 rating == TopicRating.COMPLETED);
+    }
+
+    public List<QuestionInput> questions(Priority priority) {
+        return catalog.activeQuestions(priority).stream().map(PlanningInputs::questionInput).toList();
     }
 
     private static QuestionInput questionInput(Question question) {

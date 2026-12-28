@@ -19,8 +19,19 @@ The pictures show the running app with a test account.
 - Compares the time you have with the time the work needs, and says so when it does not fit.
 - Plans learning, practice, revision and timed tests in an order that respects prerequisites, daily limits and tasks you pinned to a day.
 - Suggests an updated plan when you miss tasks, change your hours, or your results differ from what the plan assumed. You see what would move before you accept.
+- Offers 806 questions over 13 topics: 65 of our own, with hints, and links to 741 free LeetCode problems. Each one is easy, medium or hard, and has a priority.
 - Tracks results, mistakes and an estimated score for each topic.
 - Gives admins pages for questions, topics, imports and a change history.
+
+### Must solve, should solve, extra practice
+
+| Priority | Questions | Rule | Used in |
+| --- | --- | --- | --- |
+| Must solve | 65 | Our own questions, five for each topic, each on a standard pattern. 64 link to a similar LeetCode problem | Every plan, as far as it fits, and timed tests |
+| Should solve | 195 | The 15 LeetCode problems that most people solved in each topic, leaving out the 64 above | Plans that have free time, medium ones first |
+| Extra practice | 546 | The next most solved problems in each topic, up to 60 in all | Your own choice on the Questions page |
+
+"Most solved" is the number of accepted solutions on LeetCode in a public list. It shows what is popular, not what a certain company asks.
 
 ## How it works
 
@@ -38,7 +49,7 @@ flowchart LR
 - **AI never decides the plan.** It only words hints and explanations, and everything works without it.
 - **It is one application, not microservices.** Its size does not need more. The reasons are in the [decisions](docs/decisions/README.md).
 
-A 50-day plan takes about 1.2 ms at the median on a 4-core test machine ([measurements](docs/performance.md)). 212 server tests, most of them on a real PostgreSQL, 26 page tests and 3 browser journeys run [on every push](docs/testing.md).
+A 50-day plan with 65 questions takes about 1.2 ms at the median on a 4-core test machine ([measurements](docs/performance.md)). 217 server tests, most of them on a real PostgreSQL, 26 page tests and 3 browser journeys run [on every push](docs/testing.md).
 
 ## Known limitations
 

@@ -45,6 +45,11 @@ public record PlanningInput(
         earlier = earlier == null ? Earlier.NOTHING : earlier;
     }
 
+    public PlanningInput withQuestions(List<QuestionInput> others) {
+        return new PlanningInput(from, to, week, exceptions, topics, others, usedQuestions, revisionsDue, pinned,
+                maxQuestions, maxHard, pace, revisionGaps, assessments, earlier);
+    }
+
     /** The minutes available on a date, before any spare time is held back. */
     public int minutesOn(LocalDate date) {
         Integer exception = exceptions.get(date);

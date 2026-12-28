@@ -5,7 +5,7 @@ import { AiHelp } from './AiHelp';
 import { ResultForm } from './ResultForm';
 import { MISTAKES, outcomeLabel, useQuestionAttempts } from './results';
 import { clock } from './timer';
-import { DIFFICULTY, type QuestionDetail, useQuestion } from './catalog';
+import { DIFFICULTY, PRIORITY, type QuestionDetail, useQuestion } from './catalog';
 
 /** The most the server records for one attempt. */
 const MOST_HINTS = 20;
@@ -54,6 +54,12 @@ function Attempts({ questionId }: { questionId: string }) {
   );
 }
 
+function linkText(external: boolean, url: string) {
+  const onLeetCode = url.startsWith('https://leetcode.com/');
+  if (external) return onLeetCode ? 'Solve it on LeetCode' : 'Open the original question';
+  return onLeetCode ? 'Practise a similar problem on LeetCode' : 'Practise a similar problem';
+}
+
 function Question({ question }: { question: QuestionDetail }) {
   const { content } = question;
   const [hints, setHints] = useState(0);
@@ -66,6 +72,7 @@ function Question({ question }: { question: QuestionDetail }) {
         <b className={`level ${content.difficulty.toLowerCase()}`}>{DIFFICULTY[content.difficulty]}</b>
         <span>About {content.estimatedMinutes} minutes</span>
         <span>{content.pattern}</span>
+        <span>{PRIORITY[content.priority]}</span>
       </p>
       <p className="statement">{content.statement}</p>
       {content.inputLimits && (
@@ -78,7 +85,11 @@ function Question({ question }: { question: QuestionDetail }) {
         <p>This one builds on <Link to={`/questions/${content.prerequisiteQuestionId}`}>an earlier question</Link>.</p>
       )}
       {content.sourceUrl && (
-        <p><a href={content.sourceUrl} target="_blank" rel="noreferrer">Open the original question</a></p>
+        <p>
+          <a href={content.sourceUrl} target="_blank" rel="noreferrer">
+            {linkText(content.sourceType === 'EXTERNAL', content.sourceUrl)}
+          </a>
+        </p>
       )}
       <Hints hints={content.hints} shown={hints} onShow={() => setHints(hints + 1)} />
       {content.editorialUrl && (

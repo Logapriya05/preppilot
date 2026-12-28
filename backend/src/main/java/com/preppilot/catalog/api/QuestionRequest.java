@@ -1,6 +1,7 @@
 package com.preppilot.catalog.api;
 
 import com.preppilot.catalog.domain.Difficulty;
+import com.preppilot.catalog.domain.Priority;
 import com.preppilot.catalog.domain.QuestionContent;
 import com.preppilot.catalog.domain.QuestionStatus;
 import com.preppilot.catalog.domain.SourceType;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.hibernate.validator.constraints.URL;
 
+/** Without a priority, a question is EXTRA, so an import never changes plans by accident. */
 public record QuestionRequest(
         @NotBlank(message = "Enter a title.") @Size(max = 120, message = "Use at most 120 characters.") String title,
         @NotBlank(message = "Enter a statement.") @Size(max = 4000, message = "Use at most 4000 characters.")
@@ -37,6 +39,7 @@ public record QuestionRequest(
         @Size(max = 1000, message = "Use at most 1000 characters.") String inputLimits,
         @Size(max = 500) @URL(protocol = "https", message = "Enter a full https address.") String editorialUrl,
         @Size(max = 80) String prerequisiteQuestionId,
+        Priority priority,
         @NotNull(message = "Choose a status.") QuestionStatus status) {
 
     @AssertTrue(message = "An external question needs its source address.")
@@ -47,7 +50,8 @@ public record QuestionRequest(
     QuestionContent toContent() {
         return new QuestionContent(title, statement, difficulty, topicIds, pattern, hints, estimatedMinutes,
                 reviewMinutes, sourceType, given(sourceUrl),
-                attribution, licence, verifiedOn, given(inputLimits), given(editorialUrl), given(prerequisiteQuestionId));
+                attribution, licence, verifiedOn, given(inputLimits), given(editorialUrl), given(prerequisiteQuestionId),
+                priority == null ? Priority.EXTRA : priority);
     }
 
     private static String given(String text) {

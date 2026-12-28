@@ -61,4 +61,4 @@ Each feature is a package under `com.preppilot` with `api`, `application`, `doma
 ## Risks
 
 - The scheduler's weights are judgement calls until real use tests them. They are versioned and labelled as such.
-- The question bank must be original or licensed, so it starts small, with 65.
+- The question bank must be original or licensed. 65 questions are original. The other 741 are only links, with title, difficulty and tags from a list under the MIT licence.

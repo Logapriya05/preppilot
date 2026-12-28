@@ -20,4 +20,5 @@ public record QuestionContent(
         LocalDate verifiedOn,
         String inputLimits,
         String editorialUrl,
-        String prerequisiteQuestionId) {}
+        String prerequisiteQuestionId,
+        Priority priority) {}

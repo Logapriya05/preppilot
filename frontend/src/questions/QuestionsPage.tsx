@@ -1,19 +1,20 @@
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loaded } from '../components/Loaded';
-import { DIFFICULTY, type Difficulty, type Topic, useQuestions, useTopics } from './catalog';
+import { DIFFICULTY, type Difficulty, PRIORITY, type Priority, type Topic, useQuestions, useTopics } from './catalog';
 
 function Library({ topics }: { topics: Topic[] }) {
   const [topic, setTopic] = useState('');
   const [difficulty, setDifficulty] = useState('');
+  const [priority, setPriority] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
-  const questions = useQuestions({ topic, difficulty, search: useDeferredValue(search.trim()), page });
+  const questions = useQuestions({ topic, difficulty, priority, search: useDeferredValue(search.trim()), page });
   const names = new Map(topics.map((item) => [item.id, item.name]));
 
   return (
     <>
-      <div className="filters">
+      <div className="filters four">
         <div className="field">
           <label htmlFor="search">Search titles</label>
           <input id="search" type="search" maxLength={100} value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
@@ -32,6 +33,13 @@ function Library({ topics }: { topics: Topic[] }) {
             {(Object.keys(DIFFICULTY) as Difficulty[]).map((key) => <option key={key} value={key}>{DIFFICULTY[key]}</option>)}
           </select>
         </div>
+        <div className="field">
+          <label htmlFor="priority">Priority</label>
+          <select id="priority" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(0); }}>
+            <option value="">Any</option>
+            {(Object.keys(PRIORITY) as Priority[]).map((key) => <option key={key} value={key}>{PRIORITY[key]}</option>)}
+          </select>
+        </div>
       </div>
       <Loaded query={questions}>
         {(result) =>
@@ -46,7 +54,7 @@ function Library({ topics }: { topics: Topic[] }) {
                       <h2><Link to={`/questions/${question.id}`}>{question.title}</Link></h2>
                       <span>{question.topicIds.map((id) => names.get(id) ?? id).join(', ')}</span>
                     </div>
-                    <span>{question.pattern}</span>
+                    <span>{PRIORITY[question.priority]}<br />{question.pattern}</span>
                     <b className={`level ${question.difficulty.toLowerCase()}`}>{DIFFICULTY[question.difficulty]}</b>
                     <span>{question.estimatedMinutes} min</span>
                   </li>

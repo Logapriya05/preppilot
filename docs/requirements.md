@@ -33,7 +33,7 @@ Started early, because the owner asked for the look first:
 ## Phase 3: catalogue
 
 - [x] Topics with prerequisites, cycles refused (5)
-- [x] 65 original questions over 13 topics, with source, licence and progressive hints (5)
+- [x] 65 original questions over 13 topics, with source, licence and progressive hints (5), and 741 links to LeetCode problems without their text
 - [x] Library with topic, difficulty and title filters and paging (5)
 - [x] Admin API to create, change, archive and import (5)
 - [x] Admin screens for topics, questions, import and source checks, closed to candidates (5, 15.1). Admins are set in the database.

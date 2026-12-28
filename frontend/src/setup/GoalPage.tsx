@@ -1,9 +1,10 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { fieldError } from '../api/client';
 import { Choice } from '../components/Choice';
 import { Field } from '../components/Field';
 import { Loaded } from '../components/Loaded';
+import { useAiStatus } from '../questions/ai';
 import { type Profile, useProfile, useSaveProfile } from './candidate';
 import { today } from './format';
 
@@ -88,9 +89,13 @@ function GoalForm({ saved }: { saved: Profile | null }) {
 
 export function GoalPage() {
   const profile = useProfile();
+  const ai = useAiStatus();
   return (
     <>
       <h1>What are you preparing for?</h1>
+      {ai.data?.available && (
+        <p className="hint-line">In a hurry? <Link to="/setup/describe">Describe your goal in a sentence</Link> instead.</p>
+      )}
       <Loaded query={profile}>{(saved) => <GoalForm saved={saved} />}</Loaded>
     </>
   );

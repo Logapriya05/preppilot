@@ -125,6 +125,8 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .field select { width: 100%; height: 50px; padding: 0 12px; border: 1.5px solid #84958a; border-radius: 10px; background: var(--white); color: var(--teal); font: 1rem var(--body); }
 .choice { margin: 0; padding: 0; border: 0; }
 .choice legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
+.plain { margin: 0; padding: 0; border: 0; min-width: 0; }
+.plain legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
 .choice > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .choice label { position: relative; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; }
@@ -163,6 +165,9 @@ a { color: var(--rust-deep); font-weight: 600; text-underline-offset: 3px; }
 .track.plain { align-items: center; gap: 12px; height: 44px; background: none; overflow: visible; }
 .track.plain i { height: 100%; padding: 0; border-radius: 8px; }
 .track.plain b { flex: none; }
+.describe { margin-top: 28px; }
+.setup h2 { margin-bottom: 8px; }
+.plain .week-total { margin-top: 14px; }
 .findings { margin: 24px 0; padding-left: 22px; }
 .findings li { margin-bottom: 8px; }
 .small-print { margin: 24px 0; color: var(--muted); font-size: 0.95rem; }

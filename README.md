@@ -16,6 +16,7 @@ The pictures show the running app with a test account.
 
 ## What it does
 
+- Reads your goal from a sentence, such as "interview in 6 weeks, 2 hours a day, weak in graphs", when AI help is on. You check what it understood, then the scheduler builds the roadmap. A form does the same without AI.
 - Compares the time you have with the time the work needs, and says so when it does not fit.
 - Plans learning, practice, revision and timed tests in an order that respects prerequisites, daily limits and tasks you pinned to a day.
 - Suggests an updated plan when you miss tasks, change your hours, or your results differ from what the plan assumed. You see what would move before you accept.
@@ -41,20 +42,20 @@ flowchart LR
     API --> Scheduler["Scheduler: plain Java, no clock, no AI"]
     Scheduler --> Validator["Separate validator"]
     API --> DB[("PostgreSQL")]
-    API -.->|"optional"| AI["AI service: hints and explanations"]
+    API -.->|"optional, through Spring AI"| AI["AI service: reads a typed goal, words hints"]
 ```
 
 - **The scheduler is deterministic.** The same input always gives the same plan, so a plan can be explained and tested. A [separate validator](docs/architecture/scheduler.md) that shares no placement code with it checks every plan before it is saved.
 - **Updates are safe when things happen at once.** Accepting an update locks the plan and rebuilds its input. If anything changed since the preview, the preview is [refused as outdated](docs/architecture/replanning.md). A request that is sent twice counts once.
-- **AI never decides the plan.** It only words hints and explanations, and everything works without it.
+- **AI never decides the plan.** [Spring AI](docs/architecture/ai.md) turns a typed goal into a date, hours and weak topics. The server checks them, works out the dates itself, and saves nothing until the candidate confirms. The scheduler does the planning. Apart from that, AI only words hints and explanations, and everything works without it.
 - **It is one application, not microservices.** Its size does not need more. The reasons are in the [decisions](docs/decisions/README.md).
 
-A 50-day plan with 65 questions takes about 1.2 ms at the median on a 4-core test machine ([measurements](docs/performance.md)). 217 server tests, most of them on a real PostgreSQL, 26 page tests and 3 browser journeys run [on every push](docs/testing.md).
+A 50-day plan with 65 questions takes about 1.2 ms at the median on a 4-core test machine ([measurements](docs/performance.md)). 221 server tests, most of them on a real PostgreSQL, 30 page tests and 3 browser journeys run [on every push](docs/testing.md).
 
 ## Known limitations
 
 - The target role, company and language are saved but do not change the plan, because there is no evidence behind such weights.
-- AI help is switched off on the live site, and it has never run against a real AI service, only against stand-ins.
+- AI help, the typed goal included, needs a free key that the live site may not have, and it has never run against a real AI service, only against stand-ins. How well a real model reads a goal is not measured.
 - Password reset by email is switched off on the live site, and a signed-in user cannot change a password.
 - The live database is not backed up beyond the 6 hours that the free plan keeps. Do not store anything there that you cannot lose.
 - PrepPilot runs no code. Results are what the candidate reports.

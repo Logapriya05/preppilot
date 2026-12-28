@@ -525,3 +525,77 @@ describe('admin', () => {
     expect(await screen.findByText('Question 2, title: Enter a title.')).toBeInTheDocument();
   });
 });
+
+describe('describing a goal', () => {
+  const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+  const week = (minutes: number) => Object.fromEntries(DAYS.map((day) => [day, minutes]));
+  const topic = { parentId: null, description: '', learnMinutes: 40, position: 1, active: true, prerequisites: [] };
+  const saved = (path: string) =>
+    fetchMock.mock.calls.filter(([url, init]) => init.method === 'PUT' && url.endsWith(path)).map(([, init]) => JSON.parse(String(init.body)) as unknown);
+
+  beforeEach(() => {
+    routes['GET /api/v1/me'] = { status: 200, body: ACCOUNT };
+    routes['GET /api/v1/ai/status'] = { status: 200, body: { available: true } };
+    routes['GET /api/v1/me/profile'] = { status: 404, body: { code: 'PROFILE_NOT_SET', message: 'No goal is saved yet.' } };
+    routes['GET /api/v1/me/availability'] = { status: 200, body: { minutes: week(0), exceptions: [] } };
+    routes['GET /api/v1/me/topics'] = { status: 200, body: { ratings: { graphs: 'COMFORTABLE', hashing: 'COMPLETED' } } };
+    routes['GET /api/v1/topics'] = { status: 200, body: [{ ...topic, id: 'graphs', name: 'Graphs' }, { ...topic, id: 'hashing', name: 'Hashing' }] };
+    routes['PUT /api/v1/me/profile'] = { status: 200, body: {} };
+    routes['PUT /api/v1/me/availability'] = { status: 200, body: {} };
+    routes['PUT /api/v1/me/topics'] = { status: 200, body: {} };
+  });
+
+  it('fills in a draft, saves nothing before the candidate confirms, then saves all of it', async () => {
+    routes['POST /api/v1/ai/goal'] = { status: 200, body: { targetDate: '2099-02-08', minutes: week(120), weakTopics: ['graphs'] } };
+    open('/home');
+    await userEvent.click(await screen.findByRole('link', { name: 'Describe your goal in a sentence' }));
+    expect(await screen.findByText(/goes to an outside AI service/)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Your goal'), 'Interview in 6 weeks');
+    await userEvent.click(screen.getByRole('button', { name: 'Read my goal' }));
+
+    expect(await screen.findByText(/Nothing is saved yet/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Interview date')).toHaveValue('2099-02-08');
+    expect(screen.getByLabelText('Monday')).toHaveValue('120');
+    expect(screen.getByRole('checkbox', { name: 'Graphs' })).toBeChecked();
+    expect(screen.queryByText(/did not find/)).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([, init]) => init.method === 'PUT')).toBe(false);
+
+    fireEvent.change(screen.getByLabelText('Sunday'), { target: { value: '0' } });
+    await userEvent.type(screen.getByLabelText('Role you want'), 'SDE-1');
+    await userEvent.type(screen.getByLabelText('Language you’ll solve in'), 'Java');
+    await userEvent.click(screen.getByRole('button', { name: 'Save and see my roadmap' }));
+    await vi.waitFor(() => expect(saved('/me/topics')).toEqual([{ ratings: { hashing: 'COMPLETED', graphs: 'WEAK' } }]));
+    expect(saved('/me/profile')[0]).toMatchObject({ targetDate: '2099-02-08', targetRole: 'SDE-1', candidateType: 'FRESHER' });
+    expect(saved('/me/availability')).toEqual([{ minutes: { ...week(120), SUNDAY: 0 } }]);
+    await vi.waitFor(() => expect(screen.queryByRole('heading', { name: 'Describe your goal' })).not.toBeInTheDocument());
+  });
+
+  it('says what it did not find and needs some study time', async () => {
+    routes['POST /api/v1/ai/goal'] = { status: 200, body: { targetDate: null, minutes: null, weakTopics: [] } };
+    open('/setup/describe');
+    await userEvent.type(await screen.findByLabelText('Your goal'), 'Help');
+    await userEvent.click(screen.getByRole('button', { name: 'Read my goal' }));
+    expect(await screen.findByText(/It did not find an interview date.*study hours.*weak topics/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Interview date'), { target: { value: '2099-01-01' } });
+    await userEvent.type(screen.getByLabelText('Role you want'), 'SDE-1');
+    await userEvent.type(screen.getByLabelText('Language you’ll solve in'), 'Java');
+    await userEvent.click(screen.getByRole('button', { name: 'Save and see my roadmap' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least one day');
+    expect(saved('/me/profile')).toEqual([]);
+  });
+
+  it('points to the form when the AI fails', async () => {
+    routes['POST /api/v1/ai/goal'] = { status: 503, body: { code: 'AI_UNAVAILABLE', message: 'AI help is not available right now.' } };
+    open('/setup/describe');
+    await userEvent.type(await screen.findByLabelText('Your goal'), 'Help');
+    await userEvent.click(screen.getByRole('button', { name: 'Read my goal' }));
+    expect(await screen.findByRole('link', { name: 'fill in the form' })).toHaveAttribute('href', '/setup/goal');
+  });
+
+  it('is not offered when the AI is off', async () => {
+    routes['GET /api/v1/ai/status'] = { status: 200, body: { available: false } };
+    open('/home');
+    expect(await screen.findByRole('link', { name: 'Set your goal' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Describe your goal/ })).not.toBeInTheDocument();
+  });
+});

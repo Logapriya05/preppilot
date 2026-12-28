@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
+import type { Week } from '../setup/candidate';
 import type { Mistake } from './results';
 
 export type Level = 'NEW' | 'SOME' | 'STRONG';
@@ -32,6 +33,13 @@ export interface HintRequest {
   fullSolution: boolean;
 }
 
+/** What the AI found in a typed goal. Null means that the text did not say. */
+export interface GoalDraft {
+  targetDate: string | null;
+  minutes: Week | null;
+  weakTopics: string[];
+}
+
 export const useAiStatus = () =>
   useQuery({
     queryKey: ['ai-status'],
@@ -57,3 +65,6 @@ export const useAiProgress = () => useMutation({ mutationFn: () => api<{ text: s
 
 export const useAiReasons = (taskId: string) =>
   useMutation({ mutationFn: () => api<{ text: string }>('POST', `/ai/tasks/${taskId}/reasons`) });
+
+export const useAiGoal = () =>
+  useMutation({ mutationFn: (body: { text: string; today: string }) => api<GoalDraft>('POST', '/ai/goal', body) });

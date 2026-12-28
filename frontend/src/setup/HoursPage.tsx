@@ -4,18 +4,15 @@ import { fieldError } from '../api/client';
 import { Field } from '../components/Field';
 import { Loaded } from '../components/Loaded';
 import {
-  type Availability, DAYS, type Day, useAddException, useAvailability, useRemoveException, useSaveWeek, type Week,
+  type Availability, useAddException, useAvailability, useRemoveException, useSaveWeek, type Week,
 } from './candidate';
 import { hours, longDate, today } from './format';
-
-const MAX_MINUTES = 720;
-const dayName = (day: Day) => day.charAt(0) + day.slice(1).toLowerCase();
+import { WeekInputs } from './WeekInputs';
 
 function WeekForm({ saved }: { saved: Week }) {
   const [week, setWeek] = useState(saved);
   const save = useSaveWeek();
   const navigate = useNavigate();
-  const total = DAYS.reduce((sum, day) => sum + week[day], 0);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -25,21 +22,7 @@ function WeekForm({ saved }: { saved: Week }) {
   return (
     <form className="setup" onSubmit={submit}>
       {save.error && <p className="alert" role="alert">{save.error.message}</p>}
-      <div className="week">
-        {DAYS.map((day) => (
-          <div key={day}>
-            <label htmlFor={day}>{dayName(day)}</label>
-            <input
-              id={day} type="range" min={0} max={MAX_MINUTES} step={30} value={week[day]}
-              aria-valuetext={week[day] ? hours(week[day]) : 'Off'}
-              style={{ '--fill': `${(week[day] / MAX_MINUTES) * 100}%` } as React.CSSProperties}
-              onChange={(event) => setWeek({ ...week, [day]: Number(event.target.value) })}
-            />
-            <output htmlFor={day}>{week[day] ? hours(week[day]) : 'Off'}</output>
-          </div>
-        ))}
-      </div>
-      <p className="week-total">{hours(total)} a week</p>
+      <WeekInputs week={week} onChange={setWeek} />
       <button className="button" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save and set preferences'}</button>
     </form>
   );

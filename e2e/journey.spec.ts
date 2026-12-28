@@ -34,7 +34,16 @@ test('a candidate goes from sign-up to an updated plan', async ({ page, browser 
   const email = await register(page);
 
   await test.step('sets 50 days, four hours a day, Java and SDE-1', async () => {
-    await page.getByRole('link', { name: 'Set your goal' }).click();
+    if (process.env.AI_DOWN) { // The typed goal needs the AI. Without it, the page must lead on to the form.
+      await page.getByRole('link', { name: 'Describe your goal in a sentence' }).click();
+      await page.getByLabel('Your goal').fill('Interview in 7 weeks, 4 hours a day');
+      await page.getByRole('button', { name: 'Read my goal' }).click();
+      await expect(page.getByRole('alert')).toContainText('AI help is not available');
+      await expectAccessible(page);
+      await page.getByRole('link', { name: 'fill in the form' }).click();
+    } else {
+      await page.getByRole('link', { name: 'Set your goal' }).click();
+    }
     await page.getByLabel('Role you want').fill('SDE-1');
     await page.getByLabel('Language').fill('Java');
     const target = new Date(Date.now() + 49 * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });

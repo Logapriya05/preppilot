@@ -43,7 +43,19 @@ public enum AiFeature {
             MATCHES_LEVEL: the difficulty fits their level now. REVISION_DUE: it is time to repeat it.
             REVISION_OVERDUE: the repeat is late. EVENS_OUT_DAYS: it moved a day or two to a lighter day.
             REGULAR_TEST: tests come at a steady pace. PINNED: they fixed it to this day themselves.
-            Use only the reasons in the list, never add one, and do not suggest another day. Write at most three sentences.""");
+            Use only the reasons in the list, never add one, and do not suggest another day. Write at most three sentences."""),
+    /** Its answer is a GoalReader.Answer, not a list of text fields. */
+    GOAL("goal-v1", List.of(), """
+            Find the facts about a study goal in "text". Fill in only what the text says and use null for the rest. Never guess.
+            "interviewDate" is a calendar date that the text names, as YYYY-MM-DD, on or after "today".
+            If the text names only a month, use its first day, or "today" if that day of this month has passed.
+            If the text gives a length of time instead, such as "in 6 weeks", leave "interviewDate" null, put the number in
+            "inAmount" and its unit in "inUnit", and do not work out the date yourself.
+            "minutes" is the study time for each weekday in minutes. "2 hours a day" is 120 on all seven days. When only
+            some days are named, the others are null. A day that is free of study is 0. Leave all seven null when the text
+            gives no time for a day, for example only a weekly total.
+            "weakTopics" lists the IDs from "topics" that the text calls weak, hard or in need of practice. Use only these IDs.
+            Leave out topics that are not in the list, and topics the text only mentions or says are fine.""");
 
     private static final String RULES = """
             You help a candidate prepare for coding interviews inside a study app.
@@ -69,7 +81,7 @@ public enum AiFeature {
         return promptVersion;
     }
 
-    /** The answer is an object with exactly these text fields. */
+    /** The answer is an object with exactly these text fields. Empty if the feature brings its own schema. */
     public List<String> fields() {
         return fields;
     }

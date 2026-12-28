@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,6 +67,16 @@ public class AiService {
 
     /** Returns a value for every field of the feature. */
     public Map<String, String> ask(UUID userId, AiFeature feature, Map<String, ?> data) {
+        return ask(userId, feature, data, schema(feature), text -> read(feature, text));
+    }
+
+    /** For an answer with more than text fields. The schema must describe the type. */
+    public <T> T ask(UUID userId, AiFeature feature, Map<String, ?> data, String schema, Class<T> type) {
+        return ask(userId, feature, data, schema, text -> read(type, text));
+    }
+
+    private <T> T ask(UUID userId, AiFeature feature, Map<String, ?> data, String schema,
+            Function<String, Optional<T>> reader) {
         AiProvider ai = provider.orElseThrow(() -> unavailable("AI_OFF", "AI help is not switched on."));
         limits.check(Limit.AI_BY_ACCOUNT, userId.toString());
         if (usage.costMicrosSince(clock.instant().truncatedTo(ChronoUnit.DAYS)) >= settings.dailyBudgetMicros()) {
@@ -76,14 +87,14 @@ public class AiService {
             throw unavailable("AI_BUSY", "AI help is busy. Try again in a moment.");
         }
         try {
-            return call(ai, userId, feature, data);
+            return call(ai, userId, feature, new AiPrompt(feature.instructions(), json.writeValueAsString(data), schema), reader);
         } finally {
             slots.release();
         }
     }
 
-    private Map<String, String> call(AiProvider ai, UUID userId, AiFeature feature, Map<String, ?> data) {
-        AiPrompt prompt = new AiPrompt(feature.instructions(), json.writeValueAsString(data), schema(feature));
+    private <T> T call(AiProvider ai, UUID userId, AiFeature feature, AiPrompt prompt,
+            Function<String, Optional<T>> reader) {
         long started = System.nanoTime();
         AiReply reply;
         try {
@@ -93,8 +104,7 @@ public class AiService {
             save(ai, userId, feature, Status.FAILED, 0, 0, started);
             throw unavailable("AI_UNAVAILABLE", "AI help is not available right now. Everything else still works.");
         }
-        Optional<Map<String, String>> answer = reply.ending() == AiReply.Ending.COMPLETE
-                ? read(feature, reply.text()) : Optional.empty();
+        Optional<T> answer = reply.ending() == AiReply.Ending.COMPLETE ? reader.apply(reply.text()) : Optional.empty();
         Status status = answer.isPresent() ? Status.ANSWERED
                 : reply.ending() == AiReply.Ending.REFUSED ? Status.REFUSED : Status.INVALID;
         save(ai, userId, feature, status, reply.inputTokens(), reply.outputTokens(), started);
@@ -118,6 +128,14 @@ public class AiService {
         return valid ? Optional.of(feature.fields().stream()
                 .collect(Collectors.toMap(field -> field, field -> answer.path(field).stringValue().strip())))
                 : Optional.empty();
+    }
+
+    private <T> Optional<T> read(Class<T> type, String text) {
+        try {
+            return Optional.ofNullable(json.readValue(text, type));
+        } catch (JacksonException | IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     private String schema(AiFeature feature) {

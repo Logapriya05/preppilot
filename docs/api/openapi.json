@@ -1108,6 +1108,34 @@
         }
       }
     },
+    "/api/v1/ai/goal" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "goal",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Draft"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai/explain" : {
       "post" : {
         "tags" : [ "ai-controller" ],
@@ -3326,6 +3354,43 @@
         "properties" : {
           "text" : {
             "type" : "string"
+          }
+        }
+      },
+      "GoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "text", "today" ]
+      },
+      "Draft" : {
+        "type" : "object",
+        "properties" : {
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "minutes" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "weakTopics" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },

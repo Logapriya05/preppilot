@@ -18,6 +18,7 @@ import { ProgressPage } from './progress/ProgressPage';
 import { QuestionPage } from './questions/QuestionPage';
 import { QuestionsPage } from './questions/QuestionsPage';
 import { RevisionPage } from './revision/RevisionPage';
+import { DescribePage } from './setup/DescribePage';
 import { GoalPage } from './setup/GoalPage';
 import { HoursPage } from './setup/HoursPage';
 import { PreferencesPage } from './setup/PreferencesPage';
@@ -55,6 +56,7 @@ export function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/setup" element={<SetupLayout />}>
             <Route index element={<Navigate to="goal" replace />} />
+            <Route path="describe" element={<DescribePage />} />
             <Route path="goal" element={<GoalPage />} />
             <Route path="hours" element={<HoursPage />} />
             <Route path="preferences" element={<PreferencesPage />} />

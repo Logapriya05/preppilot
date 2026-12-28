@@ -1,8 +1,10 @@
 # PrepPilot
 
-PrepPilot builds a DSA study plan that fits the time a candidate really has, and replans it when they miss work or get stuck. The schedule comes from a deterministic engine. AI only explains and gives hints.
+A study planner for coding interviews. PrepPilot builds a day-by-day DSA plan that fits the hours a candidate really has, and replans it when they miss work or get stuck.
 
-**Online at https://preppilot-sx3e.onrender.com**, on free hosting that needs about a minute to wake up. You can set a goal, hours and topics, see whether the work fits, follow a day-by-day plan, record results, take timed tests, revise on time and see your progress. When you miss work or your results or hours change, it suggests an updated plan and shows what would move. With an AI key it also gives hints and explanations. See [the requirement checklist](docs/requirements.md).
+**Try it: https://preppilot-sx3e.onrender.com** (free hosting, so the first visit takes a minute or more to wake up)
+
+**Status:** finished in December 2026. No new features are planned.
 
 ![The home page with today's tasks](docs/images/dashboard.png)
 
@@ -11,6 +13,47 @@ PrepPilot builds a DSA study plan that fits the time a candidate really has, and
 | ![Time you have against time you need](docs/images/fit.png) | ![Preview of an updated plan](docs/images/update.png) |
 
 The pictures show the running app with a test account.
+
+## What it does
+
+- Compares the time you have with the time the work needs, and says so when it does not fit.
+- Plans learning, practice, revision and timed tests in an order that respects prerequisites, daily limits and tasks you pinned to a day.
+- Suggests an updated plan when you miss tasks, change your hours, or your results differ from what the plan assumed. You see what would move before you accept.
+- Tracks results, mistakes and an estimated score for each topic.
+- Gives admins pages for questions, topics, imports and a change history.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Browser["React + TypeScript"] -->|"session cookie, CSRF token"| API["Spring Boot 4 API, Java 21"]
+    API --> Scheduler["Scheduler: plain Java, no clock, no AI"]
+    Scheduler --> Validator["Separate validator"]
+    API --> DB[("PostgreSQL")]
+    API -.->|"optional"| AI["AI service: hints and explanations"]
+```
+
+- **The scheduler is deterministic.** The same input always gives the same plan, so a plan can be explained and tested. A [separate validator](docs/architecture/scheduler.md) that shares no placement code with it checks every plan before it is saved.
+- **Updates are safe when things happen at once.** Accepting an update locks the plan and rebuilds its input. If anything changed since the preview, the preview is [refused as outdated](docs/architecture/replanning.md). A request that is sent twice counts once.
+- **AI never decides the plan.** It only words hints and explanations, and everything works without it.
+- **It is one application, not microservices.** Its size does not need more. The reasons are in the [decisions](docs/decisions/README.md).
+
+A 50-day plan takes about 1.2 ms at the median on a 4-core test machine ([measurements](docs/performance.md)). 212 server tests, most of them on a real PostgreSQL, 26 page tests and 3 browser journeys run [on every push](docs/testing.md).
+
+## Known limitations
+
+- The target role, company and language are saved but do not change the plan, because there is no evidence behind such weights.
+- AI help is switched off on the live site, and it has never run against a real AI service, only against stand-ins.
+- Password reset by email is switched off on the live site, and a signed-in user cannot change a password.
+- The live database is not backed up beyond the 6 hours that the free plan keeps. Do not store anything there that you cannot lose.
+- PrepPilot runs no code. Results are what the candidate reports.
+- The scheduler's weights, topic scores and revision intervals are judgement calls, not backed by a study.
+
+[All known limits](docs/limitations.md)
+
+## How it was built
+
+The code was written with Claude, an AI coding tool, from a written specification. Logapriya directed the work and made the product decisions. The commit history shows the AI's authorship.
 
 ## Run it
 

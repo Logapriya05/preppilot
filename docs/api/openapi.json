@@ -878,6 +878,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
+            "maximum" : 10000,
             "minimum" : 0
           }
         }, {
@@ -1262,6 +1263,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
+            "maximum" : 10000,
             "minimum" : 0
           }
         }, {
@@ -1529,6 +1531,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
+            "maximum" : 10000,
             "minimum" : 0
           }
         }, {
@@ -1938,6 +1941,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
+            "maximum" : 10000,
             "minimum" : 0
           }
         }, {
@@ -2699,7 +2703,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "OPTIONAL_QUESTIONS_LEFT_OUT", "REVISIONS_LEFT_OUT", "TESTS_LEFT_OUT", "NO_SPARE_TIME", "REQUIRED_WORK_DOES_NOT_FIT", "DAYS_TOO_SHORT", "NO_TIME", "PINNED_OVER_CAPACITY", "PINNED_OVER_QUESTION_LIMIT", "PINNED_OUTSIDE_PLAN", "PINNED_REPEATED", "PINNED_BEFORE_PREREQUISITES" ]
+            "enum" : [ "OPTIONAL_QUESTIONS_LEFT_OUT", "REVISIONS_LEFT_OUT", "TESTS_LEFT_OUT", "NO_SPARE_TIME", "REQUIRED_WORK_DOES_NOT_FIT", "DAYS_TOO_SHORT", "NO_TIME", "PINNED_OVER_CAPACITY", "PINNED_OVER_QUESTION_LIMIT", "PINNED_OUTSIDE_PLAN", "PINNED_REPEATED", "PINNED_NOT_AVAILABLE", "PINNED_BEFORE_PREREQUISITES" ]
           },
           "amount" : {
             "type" : "integer",

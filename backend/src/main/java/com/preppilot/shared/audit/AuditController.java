@@ -24,7 +24,7 @@ class AuditController {
 
     /** The newest first. */
     @GetMapping
-    PageResponse<AuditResponse> events(@RequestParam(defaultValue = "0") @Min(0) int page,
+    PageResponse<AuditResponse> events(@RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return PageResponse.from(events.findAllByOrderByCreatedAtDescIdDesc(PageRequest.of(page, size)),
                 event -> new AuditResponse(event.getCreatedAt(), event.getAction(), event.getSubject(), event.getActorId()));

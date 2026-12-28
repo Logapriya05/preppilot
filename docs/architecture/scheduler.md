@@ -49,7 +49,7 @@ Among allowed tasks, the highest weighted sum wins. Every part lies between 0 an
 | Prerequisite | 0.15 | How many later topics wait for this one, as a share. 0 for optional work |
 | Deadline | 0.15 | Share of the plan's days that have passed. 0 for optional work |
 | Fit | 0.15 | 1 when the difficulty is the expected one, 0 when it is two levels away. 1 for learning |
-| Relevance | 0.10 | How relevant the topic is to the goal |
+| Relevance | 0.10 | Meant for how relevant the topic is to the goal. Today it is the same for every topic, so it changes nothing |
 | Repetition | -0.30 | Share of the topic's questions already planned |
 
 A tie goes to the lower topic and question ID, so the order never depends on chance.

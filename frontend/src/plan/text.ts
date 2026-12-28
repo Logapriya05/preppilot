@@ -48,6 +48,8 @@ export function findingText({ code, amount, subject }: Finding): string {
       return `A task is pinned to ${subject}, which is outside the plan.`;
     case 'PINNED_REPEATED':
       return 'A pinned question is already done or pinned twice.';
+    case 'PINNED_NOT_AVAILABLE':
+      return 'A pinned task is for a topic or question that is no longer offered. Unpin it to update your plan.';
     case 'PINNED_BEFORE_PREREQUISITES':
       return 'A pinned task comes before the topics it builds on can be covered.';
     default:

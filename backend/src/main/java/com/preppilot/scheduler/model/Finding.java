@@ -25,6 +25,8 @@ public record Finding(Code code, long amount, String subject) {
         PINNED_OUTSIDE_PLAN,
         /** subject: the question. It is already done or pinned twice. */
         PINNED_REPEATED,
+        /** subject: the topic. The topic or the question was taken out of the catalogue, or changed topic. */
+        PINNED_NOT_AVAILABLE,
         /** subject: the topic. Its groundwork cannot be finished before the pinned date. */
         PINNED_BEFORE_PREREQUISITES
     }
